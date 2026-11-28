@@ -1,0 +1,316 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-obsidian: #05060c;
+    --bg-gunmetal: #0a0c16;
+    --bg-surface: #101322;
+    --bg-elevated: #171b2e;
+    --neon-yellow: #fcee09;
+    --neon-cyan: #00f0ff;
+    --neon-magenta: #ff2a85;
+    --neon-crimson: #ff003c;
+    --neon-green: #00ff9f;
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --border-hud: rgba(255, 255, 255, 0.12);
+    --glass-bg: rgba(10, 12, 22, 0.45);
+    --glass-focus-bg: rgba(8, 10, 18, 0.78);
+    --glass-specular: rgba(255, 255, 255, 0.28);
+  }
+
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+    scroll-padding-top: 8rem;
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: #05060c;
+    color: var(--text-primary);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Custom slim Cyberpunk scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: rgba(5, 6, 12, 0.85);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(0, 240, 255, 0.35);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #ff2a85;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.touch-manipulation {
+  touch-action: manipulation;
+}
+
+/* Spatial Glassmorphism (Apple VisionOS material) */
+.spatial-glass {
+  background: rgba(10, 12, 22, 0.45);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+.spatial-glass-focus {
+  background: rgba(8, 10, 18, 0.78);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 20px 44px rgba(0, 0, 0, 0.56);
+}
+
+/* Non-blurring tonal inner card (avoids stacked backdrop-filter blurs) */
+.spatial-subcard {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Legacy glass alias mapped to VisionOS spatial material */
+.cyber-glass {
+  background: rgba(10, 12, 22, 0.45);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+/* Kept for explicit utility compatibility on badges/bars */
+.cyber-clip {
+  border-radius: 16px;
+}
+
+.cyber-clip-sm {
+  border-radius: 12px;
+}
+
+.cyber-clip-xp {
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+
+/* Neon drop-shadow glows */
+.neon-glow-crimson {
+  filter: drop-shadow(0 0 10px rgba(255, 0, 60, 0.35));
+}
+
+.neon-glow-magenta {
+  filter: drop-shadow(0 0 10px rgba(255, 42, 133, 0.38));
+}
+
+.neon-glow-cyan {
+  filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.32));
+}
+
+.neon-glow-yellow {
+  filter: drop-shadow(0 0 12px rgba(252, 238, 9, 0.36));
+}
+
+.neon-glow-green {
+  filter: drop-shadow(0 0 10px rgba(0, 255, 159, 0.3));
+}
+
+/* Subtle tactical grid & vignette (kept light so Night City backdrop shines) */
+.cyber-tactical-grid {
+  background-image: none;
+}
+
+.kiroshi-vignette {
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.35);
+}
+
+/* Subtle CRT scanline overlay (disabled when reduced-fx or reduced-motion active) */
+.cyber-scanlines::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 3px,
+    rgba(0, 240, 255, 0.014) 4px,
+    rgba(0, 0, 0, 0.04) 5px
+  );
+}
+
+.reduced-fx .cyber-scanlines::after,
+.reduced-fx.cyber-scanlines::after {
+  display: none;
+}
+
+/* Chromatic Aberration hover on titles and main action triggers */
+.cyber-chromatic {
+  transition: text-shadow 140ms ease-out;
+}
+.cyber-chromatic:hover,
+.cyber-chromatic:focus-visible {
+  text-shadow:
+    -1.5px 0 rgba(255, 42, 133, 0.85),
+    1.5px 0 rgba(0, 240, 255, 0.85);
+}
+
+/* Flat neutral visor layout (no 3D rotateY blur over glass) */
+.visor-stage {
+  perspective: none;
+}
+
+.visor-wing-left,
+.visor-wing-right {
+  transform: none;
+}
+
+/* Holographic SVG rotation */
+@keyframes holo-spin-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes holo-spin-ccw {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.holo-spin-cw {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: holo-spin-cw 48s linear infinite;
+}
+
+.holo-spin-ccw {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: holo-spin-ccw 32s linear infinite;
+}
+
+.reduced-fx .holo-spin-cw,
+.reduced-fx .holo-spin-ccw {
+  animation: none !important;
+}
+
+/* Glitch text pulse */
+@keyframes cyber-glitch {
+  0%, 92%, 100% {
+    text-shadow: 0 0 10px rgba(252, 238, 9, 0.35);
+    transform: translate(0, 0);
+  }
+  93% {
+    text-shadow: -2px 0 #ff2a85, 2px 0 #00f0ff;
+    transform: translate(1px, 0);
+  }
+  95% {
+    text-shadow: 2px 0 #00f0ff, -2px 0 #ff2a85;
+    transform: translate(-1px, 0);
+  }
+  97% {
+    text-shadow: 0 0 10px rgba(252, 238, 9, 0.35);
+    transform: translate(0, 0);
+  }
+}
+
+.cyber-glitch-text {
+  animation: cyber-glitch 5.5s infinite;
+}
+
+.reduced-fx .cyber-glitch-text {
+  animation: none;
+}
+
+/* Optical display tracking */
+.hud-display {
+  font-family: 'Orbitron', 'Chakra Petch', sans-serif;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+
+.hud-label {
+  font-family: 'Chakra Petch', sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Passage highlight spans */
+mark.sat-hl-yellow {
+  background-color: rgba(252, 238, 9, 0.32);
+  color: #fef08a;
+  padding: 0 2px;
+  border-bottom: 1px solid #fcee09;
+}
+mark.sat-hl-cyan {
+  background-color: rgba(0, 240, 255, 0.25);
+  color: #cffafe;
+  padding: 0 2px;
+  border-bottom: 1px solid #00f0ff;
+}
+mark.sat-hl-crimson {
+  background-color: rgba(255, 0, 60, 0.28);
+  color: #fecdd3;
+  padding: 0 2px;
+  border-bottom: 1px solid #ff003c;
+}
+
+/* Accessibility: Reduced motion & transparency */
+@media (prefers-reduced-motion: reduce) {
+  .cyber-glitch-text,
+  .holo-spin-cw,
+  .holo-spin-ccw {
+    animation: none !important;
+  }
+  .cyber-scanlines::after {
+    display: none !important;
+  }
+  .cyber-chromatic:hover,
+  .cyber-chromatic:focus-visible {
+    text-shadow: none !important;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .spatial-glass,
+  .spatial-glass-focus,
+  .cyber-glass {
+    background: rgba(8, 10, 18, 0.96) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  [data-focus-scrim] {
+    background-color: rgba(3, 5, 12, 0.95) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}

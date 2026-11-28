@@ -1,0 +1,1864 @@
+[
+  {
+    "id": "oct26-rw1-q01",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • RW Module 1 #1",
+    "passage": "______ the source of a malfunction in a complex electrical system can be a painstaking, time-consuming process: a repair technician may need to test each individual component one by one until the specific part causing the problematic behavior is identified.",
+    "prompt": "Which choice completes the text with the most logical and precise word or phrase?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Adapting",
+        "meaning": "(V-ing) thích nghi, điều chỉnh cho phù hợp.",
+        "rationale": "Không phù hợp ngữ cảnh: kỹ thuật viên không \"điều chỉnh\" nguồn gốc sự cố mà đang dò tìm để khoanh vùng bộ phận gây lỗi."
+      },
+      {
+        "id": "B",
+        "text": "Isolating",
+        "meaning": "(V-ing) cô lập, tách riêng, xác định chính xác vị trí.",
+        "rationale": "Dấu hai chấm giải thích: kiểm tra từng linh kiện một để tìm ra đúng bộ phận gây lỗi chính là \"cô lập/xác định đúng\" nguồn gốc sự cố."
+      },
+      {
+        "id": "C",
+        "text": "Incorporating",
+        "meaning": "(V-ing) kết hợp, tích hợp vào hệ thống.",
+        "rationale": "Sai nghĩa: kỹ thuật viên đang tìm ra phần bị hỏng chứ không gắn thêm nguồn lỗi vào hệ thống điện."
+      },
+      {
+        "id": "D",
+        "text": "Fabricating",
+        "meaning": "(V-ing) chế tạo, bịa đặt, dựng lên.",
+        "rationale": "Sai hoàn toàn về logic: không ai \"chế tạo\" hay \"bịa ra\" nguồn gốc của một sự cố đang sửa chữa."
+      }
+    ],
+    "answer": "B",
+    "explanation": "The colon introduces an explanation: testing each component one by one to identify the specific faulty part means \"isolating\" (pinpointing/separating) the source of the malfunction."
+  },
+  {
+    "id": "oct26-rw1-q02",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • RW Module 1 #2",
+    "passage": "Single-celled foraminifera inhabiting coastal waters experience significant environmental salinity changes during tidal cycles. How, then, do they ______ internal salt levels? Some organisms maintain high concentrations of phosphates that allow them to affect the concentration of internal electrolytes—including salt—in response to external changes. It may be that coastal foraminifera do the same.",
+    "prompt": "Which choice completes the text with the most logical and precise word or phrase?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "counteract",
+        "meaning": "(v.) chống lại, làm mất tác dụng, triệt tiêu.",
+        "rationale": "Quá hẹp và lệch nghĩa: trùng lỗ giữ nồng độ muối cân bằng chứ không nhất thiết \"triệt tiêu\" toàn bộ lượng muối bên trong."
+      },
+      {
+        "id": "B",
+        "text": "elude",
+        "meaning": "(v.) lẩn tránh, né tránh, thoát khỏi.",
+        "rationale": "Không hợp với tân ngữ \"internal salt levels\": sinh vật không \"né tránh\" nồng độ muối bên trong cơ thể mình."
+      },
+      {
+        "id": "C",
+        "text": "tolerate",
+        "meaning": "(v.) chịu đựng, dung nạp.",
+        "rationale": "Chưa khớp giải thích phía sau: câu tiếp theo nói chúng chủ động thay đổi nồng độ chất điện giải để phản ứng với môi trường, không phải chỉ thụ động \"chịu đựng\"."
+      },
+      {
+        "id": "D",
+        "text": "regulate",
+        "meaning": "(v.) điều chỉnh, điều hòa (giữ mức ổn định).",
+        "rationale": "Câu sau giải thích sinh vật \"affect the concentration of internal electrolytes... in response to external changes\" — đây chính là cơ chế \"điều hòa\" (regulate) độ mặn bên trong."
+      }
+    ],
+    "answer": "D",
+    "explanation": "The next sentence explains how organisms \"affect the concentration of internal electrolytes—including salt—in response to external changes,\" which directly describes how they \"regulate\" internal salt levels."
+  },
+  {
+    "id": "oct26-rw1-q03",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • RW Module 1 #3",
+    "passage": "Though most studies of the effect of altitude on blood chemistry usually concentrate on people who live above sea level, researchers Suleiman A. Al-Sweedan and Moath Alhaj have instead chosen the ______ path in their recent work of studying the blood of people who live below sea level, in locations such as the California towns of Westmorland and Thermal.",
+    "prompt": "Which choice completes the text with the most logical and precise word or phrase?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "predictable",
+        "meaning": "(adj.) dễ đoán trước, theo lối mòn quen thuộc.",
+        "rationale": "Trái với từ nối tương phản \"Though\" và \"instead\": phần lớn nghiên cứu tập trung trên mực nước biển, nên hướng đi ngược lại không thể gọi là \"dễ đoán\"."
+      },
+      {
+        "id": "B",
+        "text": "innovative",
+        "meaning": "(adj.) mang tính đổi mới, sáng tạo, khác lối cũ.",
+        "rationale": "Cặp \"Though... instead\" tạo thế đối lập: thay vì nghiên cứu người sống trên mực nước biển như số đông, nhóm tác giả chọn con đường \"mới mẻ/đổi mới\" là nghiên cứu dưới mực nước biển."
+      },
+      {
+        "id": "C",
+        "text": "idealistic",
+        "meaning": "(adj.) duy tâm, lý tưởng hóa (thường xa rời thực tế).",
+        "rationale": "Không liên quan: việc đo máu người sống ở vùng đất thấp dưới mực nước biển là nghiên cứu thực nghiệm, không mang nghĩa \"lý tưởng hóa\"."
+      },
+      {
+        "id": "D",
+        "text": "timeworn",
+        "meaning": "(adj.) lỗi thời, sáo mòn vì dùng quá lâu.",
+        "rationale": "Ngược nghĩa hoàn toàn: hướng nghiên cứu trước đây ít ai làm không thể là con đường \"cũ kỹ, sáo mòn\"."
+      }
+    ],
+    "answer": "B",
+    "explanation": "\"Though most studies... usually concentrate on people who live above sea level\" sets up a contrast: studying populations below sea level is an \"innovative\" (novel, unconventional) path."
+  },
+  {
+    "id": "oct26-rw1-q04",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • RW Module 1 #4",
+    "passage": "While once ______, basic computer security training that only teaches recognition of obvious scams cannot provide enough protection against today's sophisticated fake emails, which employ such subtle deception techniques that many organizations now require their staff to complete comprehensive cybersecurity education programs.",
+    "prompt": "Which choice completes the text with the most logical and precise word or phrase?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "uncommon",
+        "meaning": "(adj.) hiếm gặp, không phổ biến.",
+        "rationale": "Không khớp mạch đối lập: câu đang so sánh hiệu quả bảo vệ giữa trước đây và hiện tại, không bàn việc khóa học cơ bản từng \"hiếm\" hay phổ biến."
+      },
+      {
+        "id": "B",
+        "text": "superficial",
+        "meaning": "(adj.) hời hợt, nông cạn, qua loa.",
+        "rationale": "Sai logic: nếu ngay từ xưa nó đã \"hời hợt\" thì mệnh đề \"While once ______, ... cannot provide enough protection against today's sophisticated fake emails\" sẽ mất thế tương phản quá khứ–hiện tại."
+      },
+      {
+        "id": "C",
+        "text": "sufficient",
+        "meaning": "(adj.) đủ dùng, đáp ứng đủ yêu cầu.",
+        "rationale": "Tạo tương phản chuẩn xác: \"từng có thời đủ dùng\" (While once sufficient) đối lập với hiện nay \"không còn đủ sức bảo vệ\" (cannot provide enough protection) trước email lừa đảo tinh vi."
+      },
+      {
+        "id": "D",
+        "text": "affordable",
+        "meaning": "(adj.) có giá cả phải chăng, rẻ.",
+        "rationale": "Lạc đề: cả đoạn nói về mức độ bảo vệ an ninh mạng, không hề nhắc đến chi phí hay giá tiền."
+      }
+    ],
+    "answer": "C",
+    "explanation": "\"While once ______, basic computer security training... cannot provide enough protection against today's sophisticated fake emails\" contrasts past adequacy with current inadequacy, so \"sufficient\" fits."
+  },
+  {
+    "id": "oct26-rw1-q05",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • RW Module 1 #5",
+    "passage": "What is a city? The answer depends on where you live! Many countries define an area as a city based on how many people live there. However, not every country uses the same numbers. Iceland defines a city as an area with a population of at least 200, while the Netherlands defines a city as having a minimum population of 20,000. Some countries even define using other factors, like if there is a local government.",
+    "prompt": "Which choice best describes the overall structure of the text?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "It lists the number of cities in one country, then compares that number to the number of cities in another country.",
+        "meaning": "Liệt kê số lượng thành phố ở một nước rồi so sánh số lượng đó với nước khác.",
+        "rationale": "Đọc nhầm số liệu: bài nêu ngưỡng dân số tối thiểu (200 và 20.000 người) để định nghĩa thành phố, không hề thống kê \"số lượng thành phố\" của Iceland hay Hà Lan."
+      },
+      {
+        "id": "B",
+        "text": "It poses a question, then explains why the question has many answers.",
+        "meaning": "Đặt ra một câu hỏi, rồi giải thích vì sao câu hỏi đó có nhiều câu trả lời khác nhau.",
+        "rationale": "Bài mở đầu bằng câu hỏi \"What is a city?\" rồi nêu hàng loạt tiêu chí khác nhau giữa Iceland, Hà Lan và các nước có chính quyền địa phương — giải thích lý do câu trả lời phụ thuộc nơi bạn sống."
+      },
+      {
+        "id": "C",
+        "text": "It offers a recommendation, then provides reasons for that recommendation.",
+        "meaning": "Đưa ra một khuyến nghị, rồi cung cấp lý do cho khuyến nghị đó.",
+        "rationale": "Sai hoàn toàn mục đích: tác giả chỉ trình bày thực tế định nghĩa khác nhau giữa các quốc gia, không khuyên nhủ hay đề xuất gì."
+      },
+      {
+        "id": "D",
+        "text": "It describes two locations, then explains why only one of the locations is considered a city.",
+        "meaning": "Mô tả hai địa điểm rồi giải thích vì sao chỉ một nơi được coi là thành phố.",
+        "rationale": "Sai nội dung: bài nhắc đến các quốc gia với tiêu chuẩn định nghĩa thành phố khác nhau, chứ không xét hai địa điểm cụ thể để loại một nơi."
+      }
+    ],
+    "answer": "B",
+    "explanation": "The text opens with the question \"What is a city?\" and then details how different countries use varying population thresholds and criteria, explaining why there are many answers."
+  },
+  {
+    "id": "oct26-rw1-q06",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • RW Module 1 #6",
+    "passage": "The following text is adapted from the 1940 novel The Hamlet by William Faulkner. In rural Mississippi, a man is riding a horse toward the residence of someone he intends to meet with about a business matter.\n\nHe was breathing hard but not because he had been galloping. On the contrary, since he had approached near enough to his destination to believe he could have seen smoke if there had been smoke, he had ridden slower and slower. Nevertheless he now sat the horse before the gap in the fence, breathing hard enough through his nose and even sweating a little, looking at the sagging broken-backed cabin set in its inevitable treeless and grassless plot and weathered to the color of an old bee-hive, with that expression of tense and rapid speculation of a man approaching a dud howitzer [artillery] shell.",
+    "prompt": "Which choice best states the main purpose of the text?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "To contrast the man's desire to attend the meeting with his awareness of the risk involved in attending it",
+        "meaning": "Đối lập giữa mong muốn tham dự cuộc họp và nhận thức về rủi ro khi dự.",
+        "rationale": "Suy diễn quá mức: đoạn văn không nói người đàn ông \"khao khát\" dự cuộc họp, chỉ tả trạng thái căng thẳng khi tiến gần ngôi nhà."
+      },
+      {
+        "id": "B",
+        "text": "To compare the upcoming meeting to a far more serious experience from earlier in the man's life",
+        "meaning": "So sánh cuộc họp sắp tới với một trải nghiệm nghiêm trọng hơn trong quá khứ.",
+        "rationale": "Không có trong bài: hình ảnh \"dud howitzer shell\" là phép ví von mô tả vẻ mặt căng thẳng hiện tại, không phải ký ức trong quá khứ."
+      },
+      {
+        "id": "C",
+        "text": "To depict the man's insistence on meeting despite the inconvenience of traveling on horseback",
+        "meaning": "Miêu tả sự khăng khăng đi họp bất chấp bất tiện khi cưỡi ngựa.",
+        "rationale": "Lệch trọng tâm: việc cưỡi ngựa chậm dần lại cho thấy sự dè chừng, lo âu chứ không nhấn mạnh sự bất tiện của phương tiện."
+      },
+      {
+        "id": "D",
+        "text": "To portray the man's anxiety about the meeting as reflected by his physical state and demeanor",
+        "meaning": "Khắc họa nỗi lo âu của người đàn ông về cuộc họp qua trạng thái thể chất và thái độ.",
+        "rationale": "Tất cả chi tiết — thở gấp dù không phi nước đại, đi chậm dần, vã mồ hôi nhẹ, vẻ mặt căng thẳng như tiến lại gần quả đạn pháo xịt — đều khắc họa rõ sự bất an, lo lắng."
+      }
+    ],
+    "answer": "D",
+    "explanation": "Faulkner highlights the man's hard breathing, sweating, slowing pace, and \"expression of tense and rapid speculation\" like someone approaching an artillery shell—all conveying anxiety."
+  },
+  {
+    "id": "oct26-rw1-q08",
+    "section": "RW",
+    "domain": "Information & Ideas",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • RW Module 1 #8",
+    "passage": "James Fong and his team claim to have discovered a new color, which they named olo. Olo is a very saturated blue-green color that can't be seen with the human eye under natural conditions. In the human eye, long, medium, and short cones in the retina help sense bright light and color. Olo can only be seen by activating the medium cones alone. Fong and team activated these cones by using a targeted laser technology to stimulate just the medium cone cells.",
+    "prompt": "According to the text, how can the color olo be seen?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "By activating only the medium cones in the retina",
+        "meaning": "Bằng cách chỉ kích hoạt các tế bào nón bước sóng trung bình (medium cones) trong võng mạc.",
+        "rationale": "Bài khẳng định nguyên văn: \"Olo can only be seen by activating the medium cones alone.\" (\"alone\" = chỉ riêng nhóm đó)."
+      },
+      {
+        "id": "B",
+        "text": "By activating the long, medium, and short cones in the retina",
+        "meaning": "Bằng cách kích hoạt cả tế bào nón dài, trung bình và ngắn.",
+        "rationale": "Mâu thuẫn trực tiếp với bài: trong điều kiện tự nhiên ánh sáng kích hoạt phối hợp các loại tế bào nón nên mắt không thấy được olo; laser phải kích thích \"just the medium cone cells\"."
+      },
+      {
+        "id": "C",
+        "text": "By activating both the long and short cones in the retina",
+        "meaning": "Bằng cách kích hoạt đồng thời tế bào nón dài và ngắn.",
+        "rationale": "Sai hẳn chi tiết sinh học trong bài: không hề nhắc đến việc kích hoạt cặp long + short để nhìn thấy olo."
+      },
+      {
+        "id": "D",
+        "text": "By activating only the long cones in the retina",
+        "meaning": "Bằng cách chỉ kích hoạt các tế bào nón dài (long cones).",
+        "rationale": "Nhầm loại tế bào: bài nêu rõ là \"medium cones\", không phải \"long cones\"."
+      }
+    ],
+    "answer": "A",
+    "explanation": "The passage explicitly states: \"Olo can only be seen by activating the medium cones alone.\""
+  },
+  {
+    "id": "oct26-rw1-q10",
+    "section": "RW",
+    "domain": "Information & Ideas",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • RW Module 1 #10",
+    "passage": "Editor Jared Shurin's enormous 2023 anthology The Big Book of Cyberpunk comprises 108 stories. Shurin's volume is chronologically expansive, featuring such stories as James Tiptree Jr's \"The Girl Who Was Plugged In\" (1973) and Erica Satifka's \"Act of Providence\" (2021). In his introduction, Shurin defines cyberpunk as a subgenre of speculative fiction concerning \"the influence of technology on the scale, the pace, or the pattern of human affairs\"; however, __some critics assert that cyberpunk is a literary movement that is in large part aesthetic rather than idea driven__.",
+    "prompt": "Which quotation from a literary critic would be the most effective evidence in support of the underlined claim?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "\"Not all the stories anthologized in The Big Book of Cyberpunk were first published as stand-alone short stories in magazines or journals: for example, qntm's 2021 story 'Lena' was originally self-published on the author's site qntm.org.\"",
+        "meaning": "Trích dẫn nói về việc một số truyện từng tự xuất bản trên website thay vì tạp chí in.",
+        "rationale": "Không liên quan đến luận điểm: hình thức xuất bản (tự đăng web vs tạp chí) không chứng minh cyberpunk thiên về thẩm mỹ (aesthetic) thay vì ý tưởng."
+      },
+      {
+        "id": "B",
+        "text": "\"The stories in The Big Book of Cyberpunk share a number of common themes indicative of cyberpunk as a whole: body modification; resistance to authority; the ways in which technological advancements alter human behavior.\"",
+        "meaning": "Trích dẫn liệt kê các chủ đề như cải tạo cơ thể, chống quyền lực và tác động công nghệ lên hành vi.",
+        "rationale": "Ủng hộ phe ngược lại: đây là các chủ đề về ý tưởng xã hội/công nghệ theo định nghĩa của Shurin, không chứng minh khía cạnh thẩm mỹ (aesthetic)."
+      },
+      {
+        "id": "C",
+        "text": "\"Shurin's characterization of cyberpunk is remarkably generous: it is a categorization that might well serve for the entire field of science fiction in general, rather than cyberpunk in particular.\"",
+        "meaning": "Trích dẫn nhận xét định nghĩa của Shurin quá rộng, áp dụng cho cả khoa học viễn tưởng nói chung.",
+        "rationale": "Chỉ mới phê bình định nghĩa của Shurin quá rộng, chưa đưa ra bằng chứng cho vế \"cyberpunk phần lớn mang tính thẩm mỹ (aesthetic)\"."
+      },
+      {
+        "id": "D",
+        "text": "\"A key component of cyberpunk that differentiates it from other subgenres of science fiction is an affection for the totems of 1980s pop culture, such as the mirrored sunglasses that were then popular.\"",
+        "meaning": "Trích dẫn chỉ ra nét đặc trưng của cyberpunk là sự yêu thích các biểu tượng văn hóa đại chúng thập niên 1980 như kính râm tráng gương.",
+        "rationale": "Chứng minh trực tiếp luận điểm gạch chân: nhấn mạnh yếu tố phong cách thị giác và biểu tượng văn hóa (\"aesthetic\" — kính râm tráng gương, pop culture 1980s) làm nên bản sắc cyberpunk."
+      }
+    ],
+    "answer": "D",
+    "explanation": "Choice D supports the claim that cyberpunk is primarily aesthetic (focused on visual/stylistic elements like \"mirrored sunglasses\" and 1980s pop culture totems) rather than solely idea-driven."
+  },
+  {
+    "id": "oct26-rw1-q13",
+    "section": "RW",
+    "domain": "Information & Ideas",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • RW Module 1 #13",
+    "passage": "Unlike terrestrial and shallow-water ecosystems that rely predominantly on photosynthetic primary producers, hydrothermal vent communities depend on chemolithoautotrophic bacteria. These microscopic organisms derive metabolic energy by oxidizing hydrogen sulfide emitted from geothermal fissures along the ocean floor, forming the bedrock of an abyssal food web isolated from solar radiation.",
+    "prompt": "Based on the text, what distinguishes hydrothermal vent communities from surface ecosystems?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Their reliance on chemical oxidation rather than sunlight for primary energy generation.",
+        "meaning": "Sự phụ thuộc vào phản ứng oxy hóa hóa học thay vì ánh sáng mặt trời để tạo năng lượng sơ cấp.",
+        "rationale": "Bài đối chiếu rõ: hệ sinh thái trên cạn/nước nông dựa vào quang hợp (sunlight), còn quần xã miệng phun thủy nhiệt dựa vào vi khuẩn oxy hóa hydrogen sulfide (\"isolated from solar radiation\")."
+      },
+      {
+        "id": "B",
+        "text": "Their complete vulnerability to seasonal shifts in solar radiation levels.",
+        "meaning": "Sự dễ tổn thương hoàn toàn trước biến động bức xạ mặt trời theo mùa.",
+        "rationale": "Ngược thông tin bài: hệ sinh thái đáy biển sâu này bị \"isolated from solar radiation\" (tách biệt khỏi bức xạ mặt trời)."
+      },
+      {
+        "id": "C",
+        "text": "Their exclusive dependence on plant matter descending from shallow waters.",
+        "meaning": "Sự phụ thuộc độc quyền vào xác thực vật rơi xuống từ tầng nước nông.",
+        "rationale": "Trái ngược với bài: nguồn năng lượng gốc đến từ vi khuẩn hóa tự dưỡng ngay tại các khe nứt địa nhiệt dưới đáy biển, không phải thực vật từ tầng trên."
+      },
+      {
+        "id": "D",
+        "text": "Their inability to maintain complex ecological interactions in cold temperatures.",
+        "meaning": "Việc không thể duy trì tương tác sinh thái phức tạp ở nhiệt độ thấp.",
+        "rationale": "Sai dữ kiện: bài nói vi khuẩn tạo nền móng cho một chuỗi thức ăn đáy biển chứ không hề nói không duy trì được tương tác sinh thái."
+      }
+    ],
+    "answer": "A",
+    "explanation": "Surface ecosystems rely on photosynthesis (sunlight), whereas hydrothermal vent communities rely on bacteria that derive energy \"by oxidizing hydrogen sulfide\" in an environment \"isolated from solar radiation.\""
+  },
+  {
+    "id": "oct26-rw1-q15",
+    "section": "RW",
+    "domain": "Information & Ideas",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • RW Module 1 #15",
+    "passage": "Louis-Ferdinand Céline's 1932 novel Journey to the End of the Night is regularly described as autobiographical. That characterization is apt—there are many parallels between the experiences of the novel's protagonist, Ferdinand Bardamu, and those of Céline—but it should not be taken to mean that every person or event depicted in Journey to the End of the Night has a real-life analogue. Much of the novel is pure invention, and readers who overlook this fact and instead focus excessively on correspondences between the novel and Céline's life can thus ______",
+    "prompt": "Which choice most logically completes the text?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "fail to appreciate how much creativity Céline shows in the book.",
+        "meaning": "không đánh giá đúng mức độ sáng tạo mà Céline thể hiện trong cuốn sách.",
+        "rationale": "Bài nhấn mạnh \"Much of the novel is pure invention\" (phần lớn là hư cấu thuần túy); do đó người đọc quá sa đà đối chiếu tiểu sử thật sẽ bỏ lỡ tài sáng tạo/hư cấu của tác giả."
+      },
+      {
+        "id": "B",
+        "text": "overemphasize the extent to which Céline took inspiration from earlier writers.",
+        "meaning": "thổi phồng mức độ Céline lấy cảm hứng từ các nhà văn đi trước.",
+        "rationale": "Ngoài phạm vi đoạn văn: bài bàn về ranh giới giữa đời thật của Céline và hư cấu, không nói đến ảnh hưởng từ các tác giả khác."
+      },
+      {
+        "id": "C",
+        "text": "refuse to acknowledge that Céline drew on real-world material when writing Journey to the End of the Night.",
+        "meaning": "từ chối thừa nhận rằng Céline có vay mượn chất liệu đời thực khi viết tác phẩm.",
+        "rationale": "Ngược hoàn toàn với hành vi mô tả: nhóm người đọc này đang tập trung \"quá mức\" vào sự tương đồng với đời thật, chứ không phải từ chối thừa nhận."
+      },
+      {
+        "id": "D",
+        "text": "misrepresent Journey to the End of the Night as being more widely read than it actually is.",
+        "meaning": "mô tả sai lệch rằng cuốn tiểu thuyết được đọc rộng rãi hơn thực tế.",
+        "rationale": "Không liên quan đến mạch lập luận về tính tự truyện vs hư cấu của tiểu thuyết."
+      }
+    ],
+    "answer": "A",
+    "explanation": "Since \"much of the novel is pure invention,\" readers who focus exclusively on biographical parallels miss the inventive/creative aspect of Céline's writing."
+  },
+  {
+    "id": "oct26-rw1-q17",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • RW Module 1 #17",
+    "passage": "With an average summer temperature of 82.5 degrees Fahrenheit, Nicosia is one European ______ many travelers recommend, especially from June to September.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "city, which",
+        "meaning": "Dùng dấu phẩy + \"which\" (mệnh đề quan hệ không xác định).",
+        "rationale": "Sai quy tắc SAT: cụm \"that/which many travelers recommend\" là mệnh đề xác định bắt buộc để làm rõ \"thành phố châu Âu nào\", nên không được tách bằng dấu phẩy."
+      },
+      {
+        "id": "B",
+        "text": "city in which,",
+        "meaning": "Dùng \"in which,\" với dấu phẩy sau \"which\".",
+        "rationale": "Sai cả nghĩa lẫn dấu câu: động từ \"recommend\" đi trực tiếp với tân ngữ (recommend a city), không phải \"recommend in a city\"; và dấu phẩy sau \"which\" cắt ngang chủ-vị."
+      },
+      {
+        "id": "C",
+        "text": "city that",
+        "meaning": "Dùng \"city that\" không có dấu phẩy ngăn cách.",
+        "rationale": "Chuẩn ngữ pháp: mệnh đề quan hệ xác định (restrictive relative clause) bổ nghĩa trực tiếp cho \"one European city\" thì nối liền bằng \"that\" và không dùng dấu phẩy."
+      },
+      {
+        "id": "D",
+        "text": "city, that",
+        "meaning": "Dùng dấu phẩy trước \"that\" (\"city, that\").",
+        "rationale": "Vi phạm quy tắc Standard English: đại từ quan hệ \"that\" trong mệnh đề xác định không bao giờ đứng sau dấu phẩy."
+      }
+    ],
+    "answer": "C",
+    "explanation": "The relative clause \"that many travelers recommend\" is essential (restrictive) to specify which European city, so no comma should separate \"city\" from \"that.\""
+  },
+  {
+    "id": "oct26-rw1-q19",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • RW Module 1 #19",
+    "passage": "To more easily balance the weight of her body on her toes while performing the demanding pointe work that became increasingly common in early 20th-century ballet, internationally known ballerina Anna Pavlova redesigned her pointe shoes. The modifications she made—adding a stiffened leather sole and hardened toe ______ began the modernization of ballet's iconic footwear.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "box,",
+        "meaning": "Đóng cụm chêm xen bằng dấu phẩy (\"box,\").",
+        "rationale": "Không khớp cặp dấu câu: cụm giải thích mở đầu bằng dấu gạch ngang dài \"—adding...\", nên bắt buộc phải đóng lại bằng một dấu gạch ngang dài tương ứng chứ không thể dùng dấu phẩy."
+      },
+      {
+        "id": "B",
+        "text": "box—",
+        "meaning": "Đóng cụm chêm xen bằng dấu gạch ngang dài (\"box—\").",
+        "rationale": "Chính xác: cặp dấu gạch ngang \"—adding a stiffened leather sole and hardened toe box—\" kẹp trọn cụm bổ sung giữa chủ ngữ \"The modifications she made\" và động từ chính \"began\"."
+      },
+      {
+        "id": "C",
+        "text": "box",
+        "meaning": "Không có dấu câu kết thúc cụm chêm xen (\"box\").",
+        "rationale": "Thiếu dấu đóng cho cụm mở bằng em dash ở phía trước, khiến câu dính liền vào động từ \"began\" và sai cấu trúc."
+      },
+      {
+        "id": "D",
+        "text": "box:",
+        "meaning": "Đóng bằng dấu hai chấm (\"box:\").",
+        "rationale": "Sai chức năng: dấu hai chấm dùng để giới thiệu liệt kê hoặc giải thích sau mệnh đề hoàn chỉnh, không thể chèn giữa chủ ngữ và động từ chính \"began\" và cũng không khớp em dash mở."
+      }
+    ],
+    "answer": "B",
+    "explanation": "The parenthetical interruption begins with an em dash (\"—adding...\"), so it must close with a matching em dash (\"box—\")."
+  },
+  {
+    "id": "oct26-rw1-q20",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • RW Module 1 #20",
+    "passage": "Archaeological evidence indicates that board games have existed in human societies for at least five millennia, with examples discovered in the tombs of ancient Egypt and the ruins of Mesopotamia. The purpose of these ancient games was ______ provide entertainment during leisure time, to reflect cultural beliefs, and to develop strategic thinking skills among players.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "threefold. To",
+        "meaning": "Tách thành câu mới với dấu chấm (\"threefold. To\").",
+        "rationale": "Tạo mảnh câu (sentence fragment): phần sau dấu chấm (\"To provide..., to reflect..., and to develop...\") chỉ gồm các cụm động từ nguyên mẫu, không có chủ ngữ và động từ chia thì để đứng thành một câu riêng."
+      },
+      {
+        "id": "B",
+        "text": "threefold: to",
+        "meaning": "Dùng dấu hai chấm (\"threefold: to\").",
+        "rationale": "Đúng chuẩn: trước dấu hai chấm là một mệnh đề độc lập hoàn chỉnh (\"The purpose... was threefold\"), còn sau dấu hai chấm là danh sách giải thích chính xác ba mục đích đó."
+      },
+      {
+        "id": "C",
+        "text": "threefold; to",
+        "meaning": "Dùng dấu chấm phẩy (\"threefold; to\").",
+        "rationale": "Sai ngữ pháp: dấu chấm phẩy phải nối hai mệnh đề độc lập, nhưng phần \"to provide...\" phía sau không phải là mệnh đề độc lập."
+      },
+      {
+        "id": "D",
+        "text": "threefold to",
+        "meaning": "Không dùng dấu câu (\"threefold to\").",
+        "rationale": "Lỗi diễn đạt: \"was threefold to provide\" khiến cụm \"to provide...\" đọc như bổ ngữ mục đích gắn với tính từ \"threefold\", không hợp nghĩa liệt kê 3 mục đích."
+      }
+    ],
+    "answer": "B",
+    "explanation": "An independent clause (\"The purpose of these ancient games was threefold\") followed by a list/explanation of those three purposes requires a colon."
+  },
+  {
+    "id": "oct26-rw1-q24",
+    "section": "RW",
+    "domain": "Information & Ideas",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • RW Module 1 #24",
+    "passage": "A cognitive psychology study revealed that participants memorizing pairs of abstract geometric symbols exhibited 35% higher retention when tested following eight hours of sleep compared to eight hours of wakefulness. If consolidation of non-verbal, abstract information occurs predominantly during deep slow-wave sleep cycles, it can be logically inferred that ______",
+    "prompt": "Which choice best completes the text based on the reasoning presented?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "wakefulness permanently disables the neurological circuits that process abstract geometric forms.",
+        "meaning": "Sự tỉnh táo làm tê liệt vĩnh viễn các mạch thần kinh xử lý hình học trừu tượng.",
+        "rationale": "Cực đoan sai sự thật (\"permanently disables\"): bài chỉ nói mức ghi nhớ sau 8 tiếng thức thấp hơn 35% so với sau 8 tiếng ngủ, không hề nói bị vô hiệu hóa vĩnh viễn."
+      },
+      {
+        "id": "B",
+        "text": "slow-wave sleep plays a critical functional role in solidifying the neurological retention of abstract visual data.",
+        "meaning": "Giấc ngủ sóng chậm đóng vai trò chức năng then chốt trong việc củng cố khả năng lưu giữ dữ liệu thị giác trừu tượng.",
+        "rationale": "Suy luận hợp lệ trực tiếp từ hai tiền đề: nhóm ngủ ghi nhớ biểu tượng hình học trừu tượng cao hơn 35% + quá trình củng cố thông tin trừu tượng phi ngôn ngữ diễn ra chủ yếu trong giấc ngủ sóng chậm."
+      },
+      {
+        "id": "C",
+        "text": "sleep deprivation enhances memory retention for linguistic information rather than visual symbols.",
+        "meaning": "Thiếu ngủ giúp tăng khả năng nhớ thông tin ngôn ngữ thay vì biểu tượng thị giác.",
+        "rationale": "Ngoài dữ liệu bài: nghiên cứu chỉ thử nghiệm với cặp biểu tượng hình học trừu tượng và không hề nói thiếu ngủ làm tăng trí nhớ ngôn ngữ."
+      },
+      {
+        "id": "D",
+        "text": "abstract memory storage is completely dependent on intentional waking mental rehearsal.",
+        "meaning": "Lưu trữ trí nhớ trừu tượng phụ thuộc hoàn toàn vào việc nhẩm lại có chủ đích lúc thức.",
+        "rationale": "Trái ngược bài: dữ liệu cho thấy việc củng cố diễn ra chủ yếu khi ngủ (slow-wave sleep), không phải phụ thuộc hoàn toàn vào lúc thức."
+      }
+    ],
+    "answer": "B",
+    "explanation": "Higher retention of geometric symbols after sleep + consolidation occurring predominantly during slow-wave sleep directly supports that slow-wave sleep plays a critical role in solidifying abstract visual retention."
+  },
+  {
+    "id": "oct26-rw1-q25",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • RW Module 1 #25",
+    "passage": "Scientists studying forest restoration have discovered that trees depend on complex partnerships with microscopic organisms for survival. The researchers found that special fungi called endophytes live inside tree leaves and serve as a defense mechanism. ______ these endophytes help by fighting off diseases and boosting the tree's immune system.",
+    "prompt": "Which choice completes the text with the most logical transition?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "In conclusion,",
+        "meaning": "Tóm lại / Kết luận là,",
+        "rationale": "Sai quan hệ ý: câu cuối không tóm tắt cả đoạn mà đi sâu vào ví dụ chi tiết cơ chế hoạt động của nấm nội sinh."
+      },
+      {
+        "id": "B",
+        "text": "Nevertheless,",
+        "meaning": "Tuy nhiên / Dù vậy,",
+        "rationale": "Sai quan hệ ý: hai câu cuối bổ sung cùng chiều chứ không hề mâu thuẫn với nhau."
+      },
+      {
+        "id": "C",
+        "text": "Alternatively,",
+        "meaning": "Ngoài ra / Như một phương án thay thế,",
+        "rationale": "Không hợp lý: chống bệnh tật và tăng miễn dịch chính là cách thực hiện \"defense mechanism\", không phải lựa chọn thay thế."
+      },
+      {
+        "id": "D",
+        "text": "Specifically,",
+        "meaning": "Cụ thể là,",
+        "rationale": "Câu trước giới thiệu chung rằng nấm nội sinh đóng vai trò như \"hệ thống phòng thủ\" (defense mechanism), câu sau nêu cụ thể bằng cách chống bệnh và tăng miễn dịch -> \"Specifically,\" chuẩn xác nhất."
+      }
+    ],
+    "answer": "D",
+    "explanation": "The final sentence gives concrete details about how endophytes act as a defense mechanism, making \"Specifically,\" the logical transition."
+  },
+  {
+    "id": "oct26-rw1-q27",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • RW Module 1 #27",
+    "passage": "While researching a topic, a student has taken the following notes:\n• Pistol shrimp are small marine crustaceans that hunt using a specialized oversized claw.\n• When the claw snaps shut rapidly, it pushes water through a narrow groove at extreme speeds.\n• This high-speed water jet creates a bubble that pops forcefully near the shrimp's prey.\n• The popping bubble generates shock waves powerful enough to stun small fish.",
+    "prompt": "The student wants to introduce pistol shrimp to an audience unfamiliar with these crustaceans. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Some crustaceans use a specialized claw to create high-speed water jets and a bubble that stuns the small fish they prey on.",
+        "meaning": "Một số loài giáp xác dùng chiếc càng chuyên biệt để tạo tia nước tốc độ cao và bong bóng làm choáng cá nhỏ.",
+        "rationale": "Thiếu mục tiêu đề bài: người đọc chưa biết về tôm gõ mõ (pistol shrimp), nhưng câu A lại không hề nhắc tên \"pistol shrimp\" mà chỉ nói chung chung \"Some crustaceans\"."
+      },
+      {
+        "id": "B",
+        "text": "Pistol shrimp are small marine creatures that use a specialized oversized claw to generate shock waves powerful enough to stun small fish.",
+        "meaning": "Tôm gõ mõ là sinh vật biển nhỏ sử dụng một chiếc càng quá khổ chuyên biệt để tạo sóng xung kích đủ mạnh làm choáng cá nhỏ.",
+        "rationale": "Đạt đủ cả hai yêu cầu: giới thiệu rõ tên và định nghĩa cơ bản (\"Pistol shrimp are small marine creatures...\") cho người chưa biết, đồng thời tóm tắt cơ chế săn mồi đặc trưng từ ghi chú."
+      },
+      {
+        "id": "C",
+        "text": "Pushing water through a narrow groove at extreme speeds, the snapping shut of the shrimp's claw sets the shock-wave hunting process in motion.",
+        "meaning": "Đẩy nước qua rãnh hẹp ở tốc độ cực cao, cú búng càng của con tôm khởi động quá trình săn mồi bằng sóng xung kích.",
+        "rationale": "Không giới thiệu khái niệm tổng quan cho người mới: mở đầu bằng \"the shrimp\" như thể độc giả đã biết tôm gõ mõ là con gì rồi."
+      },
+      {
+        "id": "D",
+        "text": "Pistol shrimp are preyed on by small marine crustaceans that create high-speed water jets to stun their prey.",
+        "meaning": "Tôm gõ mõ bị săn bởi các loài giáp xác biển nhỏ tạo tia nước tốc độ cao.",
+        "rationale": "Đảo ngược sự thật trong ghi chú: tôm gõ mõ là kẻ đi săn cá nhỏ chứ không phải con mồi bị giáp xác khác săn."
+      }
+    ],
+    "answer": "B",
+    "explanation": "Choice B explicitly names pistol shrimp and introduces what they are (\"small marine creatures\") and their defining hunting mechanism for an unfamiliar audience."
+  },
+  {
+    "id": "oct26-rw2-q01",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • RW Module 2 #1",
+    "passage": "Weather patterns, market trends, input costs, labor availability, equipment maintenance, and biological cycles are all variables that farmers must consider separately and in terms of how they may affect each other, and it is this ______ of factors in particular that makes successful farm management so challenging.",
+    "prompt": "Which choice completes the text with the most logical and precise word or phrase?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "neglect",
+        "meaning": "(n.) sự bỏ bê, lơ là.",
+        "rationale": "Trái với câu trước: nông dân phải cân nhắc mọi biến số riêng lẻ lẫn cách chúng tác động nhau, nên thử thách không nằm ở \"sự lơ là\" các yếu tố."
+      },
+      {
+        "id": "B",
+        "text": "misinterpretation",
+        "meaning": "(n.) sự hiểu sai, diễn giải nhầm.",
+        "rationale": "Không có manh mối nào trong câu nói rằng nông dân hay công chúng \"hiểu sai\" các yếu tố này."
+      },
+      {
+        "id": "C",
+        "text": "resolution",
+        "meaning": "(n.) sự giải quyết, quyết tâm, độ phân giải.",
+        "rationale": "Lạc nghĩa: các yếu tố như thời tiết, giá cả, lao động ảnh hưởng lẫn nhau không gọi là một \"sự giải quyết\"."
+      },
+      {
+        "id": "D",
+        "text": "interplay",
+        "meaning": "(n.) sự tương tác qua lại, tác động lẫn nhau.",
+        "rationale": "Khớp trực tiếp cụm \"how they may affect each other\" (cách các yếu tố ảnh hưởng lẫn nhau) — đó chính là \"interplay\"."
+      }
+    ],
+    "answer": "D",
+    "explanation": "\"How they may affect each other\" directly refers to the reciprocal interaction or \"interplay\" among the variables."
+  },
+  {
+    "id": "oct26-rw2-q02",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • RW Module 2 #2",
+    "passage": "To maximize ______, package distribution centers employ advanced scheduling systems and strategic staging areas that allow for goods received from warehouses to be immediately transferred to trucks for delivery to their final destinations. Some centers are so efficient that even the largest delivery trucks can be filled in a matter of minutes.",
+    "prompt": "Which choice completes the text with the most logical and precise word or phrase?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "throughput",
+        "meaning": "(n.) năng suất xử lý/lưu lượng hàng hóa luân chuyển qua hệ thống.",
+        "rationale": "Câu sau miêu tả hàng từ kho được chuyển ngay lên xe tải và lấp đầy cả xe tải lớn chỉ trong vài phút — đó chính là tối đa hóa \"throughput\" (tốc độ/lưu lượng thông quan hàng hóa)."
+      },
+      {
+        "id": "B",
+        "text": "staffing",
+        "meaning": "(n.) nhân sự, bố trí nhân viên.",
+        "rationale": "Ngược logic tối ưu tự động/lịch trình: trung tâm nâng cấp hệ thống sắp xếp để tăng tốc độ bốc xếp hàng, không phải để tăng tối đa số nhân công."
+      },
+      {
+        "id": "C",
+        "text": "overhead",
+        "meaning": "(n.) chi phí vận hành cố định (chi phí quản lý, mặt bằng...).",
+        "rationale": "Doanh nghiệp luôn muốn giảm thiểu chi phí vận hành chứ không bao giờ \"tối đa hóa chi phí\" (maximize overhead)."
+      },
+      {
+        "id": "D",
+        "text": "liability",
+        "meaning": "(n.) trách nhiệm pháp lý hoặc khoản nợ/rủi ro bất lợi.",
+        "rationale": "Vô lý: không trung tâm phân phối nào muốn tối đa hóa rủi ro hay trách nhiệm pháp lý."
+      }
+    ],
+    "answer": "A",
+    "explanation": "\"Throughput\" means the volume/rate of items processed through a system, matching the rapid transfer of goods from warehouses to delivery trucks."
+  },
+  {
+    "id": "oct26-rw2-q04",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • RW Module 2 #4",
+    "passage": "Marvel Girl's ability to lift modest loads with her mind is illustrative of the lamentably lackluster powers bestowed on many female superheroes, but even those with more formidable powers have been subject to unflattering portrayals that often serve as ______: as the Phoenix, Jean Grey loses control of a force and destroys an entire planet, showing the corrupting influence of power.",
+    "prompt": "Which choice completes the text with the most logical and precise word or phrase?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "venerations",
+        "meaning": "(n.) sự tôn kính, sùng bái.",
+        "rationale": "Trái nghĩa với \"unflattering portrayals\" (khắc họa kém tích cực) và ví dụ Jean Grey mất kiểm soát hủy diệt cả hành tinh."
+      },
+      {
+        "id": "B",
+        "text": "admonitions",
+        "meaning": "(n.) lời cảnh báo, lời răn đe (câu chuyện cảnh tỉnh).",
+        "rationale": "Dấu hai chấm giải thích câu chuyện Jean Grey để lộ \"tác hại tha hóa của quyền lực\" -> các hình tượng đó đóng vai trò như những \"lời răn đe/cảnh báo\" (admonitions)."
+      },
+      {
+        "id": "C",
+        "text": "obfuscations",
+        "meaning": "(n.) sự làm rối rắm, che mờ khiến khó hiểu.",
+        "rationale": "Sai ý: ví dụ Jean Grey minh họa rõ ràng mặt trái của quyền lực chứ không nhằm làm rối rắm hay giấu giếm thông điệp."
+      },
+      {
+        "id": "D",
+        "text": "exonerations",
+        "meaning": "(n.) sự minh oan, tha bổng khỏi tội lỗi.",
+        "rationale": "Ngược ngữ cảnh: nhân vật bị mất kiểm soát và hủy diệt hành tinh mang tính cảnh báo, không phải hành động \"minh oan\"."
+      }
+    ],
+    "answer": "B",
+    "explanation": "Showing \"the corrupting influence of power\" acts as a warning or cautionary tale—an \"admonition.\""
+  },
+  {
+    "id": "oct26-rw2-q14",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • RW Module 2 #14",
+    "passage": "The trailblazing achievements of Roger Bannister, the English track star famous for breaking the four-minute-mile barrier at Oxford's Iffley Road Track in 1954, ______ confined to the realm of athletics: Bannister also became a pioneering neurologist in the field of autonomic disorders—conditions affecting involuntary nervous system responses—and established the field's first specialized scientific journal.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "isn't",
+        "meaning": "Động từ số ít, thì hiện tại đơn (\"isn't\").",
+        "rationale": "Sai cả số và thì: chủ ngữ chính \"achievements\" là danh từ số nhiều, và câu tường thuật thành tựu quá khứ (\"became... and established\")."
+      },
+      {
+        "id": "B",
+        "text": "hasn't been",
+        "meaning": "Động từ số ít, thì hiện tại hoàn thành (\"hasn't been\").",
+        "rationale": "Sai sự hòa hợp chủ–vị: \"achievements\" là số nhiều nên không đi với \"hasn't\"."
+      },
+      {
+        "id": "C",
+        "text": "wasn't",
+        "meaning": "Động từ số ít, thì quá khứ đơn (\"wasn't\").",
+        "rationale": "Bẫy chủ ngữ giả: đừng nhầm \"Roger Bannister\" hay \"track star\" là chủ ngữ chính; danh từ cốt lõi đứng trước \"of\" là \"achievements\" (số nhiều)."
+      },
+      {
+        "id": "D",
+        "text": "weren't",
+        "meaning": "Động từ số nhiều, thì quá khứ đơn (\"weren't\").",
+        "rationale": "Chính xác: chủ ngữ số nhiều \"The trailblazing achievements\" đi với động từ số nhiều thì quá khứ \"weren't\", song song với \"became... and established\"."
+      }
+    ],
+    "answer": "D",
+    "explanation": "The plural subject \"achievements\" requires a plural past-tense verb (\"weren't\") to match the past-tense context (\"became... and established\")."
+  },
+  {
+    "id": "oct26-rw2-q17",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • RW Module 2 #17",
+    "passage": "For his mash-up \"Smells Like Rockin' Robin,\" DJ Mark Vidler layered Kurt Cobain's minor-key vocals from \"Smells Like Teen Spirit\" over the Jackson 5's major-key blues progression from \"Rockin' ______ by inserting the grunge singer's vocal melody as pitch-shifted \"blue notes\" within the pop-soul group's harmonic framework, creates an intensified \"bluesy\" feel and subverts the expectations of listeners familiar with either musical source.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Robin,\" a technique that",
+        "meaning": "Dùng dấu phẩy rồi nối tiếp \"a technique that\" (không có dấu phẩy mở cụm xen).",
+        "rationale": "Lỗi ngắt dấu câu cặp đôi: cụm xen \"by inserting... framework,\" có dấu phẩy đóng ngay sau \"framework,\", nhưng phương án A lại thiếu dấu phẩy mở ngay sau \"that\", làm câu bị lệch cặp ngắt."
+      },
+      {
+        "id": "B",
+        "text": "Robin.\" A technique that",
+        "meaning": "Ngắt thành câu riêng bằng dấu chấm (\"Robin.\" A technique that...).",
+        "rationale": "Biến vế sau thành mảnh câu (fragment) và cũng thiếu dấu phẩy mở cụm xen: mệnh đề quan hệ \"that... creates...\" không có mệnh đề chính độc lập nếu \"A technique\" chỉ là danh từ trơ."
+      },
+      {
+        "id": "C",
+        "text": "Robin\"; a technique that,",
+        "meaning": "Dùng dấu chấm phẩy trước đồng vị ngữ (\"Robin\"; a technique that,\").",
+        "rationale": "Sai chức năng dấu chấm phẩy: phần sau dấu chấm phẩy (\"a technique that..., creates...\") không phải một mệnh đề độc lập hoàn chỉnh."
+      },
+      {
+        "id": "D",
+        "text": "Robin\"—a technique that,",
+        "meaning": "Dùng gạch ngang giới thiệu đồng vị ngữ + dấu phẩy mở cụm xen (\"Robin\"—a technique that,\").",
+        "rationale": "Chuẩn ngữ pháp: \"—a technique that, by inserting..., creates...\" dùng em dash giới thiệu cụm đồng vị giải thích cho việc phối nhạc, và dấu phẩy sau \"that\" mở cặp phẩy cho cụm xen \"by inserting... framework,\" trước động từ \"creates\"."
+      }
+    ],
+    "answer": "D",
+    "explanation": "An em dash cleanly introduces the appositive noun phrase \"a technique that, by inserting..., creates...\", and the comma after \"that\" properly opens the parenthetical \"by inserting... framework,\" before the main verb \"creates.\""
+  },
+  {
+    "id": "oct26-rw2-q28",
+    "section": "RW",
+    "domain": "Information & Ideas",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • RW Module 2 #28",
+    "passage": "Erin Grabarczyk and Sharon Gill analyzed changes in house wrens' song characteristics following playback of serialized recordings mimicking environmental noise. Because recordings earlier in a series may have carryover effects that influence vocal responses to later recordings, the effects of a recording's position within a series on changes in song characteristics were also evaluated. Larger absolute t-values indicate stronger evidence that song characteristics change systematically with recording position (negative t-values show that characteristics decreased), while p-values below 0.05 suggest that the effects of recording position on song characteristics are statistically significant. The researchers concluded that the possibility of carryover effects cannot be excluded, given that ______\n\n| Song characteristic | T-value | P-value |\n| --- | --- | --- |\n| Change in peak frequency (Hz) | -1.0 | 0.4 |\n| Change in song rate (songs/min) | -2.2 | 0.03 |\n| Change in song duration (s) | -3.2 | 0.002 |",
+    "prompt": "Which choice most effectively uses the data from the table to complete the text?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "vocal responses to later recordings were on average 3.2 seconds longer than responses to earlier recordings, a change that was statistically significant.",
+        "meaning": "Phản hồi với bản ghi sau dài hơn trung bình 3,2 giây so với bản ghi trước và có ý nghĩa thống kê.",
+        "rationale": "Đọc sai dấu và đơn vị: T-value là $-3.2$ (dấu âm nghĩa là giảm chứ không phải tăng 3,2 giây, và đây là giá trị t-statistic chứ không phải số giây chênh lệch)."
+      },
+      {
+        "id": "B",
+        "text": "later recordings had a more significant effect on change in peak frequency than on change in song duration, as shown by p-values of 0.4 and 0.002, respectively.",
+        "meaning": "Bản ghi sau tác động có ý nghĩa hơn lên peak frequency so với song duration, với p lần lượt là $0.4$ và $0.002$.",
+        "rationale": "Hiểu ngược quy tắc p-value: bài nêu $p < 0.05$ mới có ý nghĩa thống kê. Peak frequency có $p = 0.4 > 0.05$ (không có ý nghĩa), còn song duration có $p = 0.002 < 0.05$ (có ý nghĩa mạnh)."
+      },
+      {
+        "id": "C",
+        "text": "vocal responses were likely affected by extraneous factors in addition to the position of recordings, as shown by the wider range of t-values relative to the narrower range of p-values.",
+        "meaning": "Phản hồi bị ảnh hưởng bởi yếu tố ngoại lai do khoảng biến thiên của T-value rộng hơn của P-value.",
+        "rationale": "Suy diễn vô căn cứ: T-value và P-value là hai thước đo thống kê khác thang đo nhau, độ rộng khoảng của chúng không chứng minh yếu tố ngoại lai."
+      },
+      {
+        "id": "D",
+        "text": "the position of recordings had a significant effect on change in song rate and change in song duration, as shown by p-values of 0.03 and 0.002, respectively.",
+        "meaning": "Vị trí bản ghi có tác động đáng kể lên tốc độ hót (song rate) và thời lượng hót (song duration), thể hiện qua $p = 0.03$ và $p = 0.002$.",
+        "rationale": "Khớp chính xác bảng số liệu và quy tắc trong bài: cả $p = 0.03 < 0.05$ (song rate) lẫn $p = 0.002 < 0.05$ (song duration) đều cho thấy tác động vị trí có ý nghĩa thống kê, nên không loại trừ được hiệu ứng kéo dài (carryover effects)."
+      }
+    ],
+    "answer": "D",
+    "explanation": "Both song rate (p = 0.03) and song duration (p = 0.002) have p-values below 0.05, indicating statistically significant effects of recording position."
+  },
+  {
+    "id": "daily-201",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "Daily SAT Question #201",
+    "passage": "The arrival of humans to the Americas is thought to have ______ a sudden decrease in biodiversity throughout the continents. Although the extinction of species like the toxodon was likely the result of a combination of factors, from decreasing food sources to habitat destruction, most of these factors can be directly tied to the presence of humans.",
+    "prompt": "Which choice completes the text with the most logical and precise word or phrase?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "followed",
+        "meaning": "(v.) theo sau, xảy ra sau đó.",
+        "rationale": "Ngược quan hệ nhân–quả: bài nói các yếu tố tuyệt chủng gắn trực tiếp với sự hiện diện của con người, nên con người phải là nguyên nhân khơi mào chứ không chỉ \"đến sau\"."
+      },
+      {
+        "id": "B",
+        "text": "prolonged",
+        "meaning": "(v.) kéo dài ra.",
+        "rationale": "Không khớp với \"a sudden decrease\": cụm \"kéo dài một sự suy giảm đột ngột\" vừa mâu thuẫn nghĩa vừa sai vai trò nguyên nhân khởi phát."
+      },
+      {
+        "id": "C",
+        "text": "counteracted",
+        "meaning": "(v.) chống lại, ngăn chặn, làm giảm tác động.",
+        "rationale": "Ngược hoàn toàn sự thật: sự xuất hiện của con người gắn liền với suy giảm đa dạng sinh học và tuyệt chủng, không phải \"ngăn chặn\" sự suy giảm đó."
+      },
+      {
+        "id": "D",
+        "text": "triggered",
+        "meaning": "(v.) kích hoạt, gây ra, châm ngòi.",
+        "rationale": "Câu sau chứng minh các nguyên nhân tuyệt chủng (cạn thức ăn, mất môi trường sống) \"can be directly tied to the presence of humans\" -> con người đã \"gây ra/kích hoạt\" (triggered) sự suy giảm."
+      }
+    ],
+    "answer": "D",
+    "explanation": "Because the extinction factors \"can be directly tied to the presence of humans,\" human arrival caused or \"triggered\" the drop in biodiversity.",
+    "hint": "Sự xuất hiện của con người được cho là đã gây ra (triggered) sự giảm sút đột ngột trong đa dạng sinh học, vì các yếu tố tuyệt chủng đều liên quan trực tiếp đến con người."
+  },
+  {
+    "id": "daily-202",
+    "section": "RW",
+    "domain": "Information & Ideas",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "Daily SAT Question #202",
+    "passage": "Previous research has shown that plant species with a narrow geographical range tend to be more genetically homogeneous than plant species with extensive ranges are. Based on these findings, researchers recently ran simulations to predict how the genetic variation of several species of Mammillaria, a genus of cactus found throughout the Americas, might change in different distribution conditions. One of these species, M. klissingiana, is found only in the state of Tamaulipas. The researchers simulated what would happen if M. klissingiana spread to new habitats outside Tamaulipas, and, consistent with previous findings, the results showed that ______",
+    "prompt": "Which choice most logically completes the text?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "several other Mammillaria species could survive in Tamaulipas in the future.",
+        "meaning": "Một vài loài Mammillaria khác có thể sống sót ở Tamaulipas trong tương lai.",
+        "rationale": "Lạc đề: mô phỏng nghiên cứu dự đoán biến thiên di truyền của M. klissingiana khi lan ra ngoài bang Tamaulipas, không bàn loài khác có sống ở bang này hay không."
+      },
+      {
+        "id": "B",
+        "text": "the genetic homogeneity of M. klissingiana decreased over time.",
+        "meaning": "Độ đồng nhất di truyền (genetic homogeneity) của M. klissingiana giảm dần theo thời gian.",
+        "rationale": "Theo quy luật mở đầu: phạm vi phân bố hẹp -> đồng nhất di truyền cao; phạm vi rộng -> đa dạng hơn (đồng nhất thấp hơn). Khi M. klissingiana mở rộng ra ngoài Tamaulipas, độ đồng nhất di truyền của nó tất yếu giảm xuống."
+      },
+      {
+        "id": "C",
+        "text": "there was a gradual increase in the genetic homogeneity of Mammillaria species in states neighboring Tamaulipas.",
+        "meaning": "Có sự gia tăng dần độ đồng nhất di truyền của các loài Mammillaria ở các bang lân cận.",
+        "rationale": "Ngược chiều logic và sai đối tượng: mở rộng phạm vi phải làm GIẢM độ đồng nhất (tăng đa dạng), và mô phỏng xét trên M. klissingiana."
+      },
+      {
+        "id": "D",
+        "text": "Mammillaria species other than M. klissingiana would become more common in Tamaulipas.",
+        "meaning": "Các loài Mammillaria khác ngoài M. klissingiana sẽ trở nên phổ biến hơn tại Tamaulipas.",
+        "rationale": "Không có cơ sở trong mô phỏng: bài chỉ xét kịch bản M. klissingiana mở rộng vùng phân bố ra ngoài Tamaulipas."
+      }
+    ],
+    "answer": "B",
+    "explanation": "Narrow ranges correlate with higher genetic homogeneity; therefore, expanding M. klissingiana's range to new habitats would decrease its genetic homogeneity.",
+    "hint": "Phạm vi hẹp -> độ đồng nhất di truyền cao. Khi loài này lan sang nhiều môi trường sống mới (phạm vi rộng hơn), độ đồng nhất di truyền (genetic homogeneity) của nó sẽ giảm đi."
+  },
+  {
+    "id": "daily-203",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "Daily SAT Question #203",
+    "passage": "Some robots such as Surena (developed in 2008) and COMAN (developed in 2012) are designed to resemble humans so that people will find it easier to interact with them. To this end, certain features such as the ability to respond to voice commands can help to create the comforting semblance of humanity, but a robot that appears too similar to humans can make people feel more unsettled than ______",
+    "prompt": "Which choice completes the text with the most logical and precise word or phrase?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "soothed",
+        "meaning": "(adj.) được xoa dịu, cảm thấy êm dịu/thoải mái.",
+        "rationale": "Cặp tương phản \"more unsettled than ______\": vế đầu nhắc tới \"comforting semblance of humanity\", nên robot quá giống người lại làm con người bất an (unsettled) nhiều hơn là được xoa dịu/an tâm (soothed)."
+      },
+      {
+        "id": "B",
+        "text": "indifferent",
+        "meaning": "(adj.) thờ ơ, lãnh đạm, không quan tâm.",
+        "rationale": "Không tạo cặp đối lập tự nhiên với \"unsettled\" và không nối tiếp ý \"comforting\" ở đầu câu."
+      },
+      {
+        "id": "C",
+        "text": "revolted",
+        "meaning": "(adj.) kinh tởm, ghê sợ.",
+        "rationale": "Sai hướng so sánh: \"revolted\" cùng phía tiêu cực với \"unsettled\", mất đi sự đối chiếu giữa cảm giác bất an và cảm giác được trấn an."
+      },
+      {
+        "id": "D",
+        "text": "vindicated",
+        "meaning": "(adj.) được minh oan, chứng minh là đúng.",
+        "rationale": "Sai sắc thái cảm xúc: tương tác với robot thân thiện nhằm tạo sự dễ chịu (\"comforting\"), không phải để \"minh oan\"."
+      }
+    ],
+    "answer": "A",
+    "explanation": "\"Soothed\" (calmed/comforted) directly contrasts with \"unsettled\" and echoes \"comforting\" earlier in the sentence.",
+    "hint": "Từ cần điền trái nghĩa với 'unsettled' (bồn chồn/khó chịu) và liên kết với 'comforting' ở đầu câu -> 'soothed' (được xoa dịu/thoải mái)."
+  },
+  {
+    "id": "daily-205",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "Daily SAT Question #205",
+    "passage": "Some features, such as the mihrab (or niche), are present in nearly every mosque. But mosques often reflect multiple architectural styles, resulting in a unique ______ of those influences, as in the case of the Sheikh Zayed Mosque, which combines elements from the Persian, Mughal, and Moorish styles.",
+    "prompt": "Which choice completes the text with the most logical and precise word or phrase?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "fusion",
+        "meaning": "(n.) sự kết hợp, hòa quyện.",
+        "rationale": "Cụm giải thích phía sau \"combines elements from the Persian, Mughal, and Moorish styles\" tương ứng trực tiếp với danh từ \"fusion\" (sự pha trộn/hòa quyện các ảnh hưởng)."
+      },
+      {
+        "id": "B",
+        "text": "dismissal",
+        "meaning": "(n.) sự bác bỏ, gạt bỏ.",
+        "rationale": "Ngược nghĩa: nhà thờ phối hợp các phong cách chứ không hề \"bác bỏ\" chúng."
+      },
+      {
+        "id": "C",
+        "text": "critique",
+        "meaning": "(n.) sự phê bình, chỉ trích.",
+        "rationale": "Sai ngữ cảnh: tiếp thu và kết hợp yếu tố kiến trúc không mang nghĩa \"chỉ trích\"."
+      },
+      {
+        "id": "D",
+        "text": "simplification",
+        "meaning": "(n.) sự đơn giản hóa.",
+        "rationale": "Không khớp với \"multiple architectural styles\" và việc kết hợp 3 phong cách lớn (Ba Tư, Mughal, Moorish)."
+      }
+    ],
+    "answer": "A",
+    "explanation": "The Sheikh Zayed Mosque \"combines elements from the Persian, Mughal, and Moorish styles,\" meaning it exemplifies a \"fusion\" (blending) of influences.",
+    "hint": "Nhà thờ Sheikh Zayed kết hợp (combines) nhiều phong cách kiến trúc -> tạo nên một sự hòa quyện (fusion)."
+  },
+  {
+    "id": "daily-206",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "Daily SAT Question #206",
+    "passage": "Today, the Michelin Guide is widely known as the arbiter of fine dining, but when it was created in 1889, it was little more than a marketing gimmick; brothers Andre and Edouard Michelin sought to increase profits for their tire company by encouraging their customers to drive across France, visiting the guide's recommended hotels and restaurants along the way. Nevertheless, the guide soon grew in scope and ______ its modest French eateries were replaced with some of the most esteemed restaurants from around the world, including Ishikawa in Tokyo and Jade Dragon in Macau.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "influence",
+        "meaning": "Không có dấu câu hay liên từ giữa hai mệnh đề (\"influence\").",
+        "rationale": "Lỗi run-on / fused sentence: hai mệnh đề độc lập hoàn chỉnh (\"the guide soon grew...\" và \"its modest French eateries were replaced...\") bị dính liền không dấu ngắt."
+      },
+      {
+        "id": "B",
+        "text": "influence,",
+        "meaning": "Chỉ dùng một dấu phẩy (\"influence,\").",
+        "rationale": "Lỗi comma splice kinh điển trên SAT: dấu phẩy đứng một mình không thể nối hai mệnh đề độc lập hoàn chỉnh."
+      },
+      {
+        "id": "C",
+        "text": "influence, and",
+        "meaning": "Dùng dấu phẩy + liên từ đẳng lập \"and\" (\"influence, and\").",
+        "rationale": "Chuẩn quy tắc nối hai mệnh đề độc lập: trước \", and\" là mệnh đề hoàn chỉnh thứ nhất, sau \", and\" là mệnh đề hoàn chỉnh thứ hai."
+      },
+      {
+        "id": "D",
+        "text": "influence and",
+        "meaning": "Chỉ dùng \"and\" không có dấu phẩy (\"influence and\").",
+        "rationale": "Thiếu dấu phẩy trước liên từ \"and\" khi nối hai mệnh đề độc lập; đồng thời dễ đọc nhầm \"influence and its modest French eateries\" thành tân ngữ ghép sau \"in\"."
+      }
+    ],
+    "answer": "C",
+    "explanation": "Two complete independent clauses (\"the guide soon grew in scope and influence\" and \"its modest French eateries were replaced...\") must be joined by a comma plus a coordinating conjunction (\", and\").",
+    "hint": "Nối hai mệnh đề độc lập hoàn chỉnh bắt buộc dùng dấu phẩy + liên từ đẳng lập (', and'), tránh lỗi comma splice hoặc run-on."
+  },
+  {
+    "id": "daily-208",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "Daily SAT Question #208",
+    "passage": "Georgette ______ for incorporating everyday objects from her Singaporean environment—such as lanterns, mooncakes, and tropical fruits—into her still-life compositions, was a pivotal figure in the mid-twentieth-century Nanyang art movement, which sought to blend European painting traditions (including still life) with elements of Southeast Asian cultures and art.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Chen, was known",
+        "meaning": "Thêm động từ chia thì sau dấu phẩy (\"Chen, was known\").",
+        "rationale": "Gây dư động từ chính và đứt cấu trúc: cuối đoạn đã có động từ chính \"was a pivotal figure\", nếu thêm \"was known\" sẽ thành hai động từ chính không nối nhau, lại có dấu phẩy chia tách chủ–vị."
+      },
+      {
+        "id": "B",
+        "text": "Chen, known",
+        "meaning": "Mở cụm phân từ quá khứ bổ nghĩa sau dấu phẩy (\"Chen, known\").",
+        "rationale": "Chính xác: \"Georgette Chen\" là chủ ngữ, \"known for incorporating... compositions,\" là cụm phân từ không bắt buộc nằm gọn trong cặp dấu phẩy, theo sau là động từ chính \"was a pivotal figure\"."
+      },
+      {
+        "id": "C",
+        "text": "Chen was known",
+        "meaning": "Ghép thẳng động từ chia thì (\"Chen was known\").",
+        "rationale": "Sai cấu trúc: câu có sẵn động từ chính \"was a pivotal figure\" (với dấu phẩy sau \"compositions,\"). Thêm \"was known\" biến câu thành hai vị ngữ đè lên nhau."
+      },
+      {
+        "id": "D",
+        "text": "Chen is known",
+        "meaning": "Dùng động từ chia thì hiện tại (\"Chen is known\").",
+        "rationale": "Tương tự C, vừa tạo hai động từ chính cho một chủ ngữ mà thiếu liên từ/mệnh đề quan hệ, vừa lệch thì với \"was a pivotal figure\"."
+      }
+    ],
+    "answer": "B",
+    "explanation": "The main verb is \"was a pivotal figure,\" so \"known for incorporating...\" must be a nonessential participial phrase set off by commas: \"Chen, known\".",
+    "hint": "Chủ ngữ chính là 'Georgette Chen', động từ chính là 'was a pivotal figure' -> cụm ở giữa chỉ là mệnh đề phân từ bổ nghĩa: 'Chen, known'."
+  },
+  {
+    "id": "daily-209",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "Daily SAT Question #209",
+    "passage": "Technological advances have prompted companies to increasingly rely on automation to streamline production. Armin Granulo and colleagues, however, found that for products with higher symbolic value (those viewed as contributing to individual self-expression), consumers prefer products made by humans rather than by robots, likely because human-made products are more strongly associated with uniqueness. __When considering automation, therefore, companies—especially those specializing in products of symbolic value—should weigh trade-offs between efficiency gains and consumer preferences.__",
+    "prompt": "Which choice best describes the function of the underlined sentence in the text as a whole?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "It refers to a finding presented in the previous sentence to recommend that companies that value product quality reconsider automating their production processes.",
+        "meaning": "Nhắc lại phát hiện trước đó để khuyên các công ty coi trọng chất lượng sản phẩm cân nhắc lại việc tự động hóa.",
+        "rationale": "Đọc nhầm khái niệm: nghiên cứu nói về sản phẩm có \"symbolic value\" (giá trị biểu tượng/thể hiện bản thân), không phải \"product quality\" (chất lượng nói chung)."
+      },
+      {
+        "id": "B",
+        "text": "It emphasizes that a research finding discussed in the text has practical implications that are particularly relevant for businesses making a certain class of product.",
+        "meaning": "Nhấn mạnh rằng một kết quả nghiên cứu trong bài có hàm ý thực tiễn đặc biệt liên quan đến nhóm doanh nghiệp làm một loại sản phẩm nhất định.",
+        "rationale": "Câu gạch chân dùng \"therefore\" để rút ra lời khuyên thực tế (cân nhắc đánh đổi giữa hiệu quả và thị hiếu khách hàng) dành riêng cho \"những công ty chuyên về sản phẩm mang giá trị biểu tượng\"."
+      },
+      {
+        "id": "C",
+        "text": "It presents evidence supporting the text's argument that consumers prefer products with high symbolic value over products with low symbolic value.",
+        "meaning": "Đưa ra bằng chứng ủng hộ lập luận rằng khách hàng thích sản phẩm giá trị biểu tượng cao hơn loại thấp.",
+        "rationale": "Sai nội dung: nghiên cứu chỉ so sánh sản phẩm do người làm vs robot làm trong nhóm sản phẩm giá trị biểu tượng cao, không so sản phẩm biểu tượng cao với thấp."
+      },
+      {
+        "id": "D",
+        "text": "It illustrates the need for additional research to evaluate the claim in the previous sentence that automation affects how consumers perceive products.",
+        "meaning": "Minh họa nhu cầu cần thêm nghiên cứu để kiểm chứng nhận định ở câu trước.",
+        "rationale": "Không có trong câu gạch chân: tác giả đưa ra khuyến nghị hành động (\"should weigh trade-offs\"), không kêu gọi nghiên cứu bổ sung."
+      }
+    ],
+    "answer": "B",
+    "explanation": "The underlined sentence translates Granulo's research finding into actionable advice specifically targeted at companies making products of symbolic value.",
+    "hint": "Câu gạch chân rút ra hàm ý thực tế cho các doanh nghiệp, đặc biệt là nhóm sản xuất sản phẩm mang giá trị biểu tượng (certain class of product)."
+  },
+  {
+    "id": "daily-212",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "Daily SAT Question #212",
+    "passage": "As volcanologists like Tamsin Mather are apt to make clear, not all volcanoes are the same. Tendürek in Turkey, for example, is a shield volcano, a type of volcano named for its low profile, resembling a warrior's shield lying on the ground. ______ Opala in Russia, is a caldera, a large cauldron-like hollow that forms shortly after the emptying of a magma chamber in a volcanic eruption.",
+    "prompt": "Which choice completes the text with the most logical transition?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "In conclusion,",
+        "meaning": "Tóm lại / Kết luận là,",
+        "rationale": "Không hợp mạch văn: câu sau đang nêu một ví dụ núi lửa khác (Opala ở Nga) chứ không hề kết luận."
+      },
+      {
+        "id": "B",
+        "text": "By contrast,",
+        "meaning": "Ngược lại / Trái với điều đó,",
+        "rationale": "Mở đầu bài khẳng định \"không phải mọi núi lửa đều giống nhau\": Tendürek là núi lửa hình khiên thấp (shield volcano), còn Opala lại là hõm chảo sâu (caldera) -> dùng \"By contrast,\" để đối chiếu 2 dạng trái ngược nhau."
+      },
+      {
+        "id": "C",
+        "text": "In fact,",
+        "meaning": "Thực tế là,",
+        "rationale": "Sai sắc thái: \"In fact,\" dùng để nhấn mạnh hoặc bổ sung chi tiết đồng hướng cho ý vừa nói, không dùng để đối lập Tendürek với Opala."
+      },
+      {
+        "id": "D",
+        "text": "Specifically,",
+        "meaning": "Cụ thể là,",
+        "rationale": "Sai logic: Opala (caldera) không phải là chi tiết cụ thể của Tendürek (shield volcano) mà là một loại núi lửa khác hẳn."
+      }
+    ],
+    "answer": "B",
+    "explanation": "The passage contrasts two different types of volcanoes (Tendürek, a shield volcano, versus Opala, a caldera), making \"By contrast,\" correct.",
+    "hint": "Đoạn văn đối chiếu 2 loại núi lửa khác nhau: shield volcano (Tendürek) và caldera (Opala) -> dùng 'By contrast,'."
+  },
+  {
+    "id": "daily-213",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "Daily SAT Question #213",
+    "passage": "The following text is from Charles Dickens's 1861 novel Great Expectations. The narrator is taking a walk near his home on a damp morning.\n\nOn every rail and gate, wet lay clammy, and the marsh mist was so thick, that the wooden finger on the post directing people to our village—a direction which they never accepted, for they never came there—was invisible to me until I was quite close under it.",
+    "prompt": "As used in the text, what does the word \"accepted\" most nearly mean?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Embraced",
+        "meaning": "(v.) đón nhận nồng nhiệt, ôm ấp (một ý tưởng/niềm tin).",
+        "rationale": "Lệch ngữ cảnh thực tế: tân ngữ là \"direction\" trên tấm biển chỉ đường về làng, người ta đi theo hoặc không đi theo con đường đó chứ không \"đón nhận\" theo nghĩa trừu tượng."
+      },
+      {
+        "id": "B",
+        "text": "Approved",
+        "meaning": "(v.) phê duyệt, tán thành.",
+        "rationale": "Không hợp lý: người qua đường không có quyền hay hành động \"phê duyệt\" bảng chỉ đường; vế \"for they never came there\" cho thấy họ không đi theo lối đó."
+      },
+      {
+        "id": "C",
+        "text": "Authorized",
+        "meaning": "(v.) cấp phép, ủy quyền.",
+        "rationale": "Sai nghĩa hoàn toàn: không gắn với hành động đi theo biển chỉ dẫn vào làng."
+      },
+      {
+        "id": "D",
+        "text": "Followed",
+        "meaning": "(v.) đi theo, làm theo (hướng chỉ dẫn).",
+        "rationale": "Cụm \"for they never came there\" giải thích nghĩa của \"never accepted\": biển chỉ lối về làng nhưng chẳng ai từng \"đi theo\" (followed) hướng chỉ đó để tới làng cả."
+      }
+    ],
+    "answer": "D",
+    "explanation": "A signpost gives a direction; people never \"accepted\" that direction because \"they never came there\"—meaning they never followed the route it pointed toward.",
+    "hint": "Tấm biển chỉ đường dẫn về ngôi làng—chỉ dẫn mà mọi người chưa từng làm theo (followed) vì họ không bao giờ đến đó."
+  },
+  {
+    "id": "daily-215",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "Daily SAT Question #215",
+    "passage": "Analysis of preserved plants cataloged in the United States Virtual Herbarium indicates that rising temperatures correlate with earlier leaf production, but such specimens represent only brief moments in plants' overall development. ______ research with studies involving live plants would enable a fuller understanding of how these observed changes affect plant fitness.",
+    "prompt": "Which choice completes the text with the most logical and precise word or phrase?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Foregrounding",
+        "meaning": "(V-ing) đặt lên hàng đầu, làm nổi bật nhất.",
+        "rationale": "Không khớp cấu trúc \"______ research with studies...\": đặt lên hàng đầu một nghiên cứu cùng với nghiên cứu khác vừa sai giới từ vừa lệch ý bổ sung."
+      },
+      {
+        "id": "B",
+        "text": "Categorizing",
+        "meaning": "(V-ing) phân loại, xếp vào danh mục.",
+        "rationale": "Mục tiêu là làm bức tranh hiểu biết đầy đủ hơn bằng cách kết hợp thêm nghiên cứu cây sống, chứ không phải phân loại mẫu bảo quản."
+      },
+      {
+        "id": "C",
+        "text": "Anticipating",
+        "meaning": "(V-ing) dự đoán trước, lường trước.",
+        "rationale": "Sai nghĩa và sai kết hợp từ: nghiên cứu mẫu vật bảo quản là dữ liệu đã có, không thể \"dự đoán trước nghiên cứu này bằng nghiên cứu cây sống\"."
+      },
+      {
+        "id": "D",
+        "text": "Complementing",
+        "meaning": "(V-ing) bổ sung, hoàn thiện thêm cho.",
+        "rationale": "Mẫu vật ép khô chỉ ghi lại khoảnh khắc ngắn -> \"bổ sung\" (Complementing) nguồn nghiên cứu đó bằng các thí nghiệm trên cây sống sẽ giúp hiểu trọn vẹn tác động lên sức sống thực vật."
+      }
+    ],
+    "answer": "D",
+    "explanation": "Preserved specimens only capture brief snapshots; \"Complementing\" (supplementing) that research with live-plant studies provides a fuller understanding.",
+    "hint": "Mẫu vật bảo quản chỉ là khoảnh khắc ngắn -> bổ sung (Complementing) thêm nghiên cứu trên cây sống sẽ giúp hiểu đầy đủ hơn."
+  },
+  {
+    "id": "oct26-m1-q01",
+    "section": "MATH",
+    "domain": "Algebra",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • Math Module 1 #1",
+    "prompt": "The function $h$ is defined by $h(x) = 100x - 50$. What is the value of $h(x)$ when $x = 6$?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "56",
+        "meaning": "Giá trị $56$.",
+        "rationale": "Bẫy tính nhầm: ghép chữ số $6$ vào $50$ hoặc lấy $100 - 50 + 6 = 56$ thay vì nhân $100 \\times 6$."
+      },
+      {
+        "id": "B",
+        "text": "156",
+        "meaning": "Giá trị $156$.",
+        "rationale": "Bẫy cộng sai hàng: lấy $100 + 50 + 6 = 156$ hoặc cộng nhầm phép tính."
+      },
+      {
+        "id": "C",
+        "text": "550",
+        "meaning": "Giá trị $550$.",
+        "rationale": "Thay $x = 6$ vào $h(x) = 100x - 50$: $h(6) = 100(6) - 50 = 600 - 50 = 550$."
+      },
+      {
+        "id": "D",
+        "text": "650",
+        "meaning": "Giá trị $650$.",
+        "rationale": "Bẫy đổi dấu: tính $100(6) + 50 = 650$ (cộng $50$ thay vì trừ $50$)."
+      }
+    ],
+    "answer": "C",
+    "explanation": "Substitute $x = 6$: $h(6) = 100(6) - 50 = 600 - 50 = 550$."
+  },
+  {
+    "id": "oct26-m1-q03",
+    "section": "MATH",
+    "domain": "Problem-Solving & Data Analysis",
+    "difficulty": "EASY",
+    "format": "GRID_IN",
+    "source": "October 2026 Real Test • Math Module 1 #3",
+    "prompt": "Out of $200$ attempts, $55\\%$ were successful. How many of these attempts were successful?",
+    "answer": "110",
+    "explanation": "Calculate $55\\%$ of $200$: $0.55 \\times 200 = 110$."
+  },
+  {
+    "id": "oct26-m1-q04",
+    "section": "MATH",
+    "domain": "Advanced Math",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • Math Module 1 #4",
+    "prompt": "Which expression is equivalent to $29x^2 + 29$?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "$29(x^2 + 1)$",
+        "meaning": "Biểu thức $29(x^2 + 1)$.",
+        "rationale": "Đặt nhân tử chung lớn nhất $29$ ra ngoài: $29x^2 + 29 = 29 \\cdot x^2 + 29 \\cdot 1 = 29(x^2 + 1)$."
+      },
+      {
+        "id": "B",
+        "text": "$29(x^2 + 29)$",
+        "meaning": "Biểu thức $29(x^2 + 29)$.",
+        "rationale": "Quên chia số hạng thứ hai cho $29$: nhân phân phối lại sẽ ra $29x^2 + 841 \\neq 29x^2 + 29$."
+      },
+      {
+        "id": "C",
+        "text": "$29(29x^2 + 1)$",
+        "meaning": "Biểu thức $29(29x^2 + 1)$.",
+        "rationale": "Quên chia số hạng đầu $29x^2$ cho $29$: nhân lại sẽ thành $841x^2 + 29$."
+      },
+      {
+        "id": "D",
+        "text": "$29\\left(x^2 + \\frac{1}{29}\\right)$",
+        "meaning": "Biểu thức $29\\left(x^2 + \\frac{1}{29}\\right)$.",
+        "rationale": "Chia nhầm $29$ thành $\\frac{1}{29}$: nhân phân phối lại chỉ ra $29x^2 + 1$."
+      }
+    ],
+    "answer": "A",
+    "explanation": "Factor out the greatest common factor $29$: $29x^2 + 29 = 29(x^2 + 1)$."
+  },
+  {
+    "id": "oct26-m1-q05",
+    "section": "MATH",
+    "domain": "Algebra",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • Math Module 1 #5",
+    "prompt": "If $2(x - 3) = (2)(90)$, what is the value of $x - 3$?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "30",
+        "meaning": "Giá trị $30$.",
+        "rationale": "Không liên quan đến phép chia $2$: $2(x-3) = 180$ không thể suy ra $30$."
+      },
+      {
+        "id": "B",
+        "text": "60",
+        "meaning": "Giá trị $60$.",
+        "rationale": "Sai phép chia $180 / 2$ (nhầm sang $180 / 3 = 60$)."
+      },
+      {
+        "id": "C",
+        "text": "90",
+        "meaning": "Giá trị $90$.",
+        "rationale": "Chia cả hai vế của $2(x - 3) = (2)(90)$ cho $2$, ta thu ngay được $x - 3 = 90$ (chú ý đề hỏi $x - 3$, không phải $x$)."
+      },
+      {
+        "id": "D",
+        "text": "180",
+        "meaning": "Giá trị $180$.",
+        "rationale": "Quên chia $2$ ở vế phải: $180$ là giá trị của $2(x - 3)$, không phải của $x - 3$."
+      }
+    ],
+    "answer": "C",
+    "explanation": "Divide both sides of $2(x - 3) = 2(90)$ by $2$ to get $x - 3 = 90$."
+  },
+  {
+    "id": "oct26-m1-q07",
+    "section": "MATH",
+    "domain": "Algebra",
+    "difficulty": "EASY",
+    "format": "GRID_IN",
+    "source": "October 2026 Real Test • Math Module 1 #7",
+    "prompt": "A store sells two different-sized bottles of a certain shampoo. The store's sales of this shampoo totaled $\\$902.07$ last month. The equation $4.57x + 6.08y = 902.07$ represents this situation, where $x$ is the number of smaller bottles sold and $y$ is the number of larger bottles sold. According to the equation, what is the price, in dollars, of each smaller bottle?",
+    "answer": "4.57",
+    "explanation": "In the linear revenue equation $4.57x + 6.08y = 902.07$, the coefficient of $x$ (smaller bottles) represents the price per smaller bottle: $4.57$."
+  },
+  {
+    "id": "oct26-m1-q08",
+    "section": "MATH",
+    "domain": "Geometry & Trigonometry",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • Math Module 1 #8",
+    "prompt": "Triangle $ABC$ is similar to triangle $XYZ$, where $A$, $B$, and $C$ correspond to $X$, $Y$, and $Z$, respectively. In triangle $ABC$, the length of $AB$ is $180$ and the length of $BC$ is $900$. In triangle $XYZ$, the length of $YZ$ is $80$. What is the length of $XY$?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "288",
+        "meaning": "Độ dài $288$.",
+        "rationale": "Sai tỉ lệ đồng dạng: không khớp $\\frac{XY}{180} = \\frac{80}{900}$."
+      },
+      {
+        "id": "B",
+        "text": "196",
+        "meaning": "Độ dài $196$.",
+        "rationale": "Bẫy lấy hiệu cộng nhầm thay vì dùng tỉ số đồng dạng (ví dụ $180 + 16 = 196$)."
+      },
+      {
+        "id": "C",
+        "text": "80",
+        "meaning": "Độ dài $80$.",
+        "rationale": "Nhầm cạnh tương ứng hoặc gán luôn độ dài $YZ = 80$ cho cạnh $XY$."
+      },
+      {
+        "id": "D",
+        "text": "16",
+        "meaning": "Độ dài $16$.",
+        "rationale": "Hai tam giác đồng dạng $\\triangle ABC \\sim \\triangle XYZ$ có $\\frac{XY}{AB} = \\frac{YZ}{BC} \\implies \\frac{XY}{180} = \\frac{80}{900} \\implies XY = 180 \\cdot \\frac{8}{90} = 16$."
+      }
+    ],
+    "answer": "D",
+    "explanation": "By similarity, $\\frac{XY}{AB} = \\frac{YZ}{BC} \\implies \\frac{XY}{180} = \\frac{80}{900} \\implies XY = 180 \\cdot \\frac{8}{90} = 16$."
+  },
+  {
+    "id": "oct26-m1-q12",
+    "section": "MATH",
+    "domain": "Advanced Math",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • Math Module 1 #12",
+    "prompt": "What is the $x$-intercept of the graph of $y = \\frac{21 - x}{ax + b}$ in the $xy$-plane, where $a$ and $b$ are positive constants?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "$(21, 0)$",
+        "meaning": "Điểm $(21, 0)$ (hoành độ $x = 21$, tung độ $y = 0$).",
+        "rationale": "Giao điểm với trục $x$ thỏa mãn $y = 0$: phân thức $\\frac{21 - x}{ax + b} = 0 \\iff 21 - x = 0 \\iff x = 21$ (vì $a, b > 0$ nên mẫu tại $x = 21$ khác $0$)."
+      },
+      {
+        "id": "B",
+        "text": "$(0, -21)$",
+        "meaning": "Điểm $(0, -21)$.",
+        "rationale": "Nhầm lẫn giữa tọa độ $(x, y)$: đặt $-21$ ở vị trí tung độ $y$ và đổi nhầm dấu."
+      },
+      {
+        "id": "C",
+        "text": "$\\left(0, \\frac{21}{b}\\right)$",
+        "meaning": "Điểm $\\left(0, \\frac{21}{b}\\right)$ (giao điểm với trục $y$).",
+        "rationale": "Đây là $y$-intercept (thế $x = 0$ vào hàm số được $y = \\frac{21}{b}$), trong khi đề bài hỏi $x$-intercept."
+      },
+      {
+        "id": "D",
+        "text": "$\\left(-\\frac{b}{a}, 0\\right)$",
+        "meaning": "Điểm $\\left(-\\frac{b}{a}, 0\\right)$ (nghiệm của mẫu số).",
+        "rationale": "Đây là tiệm cận đứng nơi mẫu số $ax + b = 0$ khiến phân thức không xác định, không phải giao điểm trục $x$."
+      }
+    ],
+    "answer": "A",
+    "explanation": "Set $y = 0$: $\\frac{21 - x}{ax + b} = 0 \\implies 21 - x = 0 \\implies x = 21$. Thus the $x$-intercept is $(21, 0)$."
+  },
+  {
+    "id": "oct26-m1-q14",
+    "section": "MATH",
+    "domain": "Problem-Solving & Data Analysis",
+    "difficulty": "EASY",
+    "format": "GRID_IN",
+    "source": "October 2026 Real Test • Math Module 1 #14",
+    "prompt": "In the ancient Roman measurement system, a leuga was a unit of length that was equal to $7,500$ pedes. In this measurement system, how many pedes were equivalent to $4.6$ leugas?",
+    "answer": "34500",
+    "explanation": "Multiply $4.6 \\times 7,500 = 34,500$ pedes."
+  },
+  {
+    "id": "oct26-m1-q15",
+    "section": "MATH",
+    "domain": "Advanced Math",
+    "difficulty": "MEDIUM",
+    "format": "GRID_IN",
+    "source": "October 2026 Real Test • Math Module 1 #15",
+    "prompt": "A rectangle has a width of $n$ yards and a length of $(n + 7)$ yards. If the rectangle has an area of $198$ square yards, what is the value of $n$?",
+    "answer": "11",
+    "explanation": "Solve $n(n + 7) = 198 \\implies n^2 + 7n - 198 = 0 \\implies (n + 18)(n - 11) = 0$. Since width is positive, $n = 11$."
+  },
+  {
+    "id": "oct26-m1-q16",
+    "section": "MATH",
+    "domain": "Advanced Math",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • Math Module 1 #16",
+    "prompt": "For an object with a mass of $55$ kilograms, the equation $55 = \\frac{2K}{v^2}$ relates the kinetic energy $K$, in joules, of the object to the object's speed $v$, in meters per second, where $K$ and $v$ are positive. Which equation correctly expresses this object's speed, in meters per second, in terms of the object's kinetic energy, in joules?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "$v = \\frac{2K}{55^2}$",
+        "meaning": "Biểu thức $v = \\frac{2K}{55^2}$.",
+        "rationale": "Sai phép toán khử bình phương: đáng lẽ lấy căn bậc hai hai vế của $v^2 = \\frac{2K}{55}$ thì lại bình phương số $55$ ở mẫu."
+      },
+      {
+        "id": "B",
+        "text": "$v = \\frac{55^2}{2K}$",
+        "meaning": "Biểu thức $v = \\frac{55^2}{2K}$.",
+        "rationale": "Vừa nghịch đảo sai phân số vừa bình phương nhầm $55$ thay vì khai căn."
+      },
+      {
+        "id": "C",
+        "text": "$v = \\sqrt{\\frac{55}{2K}}$",
+        "meaning": "Biểu thức $v = \\sqrt{\\frac{55}{2K}}$.",
+        "rationale": "Biến đổi ngược phân số từ $55 = \\frac{2K}{v^2}$: đặt nhầm $55$ lên tử số."
+      },
+      {
+        "id": "D",
+        "text": "$v = \\sqrt{\\frac{2K}{55}}$",
+        "meaning": "Biểu thức $v = \\sqrt{\\frac{2K}{55}}$.",
+        "rationale": "Nhân hai vế với $v^2$ rồi chia cho $55$ được $v^2 = \\frac{2K}{55}$. Vì $v > 0$, khai căn hai vế cho $v = \\sqrt{\\frac{2K}{55}}$."
+      }
+    ],
+    "answer": "D",
+    "explanation": "Multiply both sides by $v^2$ and divide by $55$: $v^2 = \\frac{2K}{55}$. Since $v > 0$, $v = \\sqrt{\\frac{2K}{55}}$."
+  },
+  {
+    "id": "oct26-m1-q20",
+    "section": "MATH",
+    "domain": "Geometry & Trigonometry",
+    "difficulty": "MEDIUM",
+    "format": "GRID_IN",
+    "source": "October 2026 Real Test • Math Module 1 #20",
+    "prompt": "A right square prism has a height of $15$ units. The volume of the prism is $1,815$ cubic units. What is the length, in units, of an edge of the base?",
+    "answer": "11",
+    "explanation": "Volume $V = s^2 h \\implies 1,815 = s^2(15) \\implies s^2 = 121 \\implies s = 11$."
+  },
+  {
+    "id": "oct26-m1-q21",
+    "section": "MATH",
+    "domain": "Advanced Math",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • Math Module 1 #21",
+    "prompt": "A solution to the system of equations $y = x - 1$ and $y = 19(x - 1)^2 - 20$ is $(x, y)$. What is one possible value of $x - 1$?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "$-2$",
+        "meaning": "Giá trị $x - 1 = -2$.",
+        "rationale": "Thử lại: nếu $u = -2$ thì $19(-2)^2 - 20 = 56 \\neq -2$."
+      },
+      {
+        "id": "B",
+        "text": "$-\\frac{20}{19}$",
+        "meaning": "Giá trị $x - 1 = -\\frac{20}{19}$.",
+        "rationale": "Bẫy dấu khi phân tích nhân tử: phương trình $(19u - 20)(u + 1) = 0$ cho nghiệm dương $+\\frac{20}{19}$, không phải $-\\frac{20}{19}$."
+      },
+      {
+        "id": "C",
+        "text": "$-1$",
+        "meaning": "Giá trị $x - 1 = -1$.",
+        "rationale": "Đặt $u = x - 1$, ta có $u = 19u^2 - 20 \\implies 19u^2 - u - 20 = 0 \\implies (19u - 20)(u + 1) = 0$. Do đó $u = -1$ hoặc $u = \\frac{20}{19}$; $-1$ là một đáp án đúng."
+      },
+      {
+        "id": "D",
+        "text": "$-\\frac{1}{19}$",
+        "meaning": "Giá trị $x - 1 = -\\frac{1}{19}$.",
+        "rationale": "Giải nhầm phương trình bậc hai: $19(-1/19)^2 - 20 \\neq -1/19$."
+      }
+    ],
+    "answer": "C",
+    "explanation": "Let $u = x - 1$. Then $u = 19u^2 - 20 \\implies 19u^2 - u - 20 = 0 \\implies (19u - 20)(u + 1) = 0$. So $u = -1$ or $u = \\frac{20}{19}$."
+  },
+  {
+    "id": "oct26-m1-q22",
+    "section": "MATH",
+    "domain": "Algebra",
+    "difficulty": "HARD",
+    "format": "GRID_IN",
+    "source": "October 2026 Real Test • Math Module 1 #22",
+    "prompt": "In the system of equations $18x + 6y = 8y + 9$ and $ty = \\frac{1}{5} + 9x$, $t$ is a constant. If the system has no solution, what is the value of $t$?",
+    "answer": "1",
+    "explanation": "Rewrite the first equation: $18x - 2y = 9 \\implies y = 9x - \\frac{9}{2}$. Rewrite the second: $y = \\frac{9}{t}x + \\frac{1}{5t}$. For no solution, slopes must be equal: $\\frac{9}{t} = 9 \\implies t = 1$ (and intercepts differ)."
+  },
+  {
+    "id": "oct26-m1-q23",
+    "section": "MATH",
+    "domain": "Geometry & Trigonometry",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • Math Module 1 #23",
+    "prompt": "A circle in the $xy$-plane has center $(24, 5)$ and $y$-intercepts $(0, -27)$ and $(0, 37)$. What is the radius of this circle?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "40",
+        "meaning": "Bán kính $r = 40$.",
+        "rationale": "Bán kính là khoảng cách từ tâm $(24, 5)$ tới giao điểm $(0, 37)$: $r = \\sqrt{(24 - 0)^2 + (5 - 37)^2} = \\sqrt{24^2 + (-32)^2} = \\sqrt{576 + 1024} = \\sqrt{1600} = 40$ (bộ ba $3\\text{-}4\\text{-}5$ nhân $8$)."
+      },
+      {
+        "id": "B",
+        "text": "37",
+        "meaning": "Bán kính $r = 37$.",
+        "rationale": "Nhầm tung độ giao điểm $(0, 37)$ là bán kính của đường tròn."
+      },
+      {
+        "id": "C",
+        "text": "32",
+        "meaning": "Bán kính $r = 32$.",
+        "rationale": "Chỉ mới tính khoảng cách theo phương thẳng đứng $|37 - 5| = 32$ (một cạnh góc vuông) mà quên cạnh nằm ngang $24$."
+      },
+      {
+        "id": "D",
+        "text": "27",
+        "meaning": "Bán kính $r = 27$.",
+        "rationale": "Lấy nhầm giá trị tuyệt đối tung độ của giao điểm còn lại $(0, -27)$."
+      }
+    ],
+    "answer": "A",
+    "explanation": "Distance from center $(24, 5)$ to $(0, 37)$: $r = \\sqrt{(24 - 0)^2 + (5 - 37)^2} = \\sqrt{24^2 + (-32)^2} = \\sqrt{576 + 1024} = \\sqrt{1600} = 40$."
+  },
+  {
+    "id": "oct26-m1-q24",
+    "section": "MATH",
+    "domain": "Advanced Math",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • Math Module 1 #24",
+    "prompt": "For $x > 0$, which expression is equivalent to $\\sqrt{x^3} \\cdot \\sqrt[4]{x}$?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "$x^{\\frac{3}{8}}$",
+        "meaning": "Lũy thừa $x^{\\frac{3}{8}}$.",
+        "rationale": "Nhân nhầm hai số mũ thay vì cộng: $\\frac{3}{2} \\cdot \\frac{1}{4} = \\frac{3}{8}$ (sai quy tắc $x^m \\cdot x^n = x^{m+n}$)."
+      },
+      {
+        "id": "B",
+        "text": "$x^{\\frac{7}{4}}$",
+        "meaning": "Lũy thừa $x^{\\frac{7}{4}}$.",
+        "rationale": "Đổi căn sang số mũ phân số: $\\sqrt{x^3} \\cdot \\sqrt[4]{x} = x^{\\frac{3}{2}} \\cdot x^{\\frac{1}{4}} = x^{\\frac{6}{4} + \\frac{1}{4}} = x^{\\frac{7}{4}}$."
+      },
+      {
+        "id": "C",
+        "text": "$x^{\\frac{5}{4}}$",
+        "meaning": "Lũy thừa $x^{\\frac{5}{4}}$.",
+        "rationale": "Quên quy đồng hoặc nhầm $\\sqrt{x^3} = x^1$: tính $\\frac{4}{4} + \\frac{1}{4}$ hoặc $\\frac{3+1}{4}$ sai."
+      },
+      {
+        "id": "D",
+        "text": "$x^{\\frac{3}{4}}$",
+        "meaning": "Lũy thừa $x^{\\frac{3}{4}}$.",
+        "rationale": "Đọc nhầm căn bậc hai thành mẫu $4$ hoặc tính sai $x^{3/4}$."
+      }
+    ],
+    "answer": "B",
+    "explanation": "Convert to fractional exponents: $x^{3/2} \\cdot x^{1/4} = x^{6/4 + 1/4} = x^{7/4}$."
+  },
+  {
+    "id": "oct26-m1-q34",
+    "section": "MATH",
+    "domain": "Algebra",
+    "difficulty": "EASY",
+    "format": "GRID_IN",
+    "source": "October 2026 Real Test • Math Module 1 #34",
+    "prompt": "The solution to the system of equations $2x - 2y = 8$ and $-3y = 18$ is $(x, y)$. What is the value of $x$?",
+    "answer": "-2",
+    "explanation": "From $-3y = 18$, we get $y = -6$. Substituting into $2x - 2(-6) = 8 \\implies 2x + 12 = 8 \\implies 2x = -4 \\implies x = -2$."
+  },
+  {
+    "id": "oct26-m1-q71",
+    "section": "MATH",
+    "domain": "Problem-Solving & Data Analysis",
+    "difficulty": "MEDIUM",
+    "format": "GRID_IN",
+    "source": "October 2026 Real Test • Math Module 1 #71",
+    "prompt": "A car dealership has only sedans, SUVs, and minivans for sale. On Monday, $20\\%$ of the vehicles for sale were sedans and $50\\%$ were SUVs. If there were $22$ sedans for sale at the dealership on Monday, how many minivans were for sale?",
+    "answer": "33",
+    "explanation": "Minivans make up $100\\% - 20\\% - 50\\% = 30\\%$. Since $20\\%$ corresponds to $22$ sedans, total vehicles $= 22 / 0.20 = 110$, and minivans $= 0.30 \\times 110 = 33$."
+  },
+  {
+    "id": "oct26-m2-q03",
+    "section": "MATH",
+    "domain": "Algebra",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • Math Module 2 #3",
+    "passage": "| Area (square feet) | Water (gallons) |\n| --- | --- |\n| 2,400 | 4,320 |\n| 3,600 | 6,480 |\n| 4,800 | 8,640 |",
+    "prompt": "The roofs on the buildings of a public garden are designed to allow water to drain into the garden. The table shows the relationship between the area $x$, in square feet, of a roof and the amount of water $f(x)$, in gallons, drained from the roof into the garden over a certain period of time. Which equation could define $f$?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "$f(x) = 0.6x$",
+        "meaning": "Hàm tuyến tính $f(x) = 0.6x$ (mỗi foot vuông thoát $0.6$ gallon).",
+        "rationale": "Kiểm tra tại $x = 2{,}400$: $0.6(2{,}400) = 1{,}440 \\neq 4{,}320$ (đảo nhầm mẫu/tử hoặc chia sai)."
+      },
+      {
+        "id": "B",
+        "text": "$f(x) = 1.8x$",
+        "meaning": "Hàm tuyến tính $f(x) = 1.8x$ (mỗi foot vuông thoát $1.8$ gallon).",
+        "rationale": "Thử từng hàng trong bảng: $\\frac{4{,}320}{2{,}400} = 1.8$, $\\frac{6{,}480}{3{,}600} = 1.8$, $\\frac{8{,}640}{4{,}800} = 1.8$. Tỉ số không đổi bằng $1.8$ nên $f(x) = 1.8x$."
+      },
+      {
+        "id": "C",
+        "text": "$f(x) = 2,160.0x$",
+        "meaning": "Hàm tuyến tính $f(x) = 2{,}160.0x$.",
+        "rationale": "Đây là bước tăng $f(x)$ giữa hai dòng ($6{,}480 - 4{,}320 = 2{,}160$), nhưng lại quên chia cho bước tăng của $x$ là $\\Delta x = 1{,}200$."
+      },
+      {
+        "id": "D",
+        "text": "$f(x) = 4,320.0x$",
+        "meaning": "Hàm tuyến tính $f(x) = 4{,}320.0x$.",
+        "rationale": "Lấy luôn giá trị $f(x)$ ở dòng đầu làm hệ số góc mà không chia cho $x = 2{,}400$."
+      }
+    ],
+    "answer": "B",
+    "explanation": "Divide $f(x)$ by $x$: $\\frac{4,320}{2,400} = 1.8$, so $f(x) = 1.8x$."
+  },
+  {
+    "id": "oct26-m2-q04",
+    "section": "MATH",
+    "domain": "Algebra",
+    "difficulty": "MEDIUM",
+    "format": "GRID_IN",
+    "source": "October 2026 Real Test • Math Module 2 #4",
+    "prompt": "In the equation $15x + 435 = a(x + 29)$, $a$ is a constant. If the equation has infinitely many solutions, what is the value of $a$?",
+    "answer": "15",
+    "explanation": "Factor the left side: $15(x + 29) = a(x + 29)$. For infinitely many solutions, both sides must be identical, so $a = 15$."
+  },
+  {
+    "id": "oct26-m2-q05",
+    "section": "MATH",
+    "domain": "Algebra",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • Math Module 2 #5",
+    "prompt": "What is the slope of the graph of $y = \\frac{1}{3}(26x + 11) + 9x$ in the $xy$-plane?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "$\\frac{26}{3}$",
+        "meaning": "Hệ số góc $\\frac{26}{3}$.",
+        "rationale": "Chỉ nhân phân phối $\\frac{1}{3}(26x) = \\frac{26}{3}x$ mà quên cộng thêm $+9x$ phía sau."
+      },
+      {
+        "id": "B",
+        "text": "$\\frac{53}{3}$",
+        "meaning": "Hệ số góc $\\frac{53}{3}$.",
+        "rationale": "Khai triển $y = \\frac{26}{3}x + \\frac{11}{3} + 9x = \\left(\\frac{26}{3} + \\frac{27}{3}\\right)x + \\frac{11}{3} = \\frac{53}{3}x + \\frac{11}{3}$. Vậy hệ số góc là $\\frac{53}{3}$."
+      },
+      {
+        "id": "C",
+        "text": "$26$",
+        "meaning": "Hệ số góc $26$.",
+        "rationale": "Quên nhân $\\frac{1}{3}$ vào $26x$ và đồng thời bỏ sót $+9x$."
+      },
+      {
+        "id": "D",
+        "text": "$35$",
+        "meaning": "Hệ số góc $35$.",
+        "rationale": "Bẫy bỏ quên mẫu số $\\frac{1}{3}$: cộng thẳng $26 + 9 = 35$."
+      }
+    ],
+    "answer": "B",
+    "explanation": "Distribute and combine $x$-terms: $\\frac{26}{3}x + 9x = \\left(\\frac{26}{3} + \\frac{27}{3}\\right)x = \\frac{53}{3}x$. Thus the slope is $\\frac{53}{3}$."
+  },
+  {
+    "id": "oct26-m2-q07",
+    "section": "MATH",
+    "domain": "Advanced Math",
+    "difficulty": "MEDIUM",
+    "format": "GRID_IN",
+    "source": "October 2026 Real Test • Math Module 2 #7",
+    "prompt": "The function $h$ is defined by $h(x) = |x - 8| - |6 - x| + a$, where $a$ is a constant, and $h(-4) = 1$. What is the value of $a$?",
+    "answer": "-1",
+    "explanation": "Evaluate $h(-4) = |-4 - 8| - |6 - (-4)| + a = 12 - 10 + a = 2 + a$. Setting $2 + a = 1$ gives $a = -1$."
+  },
+  {
+    "id": "oct26-m2-q13",
+    "section": "MATH",
+    "domain": "Geometry & Trigonometry",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • Math Module 2 #13",
+    "prompt": "In the system of equations $x^2 + y^2 = 64$ and $y = mx + \\frac{b}{2}$, $m$ and $b$ are negative constants. In the $xy$-plane, the graphs of the equations intersect at the point $(-7, y)$, where $y < 0$. Which expression represents the value of $b$?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "$14m - 2\\sqrt{15}$",
+        "meaning": "Biểu thức $14m - 2\\sqrt{15}$.",
+        "rationale": "Thay $x = -7$ vào $x^2 + y^2 = 64 \\implies 49 + y^2 = 64 \\implies y = -\\sqrt{15}$ (do $y < 0$). Thay $(-7, -\\sqrt{15})$ vào đường thẳng: $-\\sqrt{15} = -7m + \\frac{b}{2} \\implies \\frac{b}{2} = 7m - \\sqrt{15} \\implies b = 14m - 2\\sqrt{15}$."
+      },
+      {
+        "id": "B",
+        "text": "$-14m + 2\\sqrt{15}$",
+        "meaning": "Biểu thức $-14m + 2\\sqrt{15}$.",
+        "rationale": "Bẫy đổi nhầm dấu khi chuyển vế hoặc lấy nhầm $y = +\\sqrt{15}$ thay vì $y < 0$."
+      },
+      {
+        "id": "C",
+        "text": "$\\frac{7m}{2} - \\frac{\\sqrt{15}}{2}$",
+        "meaning": "Biểu thức $\\frac{7m}{2} - \\frac{\\sqrt{15}}{2}$.",
+        "rationale": "Chia nhầm cho $2$ thay vì nhân cả hai vế cho $2$ khi giải $\\frac{b}{2} = 7m - \\sqrt{15}$."
+      },
+      {
+        "id": "D",
+        "text": "$-\\frac{7m}{2} + \\frac{\\sqrt{15}}{2}$",
+        "meaning": "Biểu thức $-\\frac{7m}{2} + \\frac{\\sqrt{15}}{2}$.",
+        "rationale": "Vừa đổi nhầm dấu toàn bộ biểu thức vừa chia $2$ thay vì nhân $2$."
+      }
+    ],
+    "answer": "A",
+    "explanation": "Substitute $x = -7$ into $x^2 + y^2 = 64$: $49 + y^2 = 64 \\implies y^2 = 15$. Since $y < 0$, $y = -\\sqrt{15}$. Plug $(-7, -\\sqrt{15})$ into the line: $-\\sqrt{15} = -7m + \\frac{b}{2} \\implies \\frac{b}{2} = 7m - \\sqrt{15} \\implies b = 14m - 2\\sqrt{15}$."
+  },
+  {
+    "id": "oct26-m2-q17",
+    "section": "MATH",
+    "domain": "Geometry & Trigonometry",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "October 2026 Real Test • Math Module 2 #17",
+    "prompt": "In right triangle $\\triangle ABC$, angle $C$ measures $90^\\circ$. If $\\cos(A) = \\frac{5}{13}$, what is the value of $\\tan(A)$?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "$\\frac{12}{5}$",
+        "meaning": "Tỉ số lượng giác $\\frac{12}{5}$.",
+        "rationale": "Vì $\\cos(A) = \\frac{\\text{kề}}{\\text{huyền}} = \\frac{5}{13}$ và $\\angle C = 90^\\circ$, theo định lý Pythagore ($5\\text{-}12\\text{-}13$) cạnh đối bằng $\\sqrt{13^2 - 5^2} = 12$. Do đó $\\tan(A) = \\frac{\\text{đối}}{\\text{kề}} = \\frac{12}{5}$."
+      },
+      {
+        "id": "B",
+        "text": "$\\frac{5}{12}$",
+        "meaning": "Tỉ số lượng giác $\\frac{5}{12}$.",
+        "rationale": "Nghịch đảo $\\tan(A)$ (tính nhầm $\\frac{\\text{kề}}{\\text{đối}}$, đây thực ra là $\\tan(B)$)."
+      },
+      {
+        "id": "C",
+        "text": "$\\frac{12}{13}$",
+        "meaning": "Tỉ số lượng giác $\\frac{12}{13}$.",
+        "rationale": "Đây là giá trị của $\\sin(A) = \\frac{\\text{đối}}{\\text{huyền}}$, không phải $\\tan(A)$."
+      },
+      {
+        "id": "D",
+        "text": "$\\frac{13}{5}$",
+        "meaning": "Tỉ số lượng giác $\\frac{13}{5}$.",
+        "rationale": "Đây là $\\frac{1}{\\cos(A)} = \\sec(A) = \\frac{\\text{huyền}}{\\text{kề}}$, không phải $\\tan(A)$."
+      }
+    ],
+    "answer": "A",
+    "explanation": "Using the $5\\text{-}12\\text{-}13$ Pythagorean triple, adjacent $= 5$, hypotenuse $= 13$, so opposite $= 12$. Hence $\\tan(A) = \\frac{\\text{opp}}{\\text{adj}} = \\frac{12}{5}$."
+  },
+  {
+    "id": "oct26-m2-q21",
+    "section": "MATH",
+    "domain": "Geometry & Trigonometry",
+    "difficulty": "HARD",
+    "format": "GRID_IN",
+    "source": "October 2026 Real Test • Math Module 2 #21",
+    "prompt": "Right rectangular prism $X$ is similar to right rectangular prism $Y$. The surface area of right rectangular prism $X$ is $52\\text{ cm}^2$, and the surface area of right rectangular prism $Y$ is $832\\text{ cm}^2$. The volume of right rectangular prism $X$ is $10.5\\text{ cm}^3$. What is the volume, in $\\text{cm}^3$, of right rectangular prism $Y$?",
+    "answer": "672",
+    "explanation": "The surface area ratio is $\\frac{832}{52} = 16 = k^2$, so the linear scale factor is $k = 4$. The volume ratio is $k^3 = 64$, giving $V_Y = 10.5 \\times 64 = 672$."
+  },
+  {
+    "id": "oct26-m2-q22",
+    "section": "MATH",
+    "domain": "Advanced Math",
+    "difficulty": "HARD",
+    "format": "GRID_IN",
+    "source": "October 2026 Real Test • Math Module 2 #22",
+    "prompt": "In the equation $18(w - a)(w + 5) = 6(w + 5)$, $a$ is a constant. The sum of the solutions to the equation is $\\frac{37}{3}$. What is the value of $a$?",
+    "answer": "17",
+    "explanation": "Either $w + 5 = 0 \\implies w_1 = -5$, or $18(w - a) = 6 \\implies w_2 = a + \\frac{1}{3}$. Their sum is $-5 + a + \\frac{1}{3} = \\frac{37}{3} \\implies a = \\frac{36}{3} + 5 = 17$."
+  },
+  {
+    "id": "oct26-m2-q30",
+    "section": "MATH",
+    "domain": "Advanced Math",
+    "difficulty": "HARD",
+    "format": "GRID_IN",
+    "source": "October 2026 Real Test • Math Module 2 #30",
+    "prompt": "In the equation $4x^2 + 14 = 32x + r$, $r$ is a constant. The equation has exactly one real solution. What is the value of $r$?",
+    "answer": "-50",
+    "explanation": "Rewrite as $4x^2 - 32x + (14 - r) = 0$. Set discriminant $\\Delta = (-32)^2 - 4(4)(14 - r) = 0 \\implies 1024 = 16(14 - r) \\implies 64 = 14 - r \\implies r = -50$."
+  },
+  {
+    "id": "oct26-m2-q34",
+    "section": "MATH",
+    "domain": "Problem-Solving & Data Analysis",
+    "difficulty": "HARD",
+    "format": "GRID_IN",
+    "source": "October 2026 Real Test • Math Module 2 #34",
+    "prompt": "The mass of object $A$ is $462\\%$ of the mass of object $B$, and the mass of object $A$ is $0.084\\%$ of the mass of object $C$. If the mass of object $C$ is $p\\%$ of the mass of object $B$, what is the value of $\\frac{p}{1000}$?",
+    "answer": "550",
+    "explanation": "$A = 4.62B$ and $A = 0.00084C$. Equating them: $0.00084C = 4.62B \\implies C = \\frac{4.62}{0.00084}B = 5500B$. Since $5500 = 550,000\\%$, $p = 550,000$ and $\\frac{p}{1000} = 550$."
+  }
+]

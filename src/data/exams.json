@@ -1,0 +1,135 @@
+[
+  {
+    "id": "exam-oct2026-mini",
+    "title": "OCTOBER 2026 // REAL TEST SIMULATION",
+    "subtitle": "Full 4-Module Digital SAT Experience (RW + Math MCQ & Grid-In)",
+    "source": "October 2026 Real SAT Archive",
+    "difficulty": "MEDIUM",
+    "modules": [
+      {
+        "id": "oct26-mod-rw1",
+        "title": "Reading & Writing — Module 1",
+        "section": "RW",
+        "durationMinutes": 16,
+        "questionIds": [
+          "oct26-rw1-q01",
+          "oct26-rw1-q02",
+          "oct26-rw1-q03",
+          "oct26-rw1-q04",
+          "oct26-rw1-q05",
+          "oct26-rw1-q06",
+          "oct26-rw1-q08",
+          "oct26-rw1-q10",
+          "oct26-rw1-q13",
+          "oct26-rw1-q15",
+          "oct26-rw1-q17",
+          "oct26-rw1-q19",
+          "oct26-rw1-q20",
+          "oct26-rw1-q24",
+          "oct26-rw1-q25",
+          "oct26-rw1-q27"
+        ]
+      },
+      {
+        "id": "oct26-mod-rw2",
+        "title": "Reading & Writing — Module 2 (Hard)",
+        "section": "RW",
+        "durationMinutes": 10,
+        "questionIds": [
+          "oct26-rw2-q01",
+          "oct26-rw2-q02",
+          "oct26-rw2-q04",
+          "oct26-rw2-q14",
+          "oct26-rw2-q17",
+          "oct26-rw2-q28"
+        ]
+      },
+      {
+        "id": "oct26-mod-m1",
+        "title": "Math — Module 1",
+        "section": "MATH",
+        "durationMinutes": 18,
+        "questionIds": [
+          "oct26-m1-q01",
+          "oct26-m1-q03",
+          "oct26-m1-q04",
+          "oct26-m1-q05",
+          "oct26-m1-q07",
+          "oct26-m1-q08",
+          "oct26-m1-q12",
+          "oct26-m1-q14",
+          "oct26-m1-q15",
+          "oct26-m1-q16",
+          "oct26-m1-q20",
+          "oct26-m1-q21",
+          "oct26-m1-q22",
+          "oct26-m1-q23",
+          "oct26-m1-q24",
+          "oct26-m1-q34",
+          "oct26-m1-q71"
+        ]
+      },
+      {
+        "id": "oct26-mod-m2",
+        "title": "Math — Module 2 (Hard)",
+        "section": "MATH",
+        "durationMinutes": 16,
+        "questionIds": [
+          "oct26-m2-q03",
+          "oct26-m2-q04",
+          "oct26-m2-q05",
+          "oct26-m2-q07",
+          "oct26-m2-q13",
+          "oct26-m2-q17",
+          "oct26-m2-q21",
+          "oct26-m2-q22",
+          "oct26-m2-q30",
+          "oct26-m2-q34"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "exam-daily-hard-breach",
+    "title": "DAILY HARD BREACH // RW GAUNTLET",
+    "subtitle": "High-Difficulty Reading & Writing + Math Power Sprint",
+    "source": "Daily SAT Hard Archive (#201–#215)",
+    "difficulty": "HARD",
+    "modules": [
+      {
+        "id": "daily-mod-rw",
+        "title": "Reading & Writing — Daily Hard Breach",
+        "section": "RW",
+        "durationMinutes": 14,
+        "questionIds": [
+          "daily-201",
+          "daily-202",
+          "daily-203",
+          "daily-205",
+          "daily-206",
+          "daily-208",
+          "daily-209",
+          "daily-212",
+          "daily-213",
+          "daily-215"
+        ]
+      },
+      {
+        "id": "daily-mod-math",
+        "title": "Math — Apex Hard Sprint",
+        "section": "MATH",
+        "durationMinutes": 12,
+        "questionIds": [
+          "oct26-m1-q21",
+          "oct26-m1-q22",
+          "oct26-m1-q23",
+          "oct26-m2-q13",
+          "oct26-m2-q21",
+          "oct26-m2-q22",
+          "oct26-m2-q30",
+          "oct26-m2-q34"
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,218 @@
+[
+  {
+    "id": "math-f-01",
+    "index": 1,
+    "tier": "MATH_FORMULA",
+    "front": "Slope & Slope-Intercept Form",
+    "backMeaning": "Rate of change between two points (x₁, y₁) and (x₂, y₂) and standard line equation",
+    "example": "$$m = \\frac{y_2 - y_1}{x_2 - x_1}, \\quad y = mx + b$$",
+    "synonyms": "Parallel lines: m₁ = m₂ | Perpendicular lines: m₁ · m₂ = -1"
+  },
+  {
+    "id": "math-f-02",
+    "index": 2,
+    "tier": "MATH_FORMULA",
+    "front": "Standard Linear Form Ax + By = C",
+    "backMeaning": "Quickly extract slope and intercepts from standard form",
+    "example": "$$\\text{Slope } m = -\\frac{A}{B}, \\quad x\\text{-int} = \\frac{C}{A}, \\quad y\\text{-int} = \\frac{C}{B}$$",
+    "synonyms": "Use directly for word problems with two unit prices/rates"
+  },
+  {
+    "id": "math-f-03",
+    "index": 3,
+    "tier": "MATH_FORMULA",
+    "front": "System of Linear Equations — Solutions",
+    "backMeaning": "Conditions for 0, 1, or infinitely many solutions in a₁x + b₁y = c₁ and a₂x + b₂y = c₂",
+    "example": "$$\\text{No solution: } \\frac{a_1}{a_2} = \\frac{b_1}{b_2} \\neq \\frac{c_1}{c_2} \\quad | \\quad \\text{Infinite: } \\frac{a_1}{a_2} = \\frac{b_1}{b_2} = \\frac{c_1}{c_2}$$",
+    "synonyms": "Lines are parallel (no solution) or identical (infinite solutions)"
+  },
+  {
+    "id": "math-f-04",
+    "index": 4,
+    "tier": "MATH_FORMULA",
+    "front": "Quadratic Formula & Discriminant",
+    "backMeaning": "Roots of ax² + bx + c = 0 and number of real solutions",
+    "example": "$$x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}, \\quad \\Delta = b^2 - 4ac$$",
+    "synonyms": "Δ > 0: 2 real roots | Δ = 0: 1 real root | Δ < 0: 0 real roots"
+  },
+  {
+    "id": "math-f-05",
+    "index": 5,
+    "tier": "MATH_FORMULA",
+    "front": "Vieta's Formulas (Sum & Product of Roots)",
+    "backMeaning": "Find sum and product of solutions of ax² + bx + c = 0 without factoring",
+    "example": "$$r_1 + r_2 = -\\frac{b}{a}, \\quad r_1 \\cdot r_2 = \\frac{c}{a}$$",
+    "synonyms": "High-yield SAT shortcut for constant-k quadratic questions"
+  },
+  {
+    "id": "math-f-06",
+    "index": 6,
+    "tier": "MATH_FORMULA",
+    "front": "Quadratic Vertex Form & Axis of Symmetry",
+    "backMeaning": "Read maximum/minimum value directly from vertex (h, k)",
+    "example": "$$f(x) = a(x - h)^2 + k, \\quad h = -\\frac{b}{2a} = \\frac{r_1 + r_2}{2}$$",
+    "synonyms": "If a > 0, k is minimum; if a < 0, k is maximum"
+  },
+  {
+    "id": "math-f-07",
+    "index": 7,
+    "tier": "MATH_FORMULA",
+    "front": "Difference of Squares & Perfect Square Trinomials",
+    "backMeaning": "Essential algebraic factoring identities",
+    "example": "$$a^2 - b^2 = (a - b)(a + b), \\quad (a \\pm b)^2 = a^2 \\pm 2ab + b^2$$",
+    "synonyms": "Watch for disguised forms like 16x⁴ - 81 = (4x² - 9)(4x² + 9)"
+  },
+  {
+    "id": "math-f-08",
+    "index": 8,
+    "tier": "MATH_FORMULA",
+    "front": "Exponent & Radical Laws",
+    "backMeaning": "Convert between fractional exponents and radicals",
+    "example": "$$x^{a/b} = \\sqrt[b]{x^a}, \\quad x^a \\cdot x^b = x^{a+b}, \\quad (x^a)^b = x^{ab}, \\quad x^{-n} = \\frac{1}{x^n}$$",
+    "synonyms": "Rewrite different bases to a common prime base when solving exponential equations"
+  },
+  {
+    "id": "math-f-09",
+    "index": 9,
+    "tier": "MATH_FORMULA",
+    "front": "Exponential Growth & Decay Model",
+    "backMeaning": "Compound percent change over time t with period p",
+    "example": "$$f(t) = A_0(1 \\pm r)^{t/p}$$",
+    "synonyms": "Example: 1.22ⁿ means +22% growth per unit; 0.85ⁿ means -15% decay"
+  },
+  {
+    "id": "math-f-10",
+    "index": 10,
+    "tier": "MATH_FORMULA",
+    "front": "Percent Change & Multiplier Trap",
+    "backMeaning": "Percentage increase/decrease and nested percent comparisons",
+    "example": "$$\\text{\\% Change} = \\frac{\\text{New} - \\text{Old}}{\\text{Old}} \\times 100\\%$$",
+    "synonyms": "320% greater than x means x + 3.20x = 4.20x (not 3.20x!)"
+  },
+  {
+    "id": "math-f-11",
+    "index": 11,
+    "tier": "MATH_FORMULA",
+    "front": "Function Translations",
+    "backMeaning": "Horizontal and vertical shifts of y = f(x)",
+    "example": "$$g(x) = f(x - h) + k \\implies \\text{right } h,\\; \\text{up } k$$",
+    "synonyms": "Inside parentheses is opposite sign: (x - 2) shifts RIGHT 2 units"
+  },
+  {
+    "id": "math-f-12",
+    "index": 12,
+    "tier": "MATH_FORMULA",
+    "front": "Distance & Midpoint Formulas",
+    "backMeaning": "Euclidean distance and midpoint between (x₁, y₁) and (x₂, y₂)",
+    "example": "$$d = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}, \\quad M = \\left(\\frac{x_1+x_2}{2}, \\frac{y_1+y_2}{2}\\right)$$",
+    "synonyms": "Essential for finding circle radius or segment length"
+  },
+  {
+    "id": "math-f-13",
+    "index": 13,
+    "tier": "MATH_FORMULA",
+    "front": "Circle Equation (Standard & Completing the Square)",
+    "backMeaning": "Circle with center (h, k) and radius r",
+    "example": "$$(x - h)^2 + (y - k)^2 = r^2$$",
+    "synonyms": "From x² + dx + y² + ey = f: center is (-d/2, -e/2), r² = f + (d/2)² + (e/2)²"
+  },
+  {
+    "id": "math-f-14",
+    "index": 14,
+    "tier": "MATH_FORMULA",
+    "front": "Arc Length & Sector Area",
+    "backMeaning": "Proportional fraction of circumference and circle area",
+    "example": "$$s = \\frac{\\theta}{360^\\circ}(2\\pi r) = r\\theta_{\\text{rad}}, \\quad A_{\\text{sec}} = \\frac{\\theta}{360^\\circ}(\\pi r^2)$$",
+    "synonyms": "Convert degrees to radians: multiply by π / 180°"
+  },
+  {
+    "id": "math-f-15",
+    "index": 15,
+    "tier": "MATH_FORMULA",
+    "front": "Special Right Triangles",
+    "backMeaning": "Side ratios for 30°-60°-90° and 45°-45°-90° triangles",
+    "example": "$$30^\\circ\\text{-}60^\\circ\\text{-}90^\\circ: x : x\\sqrt{3} : 2x \\quad | \\quad 45^\\circ\\text{-}45^\\circ\\text{-}90^\\circ: s : s : s\\sqrt{2}$$",
+    "synonyms": "Common Pythagorean triples: 3-4-5, 5-12-13, 8-15-17, 7-24-25"
+  },
+  {
+    "id": "math-f-16",
+    "index": 16,
+    "tier": "MATH_FORMULA",
+    "front": "SOH-CAH-TOA & Complementary Angle Identity",
+    "backMeaning": "Right-triangle trigonometry and cofunction rule",
+    "example": "$$\\sin(\\theta) = \\cos(90^\\circ - \\theta), \\quad \\tan(\\theta) = \\frac{\\sin(\\theta)}{\\cos(\\theta)}$$",
+    "synonyms": "In right △ABC (∠C = 90°): sin(A) = cos(B) and tan(A) = 1 / tan(B)"
+  },
+  {
+    "id": "math-f-17",
+    "index": 17,
+    "tier": "MATH_FORMULA",
+    "front": "Similar Solids Scaling (1D → 2D → 3D)",
+    "backMeaning": "How scale factor k affects length, surface area, and volume",
+    "example": "$$\\text{Length ratio} = k \\implies \\text{Area ratio} = k^2 \\implies \\text{Volume ratio} = k^3$$",
+    "synonyms": "Applies to unit conversions too: 1 mi² = (1.609)² km²"
+  },
+  {
+    "id": "math-f-18",
+    "index": 18,
+    "tier": "MATH_FORMULA",
+    "front": "3D Volume Formulas (SAT Reference)",
+    "backMeaning": "Prism, Cylinder, Sphere, Cone, and Pyramid volumes",
+    "example": "$$V_{\\text{cyl}} = \\pi r^2 h, \\quad V_{\\text{cone}} = \\frac{1}{3}\\pi r^2 h, \\quad V_{\\text{pyr}} = \\frac{1}{3}\\ell w h, \\quad V_{\\text{sph}} = \\frac{4}{3}\\pi r^3$$",
+    "synonyms": "Right square prism has square base: V = s² · h"
+  },
+  {
+    "id": "math-f-19",
+    "index": 19,
+    "tier": "MATH_FORMULA",
+    "front": "Polygon Interior Angles Sum",
+    "backMeaning": "Total sum of interior angles of an n-sided polygon",
+    "example": "$$S = 180^\\circ(n - 2), \\quad \\text{Exterior sum} = 360^\\circ$$",
+    "synonyms": "For a regular n-gon, each interior angle = 180°(n-2)/n"
+  },
+  {
+    "id": "math-f-20",
+    "index": 20,
+    "tier": "MATH_FORMULA",
+    "front": "Weighted Mean & Combined Average",
+    "backMeaning": "Average across groups of different sizes n₁ and n₂",
+    "example": "$$\\bar{x}_{\\text{total}} = \\frac{n_1\\bar{x}_1 + n_2\\bar{x}_2}{n_1 + n_2}$$",
+    "synonyms": "Never take the simple average of two group means unless n₁ = n₂"
+  },
+  {
+    "id": "math-f-21",
+    "index": 21,
+    "tier": "MATH_FORMULA",
+    "front": "Margin of Error & Study Generalization",
+    "backMeaning": "Confidence interval interpretation and random sampling rules",
+    "example": "$$\\text{Plausible range} = \\text{Estimate} \\pm \\text{Margin of Error}$$",
+    "synonyms": "Generalize to population ONLY if sample is random; infer causation ONLY if random assignment"
+  },
+  {
+    "id": "math-f-22",
+    "index": 22,
+    "tier": "MATH_FORMULA",
+    "front": "Standard Deviation (Spread) Concept",
+    "backMeaning": "Measures how spread out values are around the mean",
+    "example": "$$\\text{Values clustered near mean} \\implies \\text{smaller } \\sigma \\quad | \\quad \\text{Spread to extremes} \\implies \\text{larger } \\sigma$$",
+    "synonyms": "Adding a constant c to every value shifts mean/median by c, leaves SD unchanged"
+  },
+  {
+    "id": "math-f-23",
+    "index": 23,
+    "tier": "MATH_FORMULA",
+    "front": "Absolute Value Equations & Inequalities",
+    "backMeaning": "Split into two cases when isolating absolute value",
+    "example": "$$|ax + b| = c \\implies ax + b = c \\;\\text{or}\\; ax + b = -c \\quad (c \\ge 0)$$",
+    "synonyms": "Watch for extraneous cases when right side is negative: |x| = -3 has 0 solutions"
+  },
+  {
+    "id": "math-f-24",
+    "index": 24,
+    "tier": "MATH_FORMULA",
+    "front": "Tangent Lines to a Circle (Kite GMHN)",
+    "backMeaning": "Radius to point of tangency forms a 90° angle; two tangents from external point are equal",
+    "example": "$$GM \\perp MH, \\quad GN \\perp NH, \\quad MH = NH, \\quad GH = \\sqrt{r^2 + MH^2}$$",
+    "synonyms": "Forms two congruent right triangles sharing hypotenuse GH"
+  }
+]
