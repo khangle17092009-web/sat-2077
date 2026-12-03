@@ -88,6 +88,96 @@
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
+/* ===== Billboard surface system (M4) ===== */
+/* Yellow in-world campaign slab: grain, hard edge, magenta offset shadow */
+.bb-slab {
+  position: relative;
+  overflow: hidden;
+  color: #0a0510;
+  background:
+    linear-gradient(158deg, #fcee09 0%, #ffd400 54%, #ff9a00 100%);
+  border: 2px solid #0a0510;
+  border-radius: 3px;
+  box-shadow:
+    8px 8px 0 rgba(255, 42, 133, 0.9),
+    0 24px 36px rgba(0, 0, 0, 0.5);
+}
+.bb-slab::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.16) 1px, transparent 1.4px);
+  background-size: 5px 5px;
+  mix-blend-mode: multiply;
+  opacity: 0.9;
+}
+.bb-slab > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Dark high-contrast reading surface with a billboard edge */
+.bb-frame {
+  position: relative;
+  border: 1px solid rgba(252, 238, 9, 0.42);
+  border-radius: 10px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0) 14%),
+    linear-gradient(168deg, #151724 0%, #0a0c14 100%);
+  box-shadow:
+    6px 6px 0 rgba(255, 42, 133, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 18px 30px rgba(0, 0, 0, 0.45);
+}
+
+.bb-kicker {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.bb-display {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+}
+
+.bb-sticker {
+  position: absolute;
+  top: 9px;
+  right: -16px;
+  z-index: 20;
+  transform: rotate(12deg);
+  background: #ff2a85;
+  color: #fff;
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  padding: 4px 18px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+/* Billboard nav tab */
+.bb-tab {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 4px;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.bb-tab[data-active='true'] {
+  background: #fcee09;
+  border-color: #0a0510;
+  color: #0a0510;
+  box-shadow: 4px 4px 0 rgba(255, 42, 133, 0.85);
+}
+
 /* Legacy glass alias mapped to VisionOS spatial material */
 .cyber-glass {
   background: rgba(10, 12, 22, 0.45);
@@ -250,7 +340,7 @@
 
 /* Optical display tracking */
 .hud-display {
-  font-family: 'Orbitron', 'Chakra Petch', sans-serif;
+  font-family: 'Space Grotesk', 'Orbitron', 'Chakra Petch', sans-serif;
   letter-spacing: -0.02em;
   line-height: 1.08;
 }

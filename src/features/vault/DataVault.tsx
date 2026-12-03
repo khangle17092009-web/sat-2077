@@ -3,9 +3,11 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Cloud, FileText, Image as ImageIcon, Upload } from 'lucide-react';
 import { sfx } from '../../lib/sfx';
 import { SPRING_GENTLE, SPRING_UI, TAP_SCALE } from '../../lib/motion';
+import { BillboardHeader } from '../../components/ui/BillboardHeader';
 import { ArchiveReaderTab } from './ArchiveReaderTab';
 import { IngestImportTab } from './IngestImportTab';
 import { CloudUplinkTab } from './CloudUplinkTab';
+import { GeminiKeySettings } from './GeminiKeySettings';
 import { WallpaperSettings } from './WallpaperSettings';
 
 type VaultTab = 'ARCHIVE' | 'INGEST' | 'UPLINK' | 'SETTINGS';
@@ -18,7 +20,7 @@ const VAULT_TABS: ReadonlyArray<{
   { id: 'ARCHIVE', label: 'ARCHIVE // READER', icon: FileText },
   { id: 'INGEST', label: 'INGEST // IMPORT', icon: Upload },
   { id: 'UPLINK', label: 'UPLINK // CLOUD SYNC', icon: Cloud },
-  { id: 'SETTINGS', label: 'SETTINGS // BACKDROP', icon: ImageIcon },
+  { id: 'SETTINGS', label: 'SETTINGS // KEY & BACKDROP', icon: ImageIcon },
 ];
 
 export function DataVault() {
@@ -51,15 +53,12 @@ export function DataVault() {
   return (
     <div className="space-y-5">
       {/* Header + 4-Tab WAI-ARIA Switcher */}
-      <div className="flex flex-col gap-4 border-b border-white/10 pb-4">
-        <div>
-          <div className="font-mono text-xs text-[#00F0FF]">
-            // ARCHIVE, UPLINK &amp; BACKDROP
-          </div>
-          <h1 className="hud-display mt-1 text-2xl font-extrabold text-white sm:text-3xl">
-            DATA VAULT
-          </h1>
-        </div>
+      <div className="flex flex-col gap-4">
+        <BillboardHeader
+          kicker="// ARCHIVE, UPLINK, AI KEY & BACKDROP"
+          title="DATA VAULT"
+          sticker="SECURE"
+        />
 
         <div
           role="tablist"
@@ -85,9 +84,9 @@ export function DataVault() {
                 transition={SPRING_UI}
                 onClick={() => selectTab(item.id)}
                 onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                className={`touch-manipulation hud-label relative flex min-h-[44px] items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF] ${
+                className={`touch-manipulation hud-label relative flex min-h-[44px] items-center justify-center gap-2 rounded-md border px-3 py-2 text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF] ${
                   active
-                    ? 'border-[#FCEE09]/65 bg-[#FCEE09]/14 text-white shadow-[0_0_16px_rgba(252,238,9,0.14)]'
+                    ? 'border-[#0a0510] bg-[#FCEE09] text-[#0a0510] shadow-[4px_4px_0_rgba(255,42,133,0.85)]'
                     : 'border-white/12 bg-white/[0.045] text-[#CBD5E1] hover:border-[#00F0FF]/50 hover:bg-white/[0.08] hover:text-white'
                 }`}
               >
@@ -96,12 +95,12 @@ export function DataVault() {
                     layoutId={reducedMotion ? undefined : 'vault-subtab-active'}
                     transition={SPRING_UI}
                     aria-hidden="true"
-                    className="absolute right-3 bottom-0 left-3 h-[2.5px] rounded-full bg-gradient-to-r from-[#FF2A85] via-[#FCEE09] to-[#00F0FF]"
+                    className="absolute right-3 bottom-0 left-3 h-[2.5px] rounded-full bg-[#0a0510]/70"
                   />
                 )}
                 <Icon
                   aria-hidden="true"
-                  className={`h-4 w-4 shrink-0 ${active ? 'text-[#FCEE09]' : 'text-[#00F0FF]'}`}
+                  className={`h-4 w-4 shrink-0 ${active ? 'text-[#0a0510]' : 'text-[#00F0FF]'}`}
                 />
                 <span className="truncate">{item.label}</span>
               </motion.button>
@@ -125,7 +124,12 @@ export function DataVault() {
           {tab === 'ARCHIVE' && <ArchiveReaderTab />}
           {tab === 'INGEST' && <IngestImportTab />}
           {tab === 'UPLINK' && <CloudUplinkTab />}
-          {tab === 'SETTINGS' && <WallpaperSettings />}
+          {tab === 'SETTINGS' && (
+            <div className="space-y-5">
+              <GeminiKeySettings />
+              <WallpaperSettings />
+            </div>
+          )}
         </motion.div>
       </AnimatePresence>
     </div>

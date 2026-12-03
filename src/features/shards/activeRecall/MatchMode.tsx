@@ -16,6 +16,7 @@ import { CyberPanel } from '../../../components/ui/CyberPanel';
 import { CyberButton } from '../../../components/ui/CyberButton';
 import { MathText } from '../../../components/ui/MathText';
 import type { MemoryShard } from '../../../types/sat';
+import { ShardImage } from '../ShardImage';
 import {
   buildMatchPairs,
   deduplicateRecallResults,
@@ -368,6 +369,46 @@ export function MatchMode({
                   </div>
                 </div>
               </div>
+
+              {pairShards.some(
+                (s) => Boolean(s.imageId || s.imageUrl || (s.sourceContext && s.sourceContext.trim()))
+              ) && (
+                <div className="space-y-2.5 text-left">
+                  <div className="font-mono text-[11px] uppercase tracking-wider text-[#00F0FF]">
+                    MATCHED SHARDS REVIEW
+                  </div>
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    {pairShards.map((shard) => (
+                      <div
+                        key={shard.id}
+                        className="spatial-subcard flex items-start gap-3 rounded-xl p-3"
+                      >
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="font-mono text-xs font-bold text-[#FCEE09]">
+                            {shard.front}
+                          </div>
+                          <div className="text-xs text-[#F8FAFC]">
+                            <MathText text={shard.backMeaning} className={KATEX_SAFE_WRAPPER} />
+                          </div>
+                          {shard.sourceContext && shard.sourceContext.trim().length > 0 && (
+                            <p className="line-clamp-2 text-[11px] italic text-[#CBD5E1]/85">
+                              &ldquo;{shard.sourceContext}&rdquo;
+                            </p>
+                          )}
+                        </div>
+                        {(shard.imageId || shard.imageUrl) && (
+                          <ShardImage
+                            imageId={shard.imageId}
+                            imageUrl={shard.imageUrl}
+                            alt={shard.front}
+                            variant="thumb"
+                          />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <div className="flex flex-wrap justify-center gap-3">
                 <CyberButton variant="primary" className="min-h-[44px]" onClick={initBoard}>

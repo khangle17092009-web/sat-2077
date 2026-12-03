@@ -15,11 +15,13 @@ import { CyberPanel } from '../../../components/ui/CyberPanel';
 import { CyberButton } from '../../../components/ui/CyberButton';
 import { MathText } from '../../../components/ui/MathText';
 import type { MemoryShard } from '../../../types/sat';
+import { ShardImage } from '../ShardImage';
 import {
   buildTestQuestions,
   deduplicateRecallResults,
   gradeWrittenAnswer,
   KATEX_SAFE_WRAPPER,
+  maskWordInExample,
   type RecallModeCommonProps,
   type TestQuestionItem,
   type TestQuestionType,
@@ -374,6 +376,29 @@ export function TestMode({
                       </div>
                     </div>
                   </div>
+
+                  {(q.shard.imageId ||
+                    q.shard.imageUrl ||
+                    (q.shard.sourceContext && q.shard.sourceContext.trim().length > 0)) && (
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                      {q.shard.sourceContext && q.shard.sourceContext.trim().length > 0 && (
+                        <div className="min-w-0 flex-1 rounded-lg border-l-2 border-l-[#FF2A85] bg-black/20 px-3 py-2 text-xs text-[#CBD5E1]">
+                          <span className="mr-1.5 font-mono text-[10px] uppercase text-[#FF5FA3]">
+                            STUDY CONTEXT:
+                          </span>
+                          <span className="italic">&ldquo;{q.shard.sourceContext}&rdquo;</span>
+                        </div>
+                      )}
+                      {(q.shard.imageId || q.shard.imageUrl) && (
+                        <ShardImage
+                          imageId={q.shard.imageId}
+                          imageUrl={q.shard.imageUrl}
+                          alt={q.shard.front}
+                          variant="inline"
+                        />
+                      )}
+                    </div>
+                  )}
                 </div>
               </CyberPanel>
             );
@@ -484,6 +509,25 @@ export function TestMode({
                         <MathText text={q.promptSubtext} className={KATEX_SAFE_WRAPPER} />
                       </div>
                     )}
+                    {!q.promptSubtext &&
+                      q.shard.sourceContext &&
+                      (() => {
+                        const maskedCtx = maskWordInExample(q.shard.front, q.shard.sourceContext);
+                        if (!maskedCtx) return null;
+                        return (
+                          <div className="rounded-lg border-l-2 border-[#FF2A85]/60 bg-white/[0.04] px-3 py-2 text-xs italic text-[#CBD5E1]">
+                            <MathText text={maskedCtx.masked} className={KATEX_SAFE_WRAPPER} />
+                          </div>
+                        );
+                      })()}
+                    {(q.shard.imageId || q.shard.imageUrl) && (
+                      <ShardImage
+                        imageId={q.shard.imageId}
+                        imageUrl={q.shard.imageUrl}
+                        alt="Visual recall cue"
+                        variant="inline"
+                      />
+                    )}
                     <div>
                       <label
                         htmlFor={`test-write-${q.id}`}
@@ -517,6 +561,13 @@ export function TestMode({
                           <MathText text={q.promptSubtext} className={KATEX_SAFE_WRAPPER} />
                         </div>
                       )}
+                      {q.type === 'MCQ' &&
+                        q.shard.sourceContext &&
+                        q.shard.sourceContext.trim().length > 0 && (
+                          <p className="mt-2 line-clamp-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs italic text-[#CBD5E1]/90">
+                            &ldquo;{q.shard.sourceContext}&rdquo;
+                          </p>
+                        )}
                     </div>
 
                     {q.type === 'TRUE_FALSE' && q.tfStatement && (

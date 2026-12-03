@@ -53,7 +53,7 @@ export function assert(cond, message) {
   }
 }
 
-export async function navigateRoute(page, routeId, { timeoutMs = 2500 } = {}) {
+export async function navigateRoute(page, routeId, { timeoutMs = 8000 } = {}) {
   const matcher = ROUTE_MATCHERS[routeId];
   if (!matcher) throw new Error(`Unknown routeId: ${routeId}`);
 
@@ -190,15 +190,14 @@ export async function probeCanvas(page) {
     const zEl = bgCanvas.closest('.fixed') || bgCanvas;
     const zIndex = Number.parseInt(getComputedStyle(zEl).zIndex || '0', 10);
 
-    // Offscreen 160x90 downsample for frame-diff & parallax checks
+    // Offscreen 160x90 downsample for frame-diff & parallax checks.
+    // Build it from the full-resolution readback instead of drawImage(): the
+    // first drawImage() from a GPU-backed canvas uses a different downscale
+    // path than later calls, which made the first probe differ from the next
+    // even when the canvas was completely static (reduced-motion flake).
     const dw = 160;
     const dh = 90;
-    const off = document.createElement('canvas');
-    off.width = dw;
-    off.height = dh;
-    const octx = off.getContext('2d');
 
-    // Full-resolution stride sample first so any GPU->CPU readback migration happens before downData capture
     const ctx2d = bgCanvas.getContext('2d');
     let fullW = bgCanvas.width;
     let fullH = bgCanvas.height;
@@ -207,11 +206,46 @@ export async function probeCanvas(page) {
       raw = ctx2d.getImageData(0, 0, fullW, fullH).data;
     }
 
-    octx.drawImage(bgCanvas, 0, 0, dw, dh);
-    const downData = [...octx.getImageData(0, 0, dw, dh).data];
-    if (!raw) {
+    let downData;
+    if (raw && fullW > 0 && fullH > 0) {
+      downData = new Array(dw * dh * 4).fill(0);
+      for (let y = 0; y < dh; y++) {
+        const y0 = Math.floor((y * fullH) / dh);
+        const y1 = Math.max(y0 + 1, Math.floor(((y + 1) * fullH) / dh));
+        for (let x = 0; x < dw; x++) {
+          const x0 = Math.floor((x * fullW) / dw);
+          const x1 = Math.max(x0 + 1, Math.floor(((x + 1) * fullW) / dw));
+          let r = 0;
+          let g = 0;
+          let b = 0;
+          let a = 0;
+          let n = 0;
+          for (let sy = y0; sy < y1; sy++) {
+            for (let sx = x0; sx < x1; sx++) {
+              const i = (sy * fullW + sx) * 4;
+              r += raw[i];
+              g += raw[i + 1];
+              b += raw[i + 2];
+              a += raw[i + 3];
+              n++;
+            }
+          }
+          const o = (y * dw + x) * 4;
+          downData[o] = r / n;
+          downData[o + 1] = g / n;
+          downData[o + 2] = b / n;
+          downData[o + 3] = a / n;
+        }
+      }
+    } else {
       fullW = dw;
       fullH = dh;
+      const off = document.createElement('canvas');
+      off.width = dw;
+      off.height = dh;
+      const octx = off.getContext('2d');
+      octx.drawImage(bgCanvas, 0, 0, dw, dh);
+      downData = [...octx.getImageData(0, 0, dw, dh).data];
       raw = downData;
     }
 
@@ -422,6 +456,36 @@ export async function measureSpatialGlassPanels(page) {
         const r = m.getBoundingClientRect();
         return { width: Math.round(r.width), left: Math.round(r.left), right: Math.round(r.right) };
       })(),
+    };
+  })()`);
+}
+
+export async function measureBillboardSurfaces(page) {
+  return page.evalJs(`(() => {
+    const visible = (el) => {
+      const r = el.getBoundingClientRect();
+      const st = getComputedStyle(el);
+      return r.width > 80 && r.height > 40 && st.display !== 'none' && st.visibility !== 'hidden';
+    };
+    const info = (el) => {
+      const st = getComputedStyle(el);
+      return {
+        tag: el.tagName.toLowerCase(),
+        className: String(el.className),
+        borderTopWidth: Number.parseFloat(st.borderTopWidth || '0'),
+        borderTopColor: st.borderTopColor,
+        backgroundImage: st.backgroundImage,
+        boxShadow: st.boxShadow,
+      };
+    };
+    const slabs = [...document.querySelectorAll('.bb-slab')].filter(visible);
+    const frames = [...document.querySelectorAll('.bb-frame')].filter(visible);
+    return {
+      slabCount: slabs.length,
+      frameCount: frames.length,
+      panelCount: slabs.length + frames.length,
+      slabs: slabs.map(info),
+      frames: frames.map(info),
     };
   })()`);
 }

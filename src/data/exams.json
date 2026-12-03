@@ -131,5 +131,231 @@
         ]
       }
     ]
+  },
+  {
+    "id": "exam-nov2026-a",
+    "title": "NOVEMBER 2026 // VER A — FULL SIMULATION",
+    "subtitle": "Curated 4-Module Digital SAT Simulation (Verified Questions)",
+    "source": "November 2026 Real SAT Archive — Ver A",
+    "difficulty": "HARD",
+    "modules": [
+      {
+        "id": "nov26a-mod-rw1",
+        "title": "Reading & Writing — Module 1",
+        "section": "RW",
+        "durationMinutes": 31,
+        "questionIds": [
+          "nov26a-rw1-q01",
+          "nov26a-rw1-q02",
+          "nov26a-rw1-q03",
+          "nov26a-rw1-q04",
+          "nov26a-rw1-q06",
+          "nov26a-rw1-q07",
+          "nov26a-rw1-q08",
+          "nov26a-rw1-q09",
+          "nov26a-rw1-q10",
+          "nov26a-rw1-q11",
+          "nov26a-rw1-q12",
+          "nov26a-rw1-q13",
+          "nov26a-rw1-q14",
+          "nov26a-rw1-q15",
+          "nov26a-rw1-q16",
+          "nov26a-rw1-q17",
+          "nov26a-rw1-q18",
+          "nov26a-rw1-q19",
+          "nov26a-rw1-q20",
+          "nov26a-rw1-q21",
+          "nov26a-rw1-q22",
+          "nov26a-rw1-q23",
+          "nov26a-rw1-q24",
+          "nov26a-rw1-q25",
+          "nov26a-rw1-q26",
+          "nov26a-rw1-q27"
+        ]
+      },
+      {
+        "id": "nov26a-mod-rw2",
+        "title": "Reading & Writing — Module 2",
+        "section": "RW",
+        "durationMinutes": 32,
+        "questionIds": [
+          "nov26a-rw2-q01",
+          "nov26a-rw2-q02",
+          "nov26a-rw2-q03",
+          "nov26a-rw2-q04",
+          "nov26a-rw2-q05",
+          "nov26a-rw2-q06",
+          "nov26a-rw2-q07",
+          "nov26a-rw2-q08",
+          "nov26a-rw2-q09",
+          "nov26a-rw2-q10",
+          "nov26a-rw2-q11",
+          "nov26a-rw2-q12",
+          "nov26a-rw2-q13",
+          "nov26a-rw2-q14",
+          "nov26a-rw2-q15",
+          "nov26a-rw2-q16",
+          "nov26a-rw2-q17",
+          "nov26a-rw2-q18",
+          "nov26a-rw2-q19",
+          "nov26a-rw2-q20",
+          "nov26a-rw2-q21",
+          "nov26a-rw2-q22",
+          "nov26a-rw2-q23",
+          "nov26a-rw2-q24",
+          "nov26a-rw2-q25",
+          "nov26a-rw2-q26",
+          "nov26a-rw2-q27"
+        ]
+      },
+      {
+        "id": "nov26a-mod-math1",
+        "title": "Math — Module 1",
+        "section": "MATH",
+        "durationMinutes": 13,
+        "questionIds": [
+          "nov26a-math1-q01",
+          "nov26a-math1-q05",
+          "nov26a-math1-q10",
+          "nov26a-math1-q13",
+          "nov26a-math1-q15",
+          "nov26a-math1-q17",
+          "nov26a-math1-q18",
+          "nov26a-math1-q20"
+        ]
+      },
+      {
+        "id": "nov26a-mod-math2",
+        "title": "Math — Module 2",
+        "section": "MATH",
+        "durationMinutes": 14,
+        "questionIds": [
+          "nov26a-math2-q02",
+          "nov26a-math2-q04",
+          "nov26a-math2-q05",
+          "nov26a-math2-q07",
+          "nov26a-math2-q11",
+          "nov26a-math2-q12",
+          "nov26a-math2-q16",
+          "nov26a-math2-q18",
+          "nov26a-math2-q21"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "exam-nov2026-b",
+    "title": "NOVEMBER 2026 // VER B — FULL SIMULATION",
+    "subtitle": "Curated 4-Module Digital SAT Simulation (Verified Questions)",
+    "source": "November 2026 Real SAT Archive — Ver B",
+    "difficulty": "HARD",
+    "modules": [
+      {
+        "id": "nov26b-mod-rw1",
+        "title": "Reading & Writing — Module 1",
+        "section": "RW",
+        "durationMinutes": 30,
+        "questionIds": [
+          "nov26b-rw1-q01",
+          "nov26b-rw1-q02",
+          "nov26b-rw1-q03",
+          "nov26b-rw1-q04",
+          "nov26b-rw1-q06",
+          "nov26b-rw1-q07",
+          "nov26b-rw1-q08",
+          "nov26b-rw1-q09",
+          "nov26b-rw1-q10",
+          "nov26b-rw1-q12",
+          "nov26b-rw1-q13",
+          "nov26b-rw1-q14",
+          "nov26b-rw1-q15",
+          "nov26b-rw1-q16",
+          "nov26b-rw1-q17",
+          "nov26b-rw1-q18",
+          "nov26b-rw1-q19",
+          "nov26b-rw1-q20",
+          "nov26b-rw1-q21",
+          "nov26b-rw1-q22",
+          "nov26b-rw1-q23",
+          "nov26b-rw1-q24",
+          "nov26b-rw1-q25",
+          "nov26b-rw1-q26",
+          "nov26b-rw1-q27"
+        ]
+      },
+      {
+        "id": "nov26b-mod-rw2",
+        "title": "Reading & Writing — Module 2",
+        "section": "RW",
+        "durationMinutes": 31,
+        "questionIds": [
+          "nov26b-rw2-q01",
+          "nov26b-rw2-q02",
+          "nov26b-rw2-q03",
+          "nov26b-rw2-q04",
+          "nov26b-rw2-q06",
+          "nov26b-rw2-q07",
+          "nov26b-rw2-q08",
+          "nov26b-rw2-q09",
+          "nov26b-rw2-q10",
+          "nov26b-rw2-q11",
+          "nov26b-rw2-q12",
+          "nov26b-rw2-q13",
+          "nov26b-rw2-q14",
+          "nov26b-rw2-q15",
+          "nov26b-rw2-q16",
+          "nov26b-rw2-q17",
+          "nov26b-rw2-q18",
+          "nov26b-rw2-q19",
+          "nov26b-rw2-q20",
+          "nov26b-rw2-q21",
+          "nov26b-rw2-q22",
+          "nov26b-rw2-q23",
+          "nov26b-rw2-q24",
+          "nov26b-rw2-q25",
+          "nov26b-rw2-q26",
+          "nov26b-rw2-q27"
+        ]
+      },
+      {
+        "id": "nov26b-mod-math1",
+        "title": "Math — Module 1",
+        "section": "MATH",
+        "durationMinutes": 18,
+        "questionIds": [
+          "nov26b-math1-q01",
+          "nov26b-math1-q02",
+          "nov26b-math1-q04",
+          "nov26b-math1-q05",
+          "nov26b-math1-q07",
+          "nov26b-math1-q10",
+          "nov26b-math1-q11",
+          "nov26b-math1-q12",
+          "nov26b-math1-q19",
+          "nov26b-math1-q21",
+          "nov26b-math1-q22"
+        ]
+      },
+      {
+        "id": "nov26b-mod-math2",
+        "title": "Math — Module 2",
+        "section": "MATH",
+        "durationMinutes": 19,
+        "questionIds": [
+          "nov26b-math2-q03",
+          "nov26b-math2-q04",
+          "nov26b-math2-q06",
+          "nov26b-math2-q07",
+          "nov26b-math2-q08",
+          "nov26b-math2-q09",
+          "nov26b-math2-q10",
+          "nov26b-math2-q13",
+          "nov26b-math2-q14",
+          "nov26b-math2-q16",
+          "nov26b-math2-q20",
+          "nov26b-math2-q21"
+        ]
+      }
+    ]
   }
 ]

@@ -7,6 +7,7 @@ import {
   getNavGeometry,
   launchActiveRecallMode,
   loadFixtures,
+  measureBillboardSurfaces,
   measureFocusMode,
   measureKatexContrast,
   measureSpatialGlassPanels,
@@ -328,21 +329,35 @@ export function getTier1Tests() {
       },
     },
 
-    // ================= F4: Spatial Glass & Scale(0.97) Motion (6) =================
+    // ================= F4: Billboard Surfaces, Glass Header & Scale(0.97) Motion (6) =================
     {
       id: 'T1-F4-01',
       feature: 'F4',
-      title: 'Command Deck panels use VisionOS spatial glass (alpha ~0.45, blur 24px saturate 180%, specular top)',
+      title: 'Command Deck uses Billboard surfaces (yellow slab hero, dark high-contrast frames) under a spatial-glass header',
       async run({ page, appUrl }) {
         await page.setViewport(1440, 900, false);
         await page.resetState(appUrl);
-        const res = await measureSpatialGlassPanels(page);
-        assert(res.panelCount >= 4, `Expected >= 4 spatial glass panels on Command Deck, got ${res.panelCount}`);
-        for (const p of res.panels) {
-          assert(p.blurPx >= 20, `Panel ${p.tag} blur too low: ${p.backdropFilter}`);
-          assert(p.saturatePct >= 160, `Panel ${p.tag} saturate too low: ${p.backdropFilter}`);
-          assert(p.alpha >= 0.3 && p.alpha <= 0.65, `Panel ${p.tag} alpha out of [0.30, 0.65]: ${p.alpha}`);
-          assert(p.hasSpecularTop, `Panel ${p.tag} missing top-edge specular highlight`);
+        const bb = await page.waitFor(
+          async () => {
+            const cur = await measureBillboardSurfaces(page);
+            return cur.panelCount >= 4 ? cur : null;
+          },
+          { timeoutMs: 8000, label: 'Command Deck billboard surfaces' }
+        );
+        assert(bb.slabCount >= 1, `Expected >= 1 billboard slab hero, got ${bb.slabCount}`);
+        assert(bb.frameCount >= 3, `Expected >= 3 billboard frame panels, got ${bb.frameCount}`);
+        for (const frame of bb.frames) {
+          assert(frame.borderTopWidth >= 1, `Billboard frame missing billboard edge: ${frame.className}`);
+          assert(/linear-gradient/.test(frame.backgroundImage), `Billboard frame lost dark gradient surface: ${frame.className}`);
+        }
+        const glass = await measureSpatialGlassPanels(page);
+        const glassPanels = glass.panels.filter((p) => String(p.className).includes('spatial-glass'));
+        assert(glassPanels.length >= 1, 'Command Deck missing spatial-glass header');
+        for (const p of glassPanels) {
+          assert(p.blurPx >= 20, `Glass panel blur too low: ${p.backdropFilter}`);
+          assert(p.saturatePct >= 160, `Glass panel saturate too low: ${p.backdropFilter}`);
+          assert(p.alpha >= 0.3 && p.alpha <= 0.65, `Glass panel alpha out of [0.30, 0.65]: ${p.alpha}`);
+          assert(p.hasSpecularTop, 'Glass panel missing top-edge specular highlight');
         }
         page.assertNoRuntimeErrors('T1-F4-01');
       },
@@ -350,17 +365,22 @@ export function getTier1Tests() {
     {
       id: 'T1-F4-02',
       feature: 'F4',
-      title: 'All 6 modules use consistent spatial glass panels without flat opaque regression',
+      title: 'All 6 modules keep a spatial-glass header; Command Deck additionally uses billboard surfaces',
       async run({ page }) {
         await page.setViewport(1440, 900, false);
         for (const route of ROUTE_ORDER) {
           await navigateRoute(page, route);
-          const res = await measureSpatialGlassPanels(page);
-          assert(res.panelCount >= 2, `Route ${route} had too few glass panels (${res.panelCount})`);
-          const opaque = res.panels.filter((p) => p.isOpaqueDarkRegression);
-          assert(opaque.length === 0, `Route ${route} has opaque flat non-glass panels: ${opaque.length}`);
-          const blurred = res.panels.filter((p) => p.blurPx >= 20);
-          assert(blurred.length >= 2, `Route ${route} missing blur(>=20px) panels`);
+          const glass = await measureSpatialGlassPanels(page);
+          const glassPanels = glass.panels.filter((p) => String(p.className).includes('spatial-glass'));
+          assert(glassPanels.length >= 1, `Route ${route} missing spatial-glass surface`);
+          const blurred = glassPanels.filter((p) => p.blurPx >= 20);
+          assert(blurred.length >= 1, `Route ${route} missing blur(>=20px) spatial-glass surface`);
+          if (route === 'COMMAND_DECK') {
+            const bb = await measureBillboardSurfaces(page);
+            assert(bb.panelCount >= 4, `Command Deck expected >= 4 billboard surfaces, got ${bb.panelCount}`);
+            assert(bb.slabCount >= 1, 'Command Deck missing billboard slab hero');
+            assert(bb.frameCount >= 3, `Command Deck expected >= 3 billboard frames, got ${bb.frameCount}`);
+          }
         }
         await navigateRoute(page, 'COMMAND_DECK');
         page.assertNoRuntimeErrors('T1-F4-02');

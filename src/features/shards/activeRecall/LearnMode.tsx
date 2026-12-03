@@ -17,6 +17,7 @@ import { CyberPanel } from '../../../components/ui/CyberPanel';
 import { CyberButton } from '../../../components/ui/CyberButton';
 import { MathText } from '../../../components/ui/MathText';
 import type { MemoryShard } from '../../../types/sat';
+import { ShardImage } from '../ShardImage';
 import {
   buildLearnPrompt,
   deduplicateRecallResults,
@@ -390,17 +391,27 @@ export function LearnMode({
                 </div>
 
                 {prompt.kind === 'CLOZE_MCQ' ? (
-                  <div className="mt-3 space-y-2">
-                    <div className="text-base font-medium leading-relaxed text-[#F8FAFC] sm:text-lg">
-                      <MathText text={prompt.maskedExample ?? ''} className={KATEX_SAFE_WRAPPER} />
-                    </div>
-                    {prompt.promptSubtitle && (
-                      <div className="font-mono text-xs text-[#CBD5E1]">
-                        Meaning clue:{' '}
-                        <span className="text-[#FCEE09]">
-                          <MathText text={prompt.promptSubtitle} className={KATEX_SAFE_WRAPPER} />
-                        </span>
+                  <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-start">
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <div className="text-base font-medium leading-relaxed text-[#F8FAFC] sm:text-lg">
+                        <MathText text={prompt.maskedExample ?? ''} className={KATEX_SAFE_WRAPPER} />
                       </div>
+                      {prompt.promptSubtitle && (
+                        <div className="font-mono text-xs text-[#CBD5E1]">
+                          Meaning clue:{' '}
+                          <span className="text-[#FCEE09]">
+                            <MathText text={prompt.promptSubtitle} className={KATEX_SAFE_WRAPPER} />
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                    {(currentShard.imageId || currentShard.imageUrl) && (
+                      <ShardImage
+                        imageId={currentShard.imageId}
+                        imageUrl={currentShard.imageUrl}
+                        alt="Visual recall cue"
+                        variant="inline"
+                      />
                     )}
                   </div>
                 ) : (
@@ -412,6 +423,11 @@ export function LearnMode({
                       <div className="text-sm text-[#CBD5E1]">
                         <MathText text={prompt.promptSubtitle} className={KATEX_SAFE_WRAPPER} />
                       </div>
+                    )}
+                    {currentShard.sourceContext && currentShard.sourceContext.trim().length > 0 && (
+                      <p className="line-clamp-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs italic text-[#CBD5E1]/90">
+                        &ldquo;{currentShard.sourceContext}&rdquo;
+                      </p>
                     )}
                   </div>
                 )}
@@ -504,21 +520,39 @@ export function LearnMode({
                       </CyberButton>
                     </div>
 
-                    <div className="mt-3 space-y-1.5 text-sm text-[#F8FAFC]">
-                      <div>
-                        <span className="font-mono text-xs text-[#FCEE09]">{currentShard.front}: </span>
-                        <MathText text={currentShard.backMeaning} className={KATEX_SAFE_WRAPPER} />
+                    <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-start">
+                      <div className="min-w-0 flex-1 space-y-1.5 text-sm text-[#F8FAFC]">
+                        <div>
+                          <span className="font-mono text-xs text-[#FCEE09]">{currentShard.front}: </span>
+                          <MathText text={currentShard.backMeaning} className={KATEX_SAFE_WRAPPER} />
+                        </div>
+                        {currentShard.example && (
+                          <div className={`rounded-lg bg-black/25 px-3 py-2 text-xs text-[#CBD5E1] ${KATEX_SAFE_WRAPPER}`}>
+                            <MathText text={currentShard.example} />
+                          </div>
+                        )}
+                        {currentShard.sourceContext && currentShard.sourceContext.trim().length > 0 && (
+                          <div className="rounded-lg border-l-2 border-l-[#FF2A85] bg-black/20 px-3 py-1.5 text-xs text-[#CBD5E1]">
+                            <span className="mr-1.5 font-mono text-[10px] uppercase text-[#FF5FA3]">
+                              STUDY CONTEXT:
+                            </span>
+                            <span className="italic">&ldquo;{currentShard.sourceContext}&rdquo;</span>
+                          </div>
+                        )}
+                        {currentShard.synonyms && currentShard.synonyms.trim().length > 0 && (
+                          <div className="font-mono text-xs text-[#CBD5E1]">
+                            <span className="text-[#00F0FF]">Note / Synonyms: </span>
+                            {currentShard.synonyms}
+                          </div>
+                        )}
                       </div>
-                      {currentShard.example && (
-                        <div className={`rounded-lg bg-black/25 px-3 py-2 text-xs text-[#CBD5E1] ${KATEX_SAFE_WRAPPER}`}>
-                          <MathText text={currentShard.example} />
-                        </div>
-                      )}
-                      {currentShard.synonyms && currentShard.synonyms.trim().length > 0 && (
-                        <div className="font-mono text-xs text-[#CBD5E1]">
-                          <span className="text-[#00F0FF]">Note / Synonyms: </span>
-                          {currentShard.synonyms}
-                        </div>
+                      {(currentShard.imageId || currentShard.imageUrl) && (
+                        <ShardImage
+                          imageId={currentShard.imageId}
+                          imageUrl={currentShard.imageUrl}
+                          alt={currentShard.front}
+                          variant="inline"
+                        />
                       )}
                     </div>
                   </motion.div>

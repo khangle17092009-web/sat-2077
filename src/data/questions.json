@@ -1860,5 +1860,4051 @@
     "prompt": "The mass of object $A$ is $462\\%$ of the mass of object $B$, and the mass of object $A$ is $0.084\\%$ of the mass of object $C$. If the mass of object $C$ is $p\\%$ of the mass of object $B$, what is the value of $\\frac{p}{1000}$?",
     "answer": "550",
     "explanation": "$A = 4.62B$ and $A = 0.00084C$. Equating them: $0.00084C = 4.62B \\implies C = \\frac{4.62}{0.00084}B = 5500B$. Since $5500 = 550,000\\%$, $p = 550,000$ and $\\frac{p}{1000} = 550$."
+  },
+  {
+    "id": "nov26a-rw1-q01",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 1 #1",
+    "passage": "The following text is adapted from the 1895 poem “The Song My Paddle Sings” by Emily Pauline Johnson (Tekahionwake). West wind blow from your prairie nest, Blow from the mountains, blow from the west. The sail is idle, the sailor too; O! wind of the west, we wait for you.",
+    "prompt": "As used in the text, what does the word “idle” most nearly mean?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Untrustworthy"
+      },
+      {
+        "id": "B",
+        "text": "Inactive"
+      },
+      {
+        "id": "C",
+        "text": "Unsupported"
+      },
+      {
+        "id": "D",
+        "text": "Nonsensical"
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26a-rw1-q02",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 1 #2",
+    "passage": "The sloping tile roofs and picturesque façade of Mission La Purisima Concepcién in Lompoc, California, are enduring symbols of the Spanish contribution to Californian architecture. Elements of this style have been ______ throughout the state — the design of the Lederer Stables in Los Angeles, for example, is considered to emulate the style of the Spanish missions.",
+    "prompt": "Which choice completes the text with the most logical and precise word or phrase?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "archived"
+      },
+      {
+        "id": "B",
+        "text": "underemphasized"
+      },
+      {
+        "id": "C",
+        "text": "reproduced"
+      },
+      {
+        "id": "D",
+        "text": "simplified"
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
+  },
+  {
+    "id": "nov26a-rw1-q03",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 1 #3",
+    "passage": "The minor planet 1227 Geranium was named after the plant genus that includes cranesbills. But most minor planets are given only an identification number, largely due to there being over 500,000 such bodies known at present. So while the task of finding a unique name for each minor planet was ______ when few had been discovered, so many minor have since been discovered that the task has become nearly impossible.",
+    "prompt": "Which choice completes the text with the most logical and precise word or phrase?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "insurmountable"
+      },
+      {
+        "id": "B",
+        "text": "ambiguous"
+      },
+      {
+        "id": "C",
+        "text": "substantial"
+      },
+      {
+        "id": "D",
+        "text": "feasible"
+      }
+    ],
+    "answer": "D",
+    "explanation": "Correct answer: D."
+  },
+  {
+    "id": "nov26a-rw1-q04",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 1 #4",
+    "passage": "It has plausibly been suggested that the widespread replacement of plants utilizing C3 carbon fixation by plants utilizing C4 carbon fixation 2.6 million years ago was due to increasing global aridity. It is also ______, however, that the shift occurred because C4 carbon fixation was better suited to the decline in atmospheric carbon dioxide levels that occurred at the time.",
+    "prompt": "Which choice completes the text with the most logical and precise word or phrase?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "dubious"
+      },
+      {
+        "id": "B",
+        "text": "advantageous"
+      },
+      {
+        "id": "C",
+        "text": "incontrovertible"
+      },
+      {
+        "id": "D",
+        "text": "credible"
+      }
+    ],
+    "answer": "D",
+    "explanation": "Correct answer: D."
+  },
+  {
+    "id": "nov26a-rw1-q06",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 1 #6",
+    "passage": "In the early 1800s, New York City had a problem. The city was growing fast, but it didn’t have enough clean water for everyone. In 1842, engineers built the Croton Aqueduct to bring fresh water from forty miles away. This solution gave clean water to hundreds of thousands of people.",
+    "prompt": "Which choice best describes how the text is organized? there.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "It describes a city and then lists the benefits of living there."
+      },
+      {
+        "id": "B",
+        "text": "It names an inventor and then describes their invention."
+      },
+      {
+        "id": "C",
+        "text": "It states a problem and then describes the solution."
+      },
+      {
+        "id": "D",
+        "text": "It asks a question and then answers the question."
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
+  },
+  {
+    "id": "nov26a-rw1-q07",
+    "section": "RW",
+    "domain": "Information & Ideas",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 1 #7",
+    "passage": "Information from the Great Sunflower Project helps scientists address pollinator population - size declines caused by habitat loss. Participants monitor which pollinators visit specific plants and the frequency of those visits. Scientists then use this information to determine which plant species best support pollinators and identify where those plant species have declined. Without bees, butterflies, and other pollinators performing their vital role in plant reproduction and food production, ecosystems would suffer — making the conservation efforts informed by this citizen science project all the more important!",
+    "prompt": "According to the text, why is the information collected by the Great Sunflower Project valuable? most honey when visited by bees. population sizes are growing faster than bee population sizes. through better pollination. pollinator habitat loss.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "It helps scientists determine which flowers produce the most honey when visited by bees."
+      },
+      {
+        "id": "B",
+        "text": "It helps project participants demonstrate that butterfly population sizes are growing faster than bee population sizes."
+      },
+      {
+        "id": "C",
+        "text": "It helps gardeners learn how to grow larger sunflowers through better pollination."
+      },
+      {
+        "id": "D",
+        "text": "It helps scientists develop strategies for addressing pollinator habitat loss."
+      }
+    ],
+    "answer": "D",
+    "explanation": "Correct answer: D."
+  },
+  {
+    "id": "nov26a-rw1-q08",
+    "section": "RW",
+    "domain": "Information & Ideas",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 1 #8",
+    "passage": "In rainforests in Costa Rica, soil mats form in the branches (or canopy) of large bully trees. Dead leaves and other organic materials collect in their branches and break down, forming mats of canopy soil. In a 2008 study, Catherine L. Cardelus and her team indicate that canopy soil is valuable for maintaining a healthy water cycle in the forest.",
+    "prompt": "According to the text, how does canopy soil benefit the forest?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "It helps maintain a healthy water cycle."
+      },
+      {
+        "id": "B",
+        "text": "It is very rich in nutrients."
+      },
+      {
+        "id": "C",
+        "text": "It helps spread seeds of bully trees."
+      },
+      {
+        "id": "D",
+        "text": "It is home to many living things."
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26a-rw1-q09",
+    "section": "RW",
+    "domain": "Information & Ideas",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 1 #9",
+    "passage": "“The Monster” is an 1898 story by Stephen Crane. In the story, whenever Jimmie, a young boy, has been scolded by his father for misbehavior, he seeks comfort from Henry Johnson, the man responsible for the care of Jimmie’s father’s horses. However, Henry does not always provide such comfort; Crane suggests this by writing,",
+    "prompt": "Which quotation from “The Monster” most effectively illustrates the claim? [Jimmie’s behavior], and when Jimmie appeared in his shame would bully him most virtuously, preaching with assurance the precepts of [Jimmie’s father’s] creed, and pointing out to Jimmie all of his abominations.” seemed to have minds precisely alike.” anything. He was very downcast.” footing with the disgraced one. Perhaps he would remember that he had forgotten to put the hitching - strap in the back of the buggy on some recent occasion, and had been reprimanded by [Jimmie’s father].”",
+    "choices": [
+      {
+        "id": "A",
+        "text": "“Henry would sometimes choose to absolutely repudiate [Jimmie’s behavior], and when Jimmie appeared in his shame would bully him most virtuously, preaching with assurance the precepts of [Jimmie’s father’s] creed, and pointing out to Jimmie all of his abominations.”"
+      },
+      {
+        "id": "B",
+        "text": "“In regard to almost everything in life [Jimmie and Henry] seemed to have minds precisely alike.”"
+      },
+      {
+        "id": "C",
+        "text": "“For a minute Jimmie refused to take an interest in anything. He was very downcast.”"
+      },
+      {
+        "id": "D",
+        "text": "“Henry... could usually provide a sin to place himself on a footing with the disgraced one. Perhaps he would remember that he had forgotten to put the hitching - strap in the back of the buggy on some recent occasion, and had been reprimanded by [Jimmie’s father].”"
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26a-rw1-q10",
+    "section": "RW",
+    "domain": "Information & Ideas",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 1 #10",
+    "passage": "Astronomers studying the Sun's quiet regions — areas thought to have little visible activity — recently observed frequent, small gas eruptions. Although individually minor, these eruptions occur nearly constantly. from high - resolution satellites revealed that these small eruptions involve magnetic energy release, potentially contributing significantly to the overall heat of the Sun’s corona (the outermost layer of its atmosphere). Astronomers are now trying to measure these events more precisely to better understand their role in the Sun’s temperature dynamics.",
+    "prompt": "Based on the text, why do astronomers think that eruptions in the Sun’s quiet regions might be important? substantial cumulative effect on the corona’s temperature. that they might collectively emit enough gas to alter the corona’s composition. may be caused by magnetic energy release. enough magnetic energy to substantially raise the corona’s temperature.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Given their frequency, the eruptions could have a substantial cumulative effect on the corona’s temperature."
+      },
+      {
+        "id": "B",
+        "text": "Although they are small, the eruptions are so numerous that they might collectively emit enough gas to alter the corona’s composition."
+      },
+      {
+        "id": "C",
+        "text": "Considering the rate at which they occur, the eruptions may be caused by magnetic energy release."
+      },
+      {
+        "id": "D",
+        "text": "Despite its small size, any given eruption releases enough magnetic energy to substantially raise the corona’s temperature."
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26a-rw1-q11",
+    "section": "RW",
+    "domain": "Information & Ideas",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 1 #11",
+    "passage": "As of 2023, South Korea has 660 kilometers of high - speed rail lines in operation and 1,630 kilometers under construction; in Spain, 4,327 kilometers are in operation with 1,378 kilometers under construction. In contrast, the United States has a relatively low amount of high - speed rail for its size: only 735 kilometers of high - speed rail in operation and 1,789 kilometers under construction. Many US transportation experts argue that this should change, that high - speed rail is more cost - effective than highway systems are.",
+    "prompt": "Which finding, if true, would most directly support the US transportation experts’ claim? require that the US government establish a fund to maintain the rail lines long - term. that it would have to be replaced entirely in order to accommodate high - speed trains. is more expensive relative to the volume of traffic that can be accommodated than increasing high - speed rail capacity is. and Spain are less interested in traveling by highway than they are in traveling by high - speed rail.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Building successful high - speed rail infrastructure would require that the US government establish a fund to maintain the rail lines long - term."
+      },
+      {
+        "id": "B",
+        "text": "In much of the US, the existing rail infrastructure is so old that it would have to be replaced entirely in order to accommodate high - speed trains."
+      },
+      {
+        "id": "C",
+        "text": "In most locations in the US, increasing highway capacity is more expensive relative to the volume of traffic that can be accommodated than increasing high - speed rail capacity is."
+      },
+      {
+        "id": "D",
+        "text": "Unlike people in the United States, people in South Korea and Spain are less interested in traveling by highway than they are in traveling by high - speed rail."
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
+  },
+  {
+    "id": "nov26a-rw1-q12",
+    "section": "RW",
+    "domain": "Information & Ideas",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 1 #12",
+    "passage": "Percentage of City’s Commuters Regularly Biking to Work in 2016 City Commuters (%) Phoenix, Arizona 0.6 Portland, Oregon 6.3 Tucson, Arizona 2.5 Davis, California 16.6 In the table, the city with the highest percentage of commuters regularly biking to work in 2016 is ______",
+    "prompt": "Which choice most effectively uses data from the table to complete the statement?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Davis, California."
+      },
+      {
+        "id": "B",
+        "text": "Phoenix, Arizona."
+      },
+      {
+        "id": "C",
+        "text": "Portland, Oregon."
+      },
+      {
+        "id": "D",
+        "text": "Tucson, Arizona."
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26a-rw1-q13",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 1 #13",
+    "passage": "The state of Michigan has classified the balsam woolly adelgid as an invasive species that could outcompete some of the state’s native species. But researchers Alejandro Camacho and Jason McLachlan have pointed out that Earth’s climate is changing in ways that challenge such classifications. Climate changes may cause animals to leave their current ranges and establish new ones. Climate changes may also create good habitats in areas where a species couldn't live previously. These observations suggest that ______",
+    "prompt": "Which choice most logically completes the text? woolly adelgid as invasive no longer reflects environmental reality. scientists predict, the balsam woolly adelgid will likely establish itself in Michigan. adelgids but they were outcompeted by invading species. invasive and native species in some instances but not in the case of the balsam woolly adelgid.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Michigan may come to find that categorizing the balsam woolly adelgid as invasive no longer reflects environmental reality."
+      },
+      {
+        "id": "B",
+        "text": "even if Earth’s climate doesn't change in the way scientists predict, the balsam woolly adelgid will likely establish itself in Michigan."
+      },
+      {
+        "id": "C",
+        "text": "Michigan was previously home to some balsam woolly adelgids but they were outcompeted by invading species."
+      },
+      {
+        "id": "D",
+        "text": "it’s useful at present for Michigan to distinguish between invasive and native species in some instances but not in the case of the balsam woolly adelgid."
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26a-rw1-q14",
+    "section": "RW",
+    "domain": "Information & Ideas",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 1 #14",
+    "passage": "A report from an international organization that monitors the numbers of women serving as judges or magistrates on various nations’ highest courts, such as the Supreme Court in Finland and the Supreme Court in the Philippines, indicates that among the countries that had a different number of women on these courts in 2013 than they had in 2009, the number increased in some countries but decreased in others. For instance, the number of women judges and magistrates on high courts in ______",
+    "prompt": "Which choice most effectively uses data from the graph to complete the example? the number in Finland was the same in 2013 as in 2009. women on its high courts than either Portugal or the Philippines did in 2013. number in Finland was the same in 2013 as in 2009. number in the Philippines was lower in 2013 than in 2009.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "the Philippines was lower in 2013 than in 2009, whereas the number in Finland was the same in 2013 as in 2009."
+      },
+      {
+        "id": "B",
+        "text": "Finland was the same in 2013 as in 2009, but it had more women on its high courts than either Portugal or the Philippines did in 2013."
+      },
+      {
+        "id": "C",
+        "text": "Portugal was greater in 2013 than in 2009, whereas the number in Finland was the same in 2013 as in 2009."
+      },
+      {
+        "id": "D",
+        "text": "Portugal was greater in 2013 than in 2009, whereas the number in the Philippines was lower in 2013 than in 2009."
+      }
+    ],
+    "answer": "D",
+    "explanation": "Correct answer: D."
+  },
+  {
+    "id": "nov26a-rw1-q15",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 1 #15",
+    "passage": "The Indus Valley civilization, which flourished in South Asia from around 2500 to 1900 BCE, was known for its advanced textile arts. Its people ______ tussah silk using a distinctive method that allowed the silk - producing moths to complete their life cycle and emerge from cocoons before the silk fibers were harvested.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "are producing"
+      },
+      {
+        "id": "B",
+        "text": "produced"
+      },
+      {
+        "id": "C",
+        "text": "will produce"
+      },
+      {
+        "id": "D",
+        "text": "produce"
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26a-rw1-q16",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 1 #16",
+    "passage": "Completed in 1885, Vincent van Gogh's drawing Seated Woman is less well known than his ______ it is still considered by scholars to be an important work.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "paintings,"
+      },
+      {
+        "id": "B",
+        "text": "paintings, but"
+      },
+      {
+        "id": "C",
+        "text": "paintings"
+      },
+      {
+        "id": "D",
+        "text": "paintings but"
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26a-rw1-q17",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 1 #17",
+    "passage": "Inspired by the region’s sandstone cliffs and variegated mesas, ______ from which she sources many of her dyes.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English? depict the landscape of her Navajo Tsélani homeland, depicted in rich, saturated colors in her tapestries, landscape of her Navajo Tsélani homeland in her tapestries, Navajo Tsélani homeland using rich, saturated colors,",
+    "choices": [
+      {
+        "id": "A",
+        "text": "D.Y. Begay uses rich, saturated colors in her tapestries to depict the landscape of her Navajo Tsélani homeland,"
+      },
+      {
+        "id": "B",
+        "text": "the landscape of D.Y. Begay’s Navajo Tsélani homeland is depicted in rich, saturated colors in her tapestries,"
+      },
+      {
+        "id": "C",
+        "text": "D.Y. Begay uses rich, saturated colors to depict the landscape of her Navajo Tsélani homeland in her tapestries,"
+      },
+      {
+        "id": "D",
+        "text": "D.Y. Begay’s tapestries depict the landscape of her Navajo Tsélani homeland using rich, saturated colors,"
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26a-rw1-q18",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 1 #18",
+    "passage": "Many skyscrapers are constructed ______ a strong and durable metal called carbon steel. Carbon steel is created by mixing iron and small amounts of carbon.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "with"
+      },
+      {
+        "id": "B",
+        "text": "with,"
+      },
+      {
+        "id": "C",
+        "text": "with:"
+      },
+      {
+        "id": "D",
+        "text": "with;"
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26a-rw1-q19",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 1 #19",
+    "passage": "While the greater adjutant (Leptoptilos dubius) can be found in places like the Inner Gulf of Thailand and Hakaluki Haor in Bangladesh, more than 80 percent of this endangered stork species is found in Assam, India. There, wildlife ______ is on the front lines of conservation efforts to bring adjutants back from near extinction.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "biologist: Dr. Purnima Devi Barman"
+      },
+      {
+        "id": "B",
+        "text": "biologist, Dr. Purnima Devi Barman,"
+      },
+      {
+        "id": "C",
+        "text": "biologist Dr. Purnima Devi Barman"
+      },
+      {
+        "id": "D",
+        "text": "biologist, Dr. Purnima Devi Barman"
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
+  },
+  {
+    "id": "nov26a-rw1-q20",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 1 #20",
+    "passage": "Located in eastern Utah, Arches National Park is a Dark Sky Park, a type of natural area recognized by DarkSky International. The area is known for ______ ideal stargazing conditions, which are made possible by low levels of light pollution.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "its"
+      },
+      {
+        "id": "B",
+        "text": "it’s"
+      },
+      {
+        "id": "C",
+        "text": "they're"
+      },
+      {
+        "id": "D",
+        "text": "their"
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26a-rw1-q21",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 1 #21",
+    "passage": "Indonesia ratified the Outer Space Treaty, an international agreement with over 100 signing nations that acts as the foundation for the laws of space, on January 27, 1967. ______ Haiti signed the treaty; it has yet to officially ratify it.",
+    "prompt": "Which choice completes the text with the most logical transition?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "specifically,"
+      },
+      {
+        "id": "B",
+        "text": "however,"
+      },
+      {
+        "id": "C",
+        "text": "similarly,"
+      },
+      {
+        "id": "D",
+        "text": "for example,"
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26a-rw1-q22",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 1 #22",
+    "passage": "In ancient Egypt, the pharaoh was granted complete power over the kingdom. ______ everyone was expected to follow the pharaoh’s commands without question.",
+    "prompt": "Which choice completes the text with the most logical transition?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "AS a result,"
+      },
+      {
+        "id": "B",
+        "text": "Nevertheless,"
+      },
+      {
+        "id": "C",
+        "text": "However,"
+      },
+      {
+        "id": "D",
+        "text": "In contrast,"
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26a-rw1-q23",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 1 #23",
+    "passage": "The eruption of Bead Geyser in Yellowstone National Park is caused by a sequence of events. First, water seeps down through narrow channels in the bedrock. ______ magma heats the water and turns it into steam. Finally, that steam builds up enough pressure in the narrow channels to force the water above it to burst out of the ground.",
+    "prompt": "Which choice completes the text with the most logical transition?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "On the contrary,"
+      },
+      {
+        "id": "B",
+        "text": "First of all,"
+      },
+      {
+        "id": "C",
+        "text": "Next,"
+      },
+      {
+        "id": "D",
+        "text": "Similarly,"
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
+  },
+  {
+    "id": "nov26a-rw1-q24",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 1 #24",
+    "passage": "Norman Aisen has worked at NASA's famed Jet Propulsion Laboratory (JPL), one of the world’s leading facilities for robotic space exploration. ______ Aisen worked as a spacecraft mechanical engineer on the JPLs Mars 2020 Perseverance rover team, which improved upon the 2011 Curiosity rover design by adding a coring drill to the robot that could collect rock samples for later analysis.",
+    "prompt": "Which choice completes the text with the most logical transition?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Specifically,"
+      },
+      {
+        "id": "B",
+        "text": "Finally,"
+      },
+      {
+        "id": "C",
+        "text": "Conversely,"
+      },
+      {
+        "id": "D",
+        "text": "Nevertheless,"
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26a-rw1-q25",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 1 #25",
+    "passage": "While researching a topic, a student has taken the following notes: From the 1930s to the 1960s, movie theaters in Black communities often created new versions of posters for films to promote Black actors and themes relevant to Black audiences. The original studio poster for Imitation of Life (1934) did not credit any of the film’s Black actors. A poster at a Black - owned theater in Harlem, New York, gave top billing to the film’s Black star, Louise Beavers, and the film's theme of Black American identity. According to media historian Ellen Scott, such revisions “centralized African American narrative presence and subjectivity.” The student wants to compare the studio poster for Imitation of Life to the Harlem theater poster. Which choice most effectively uses relevant information from",
+    "prompt": "the notes to accomplish this goal? film’s stars — including Beavers — while highlighting themes of Black American identity. gave far less attention to Beavers, listing her name but not identifying her as one of the film's stars. Black actors, the Harlem poster promoted both Beavers and the film's theme of Black American identity. and the film’s relevance to Black audiences; thus, it “centralized African American narrative presence and subjectivity.”",
+    "choices": [
+      {
+        "id": "A",
+        "text": "The Harlem theater's poster gave equal billing to all the film’s stars — including Beavers — while highlighting themes of Black American identity."
+      },
+      {
+        "id": "B",
+        "text": "Compared to the Harlem theater poster, the studio poster gave far less attention to Beavers, listing her name but not identifying her as one of the film's stars."
+      },
+      {
+        "id": "C",
+        "text": "While the studio poster did not even name the film’s Black actors, the Harlem poster promoted both Beavers and the film's theme of Black American identity."
+      },
+      {
+        "id": "D",
+        "text": "The Harlem theater poster promoted the film’s Black star and the film’s relevance to Black audiences; thus, it “centralized African American narrative presence and subjectivity.”"
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
+  },
+  {
+    "id": "nov26a-rw1-q26",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 1 #26",
+    "passage": "• A copyright prevents a book's contents from being reproduced (published) without permission from the copyright holder. • When a book's copyright expires, the book enters the public domain. • Public domain books can be legally reproduced by anyone. * Ona Grey Thread is a poetry collection by Elsa Gidlow. • It was published in 1923 and entered the public domain on January 1, 2019 (ninety - six years later).",
+    "prompt": "Which choice most effectively uses information from the given sentences to explain why On a Grey Thread entered the public domain? its copyright holder could give permission for others to reproduce its contents. freely available to the publiC. causing the poetry collection to enter the public domain. anyone could publish its contents.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Before On a Grey Thread entered the public domain, only its copyright holder could give permission for others to reproduce its contents."
+      },
+      {
+        "id": "B",
+        "text": "On a Grey Thread, a poetry collection by Elsa Gidlow, is freely available to the publiC."
+      },
+      {
+        "id": "C",
+        "text": "The copyright to On a Grey Thread expired in 2019, causing the poetry collection to enter the public domain."
+      },
+      {
+        "id": "D",
+        "text": "Once On a Grey Thread entered the public domain, anyone could publish its contents."
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
+  },
+  {
+    "id": "nov26a-rw1-q27",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 1 #27",
+    "passage": "While researching a topic, a student has taken the following notes: * Pamela (1740), a novel by British writer Samuel Richardson, is widely regarded as the first bestseller in English fiction . • According to modern - day literary scholar James Grantham Turner, its popularity prompted “a tidal wave of texts and objects, a riot of consumeristic exploitation; recent critics compare Pamela to modern industrial products like Superman or Minnie Mouse.” • Turner: “The Pamela craze...swept through eighteenth - century Europe and inspired emulation in virtually every medium.” • Shamela (1741) is a novel by British writer Henry Fielding. • It implicitly criticizes the immense popularity of Pamela by satirizing the earlier novel's subject matter and style.",
+    "prompt": "The student wants to use a quotation to explain the relationship between the two novels. Which choice most effectively uses relevant information from the notes to accomplish this goal? Fielding’s Shamela was inspired by what Turner calls a “Pamela craze...[that] swept through eighteenth - century Europe.” and objects” described by Turner, Fielding’s Shamela satirizes the earlier bestseller rather than emulating it. earlier novel that Turner compares to “modern industrial products like Superman or Minnie Mouse.” in eighteenth - century Europe led to the immense popularity of the novel Shamela.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Regarded as the first bestseller in English fiction, Fielding’s Shamela was inspired by what Turner calls a “Pamela craze...[that] swept through eighteenth - century Europe.”"
+      },
+      {
+        "id": "B",
+        "text": "Though part of the Pamela - inspired “tidal wave of texts and objects” described by Turner, Fielding’s Shamela satirizes the earlier bestseller rather than emulating it."
+      },
+      {
+        "id": "C",
+        "text": "Shamela criticizes the subject matter and style of an earlier novel that Turner compares to “modern industrial products like Superman or Minnie Mouse.”"
+      },
+      {
+        "id": "D",
+        "text": "According to Turner, “a riot of consumeristic exploitation” in eighteenth - century Europe led to the immense popularity of the novel Shamela."
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26a-rw2-q01",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 2 #1",
+    "passage": "The use of electronic automotive diagnostic scanners has become widespread because they provide mechanics with immediate access to fault codes and system data, but these tools are not without limitations. Thus, most mechanics ______ their use of these scanners with traditional hands - on inspection methods.",
+    "prompt": "Which choice completes the text with the most logical and precise word or phrase?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "contradict"
+      },
+      {
+        "id": "B",
+        "text": "supplement"
+      },
+      {
+        "id": "C",
+        "text": "confuse"
+      },
+      {
+        "id": "D",
+        "text": "exchange"
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26a-rw2-q02",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 2 #2",
+    "passage": "Some critics allege that current agricultural certification requirements and procedures, while uniform in application, are ______ in effect. The extensive paperwork requirements and high costs associated with certification can easily be absorbed by global agriculture companies with vast resources, whereas they can represent a significant burden for small farms.",
+    "prompt": "Which choice completes the text with the most logical and precise word or phrase?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "salutary"
+      },
+      {
+        "id": "B",
+        "text": "inequitable"
+      },
+      {
+        "id": "C",
+        "text": "negligible"
+      },
+      {
+        "id": "D",
+        "text": "indeterminate"
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26a-rw2-q03",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 2 #3",
+    "passage": "In the 2010s, the price of vintage empty soda cans rose dramatically, which had the counterintuitive effect of ______ demand: buyers who hadn't previously wanted to purchase old soda cans suddenly thronged the market, believing prices would continue to rise and the cans could be resold later at a profit.",
+    "prompt": "Which choice completes the text with the most logical and precise word or phrase?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "exploiting"
+      },
+      {
+        "id": "B",
+        "text": "precipitating"
+      },
+      {
+        "id": "C",
+        "text": "stabilizing"
+      },
+      {
+        "id": "D",
+        "text": "monetizing"
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26a-rw2-q04",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 2 #4",
+    "passage": "Technical documentation for installing complex heating and cooling systems is sometimes frustratingly ______, offering such complicated and excessively detailed guidance that even seasoned professionals can make little sense of it. That such systems get successfully set up is a testament to the installers’ expertise.",
+    "prompt": "Which choice completes the text with the most logical and precise word or phrase?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "vague"
+      },
+      {
+        "id": "B",
+        "text": "condensed"
+      },
+      {
+        "id": "C",
+        "text": "simplistic"
+      },
+      {
+        "id": "D",
+        "text": "convoluted"
+      }
+    ],
+    "answer": "D",
+    "explanation": "Correct answer: D."
+  },
+  {
+    "id": "nov26a-rw2-q05",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 2 #5",
+    "passage": "Can artificial intelligence (AI) truly capture human consciousness? Louisa Hall’s novel Speak pursues this inquiry by weaving together five stories across different centuries, from a Puritan woman's diary to an AI’s confessions. These narratives reveal unexpected connections, suggesting that our drive to preserve human expression through technology stems from fear that without such mediation, our voices might be lost to time. Hall ultimately posits that AI represents not merely a technological achievement but the latest manifestation of an existential attempt to transcend mortality.",
+    "prompt": "Which choice best describes the overall structure of the text? novel questions the assumptions underlying the paradox, and reframes the author’s message as an argument about AI and human mortality. that explore this dilemma across different time periods, and reveals how these stories converge to challenge conventional views about technology. explains how an author seeks to answer that question in a novel, and proposes that preserving human expression is more important than technological advancement. the author employs a specific narrative structure to investigate that question, and presents the author's conclusion about a broader human concern .",
+    "choices": [
+      {
+        "id": "A",
+        "text": "It presents a provocative paradox, summarizes how a novel questions the assumptions underlying the paradox, and reframes the author’s message as an argument about AI and human mortality."
+      },
+      {
+        "id": "B",
+        "text": "It poses a philosophical dilemma, outlines five storylines that explore this dilemma across different time periods, and reveals how these stories converge to challenge conventional views about technology."
+      },
+      {
+        "id": "C",
+        "text": "It begins with a question about the role of AI in society, explains how an author seeks to answer that question in a novel, and proposes that preserving human expression is more important than technological advancement."
+      },
+      {
+        "id": "D",
+        "text": "It introduces a novel's central question, describes how the author employs a specific narrative structure to investigate that question, and presents the author's conclusion about a broader human concern ."
+      }
+    ],
+    "answer": "D",
+    "explanation": "Correct answer: D."
+  },
+  {
+    "id": "nov26a-rw2-q06",
+    "section": "RW",
+    "domain": "Information & Ideas",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 2 #6",
+    "passage": "Archaeologist Yijie Zhuang and colleagues uncovered a network of ceramic pipes and drainage ditches in China that date back to the Longshan period (about 4,000 years ago). The system’s complexity would have required a highly advanced level of community - wide planning, but there is no evidence of a centralized authority that could have overseen such planning. The intricacy of the network refutes the common view that only a centralized governing power would be able to gather the to build such a complex water - management system. Which choice best describes the overall structure of the text? notes important contextual information about that discovery, and then explains a potential implication of that discovery and contextual information. system in China, offers a hypothesis about how that aspect came to be, and then signals future research that might bolster that hypothesis. colleagues, acknowledges a counterargument to that conclusion, and then refutes that counterargument with additional evidence. discovered in China, points out a significant feature of that system, and then provides additional information clarifying",
+    "prompt": "the function of that feature.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "It describes a discovery made by Zhuang and colleagues, notes important contextual information about that discovery, and then explains a potential implication of that discovery and contextual information."
+      },
+      {
+        "id": "B",
+        "text": "It introduces an unusual aspect of an ancient water system in China, offers a hypothesis about how that aspect came to be, and then signals future research that might bolster that hypothesis."
+      },
+      {
+        "id": "C",
+        "text": "It summarizes a conclusion reached by Zhuang and colleagues, acknowledges a counterargument to that conclusion, and then refutes that counterargument with additional evidence."
+      },
+      {
+        "id": "D",
+        "text": "It highlights an ancient water - management system discovered in China, points out a significant feature of that system, and then provides additional information clarifying the function of that feature."
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26a-rw2-q07",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 2 #7",
+    "passage": "According to a study led by Claire Heeryung Kim, artifact emojis — pictorial symbols representing objects, such asa flower — generally elicit consumer skepticism when used in digital marketing messages. However, the effect was found to be moderated by the ’ relevance to the message content: for instance, a pizza company’s email about football and pizza prompted less skepticism when it included football and pizza symbols than when it included gift - box and speaker symbols. This suggests that, barring avoidance of artifact emojis altogether, marketers would benefit from selecting symbols based on their pertinence.",
+    "prompt": "Which choice best describes the main purpose of the text? digital marketing communications undermines consumers’ trust in and willingness to engage with a company skepticism when they are incorporated into digital marketing communications to artifact emojis that point to a recommendation for more effective implementation in marketing messages used in a study to measure consumer responses to the inclusion of artifact emojis in different forms of marketing messages",
+    "choices": [
+      {
+        "id": "A",
+        "text": "To explain that inconsistent use of artifact emojis across digital marketing communications undermines consumers’ trust in and willingness to engage with a company"
+      },
+      {
+        "id": "B",
+        "text": "To illustrate why artifact emojis typically prompt consumer skepticism when they are incorporated into digital marketing communications"
+      },
+      {
+        "id": "C",
+        "text": "To present research findings about consumer responses to artifact emojis that point to a recommendation for more effective implementation in marketing messages"
+      },
+      {
+        "id": "D",
+        "text": "To contrast two methodological approaches researchers used in a study to measure consumer responses to the inclusion of artifact emojis in different forms of marketing messages"
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
+  },
+  {
+    "id": "nov26a-rw2-q08",
+    "section": "RW",
+    "domain": "Information & Ideas",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 2 #8",
+    "passage": "Text 1 The island of Grande Terre split from the former supercontinent Gondwana around 80 million years ago, carrying Gondwanan species from a variety of clades with it. The island was periodically submerged until 37 million years ago, but some researchers suggest that its current biota includes species from clades predating the split that took refuge on islands near Grande Terre during submergence events and then returned. Text 2 Thomas R. Buckley et al. found that the crown age — the age of the most recent common ancestor of all species in the clade (i.e., the clade’s founder) — of Terre’s clade of insects is 41.1 million years, which is among the oldest clade crown ages of species inhabiting the island today. Nearly all of Grande Terre’s living species belong to clades that originated much more recently: for example, the crown age of the island's clade of flea beetles is 12.8 million years.",
+    "prompt": "Based on the texts, the author of Text 2 would most likely agree with which statement about the “Gondwanan species” discussed in Text 1? nearby islands around 12.8 million years ago. species currently inhabiting Grande Terre. Grande Terre, the stick insects and flea beetles do not. 41.1 million years ago.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Most of them began recolonizing Grande Terre from nearby islands around 12.8 million years ago."
+      },
+      {
+        "id": "B",
+        "text": "Few if any of them were members of a clade that includes species currently inhabiting Grande Terre."
+      },
+      {
+        "id": "C",
+        "text": "Although most of them have living descendants on Grande Terre, the stick insects and flea beetles do not."
+      },
+      {
+        "id": "D",
+        "text": "Clades to which they belong originated no earlier than 41.1 million years ago."
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26a-rw2-q09",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 2 #9",
+    "passage": "In her history of the US Civil Rights Movement, Tomiko Brown - Nagin notes that much of the NAACP’s national agenda in the 1950s was shaped by the progressive ideas of the organization's New York - based lawyers, who litigated civil rights cases in federal courts on behalf of clients in distant locations, mostly in the South. Meanwhile, the efforts of NAACP branch leaders in the South, such as A.T. Walden in Atlanta, were made alongside community members, many of whom were business owners, educators, or health care workers. Like Walden, they tended to favor conservative social values and an approach to civil rights work suited to local circumstances.",
+    "prompt": "What does the text most strongly suggest about the NAACP in the 1950s? organization as a whole would have to take into account their approaches as well as those of the lawyers based in New York. organizers negatively affected the organization's ability to undertake civil rights campaigns in Atlanta. individuals who had less direct contact with the people they represented than did A.T. Walden and other local organizers. favored community - based efforts, the organization's staff in New York believed that federal courts offered the most effective route to securing civil rights.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Local organizers realized that a unified strategy for the organization as a whole would have to take into account their approaches as well as those of the lawyers based in New York."
+      },
+      {
+        "id": "B",
+        "text": "Political disagreements among prominent community organizers negatively affected the organization's ability to undertake civil rights campaigns in Atlanta."
+      },
+      {
+        "id": "C",
+        "text": "The organization's national priorities were influenced by individuals who had less direct contact with the people they represented than did A.T. Walden and other local organizers."
+      },
+      {
+        "id": "D",
+        "text": "Unlike A.T. Walden and other Atlanta residents, who favored community - based efforts, the organization's staff in New York believed that federal courts offered the most effective route to securing civil rights."
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
+  },
+  {
+    "id": "nov26a-rw2-q10",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 2 #10",
+    "passage": "Variously, researchers have closely examined obsidian artifacts to understand ancient social and economic structures, as in Colin Renfrew’s 1975 study, or to glean aspects of cultural identity, as in Marisa Lazzari and colleagues’ 2009 study. Studies of the Malia archaeological site on the Mediterranean island of Crete have shown that significant changes to building styles — changes consistent with an influx of people from another culture elsewhere in the Mediterranean — occurred from the Middle Bronze Age to the Late Bronze Age. In a 2022 study, however, Tristan Carter and Vassilis Kilikoglou found that obsidian - object production methods at Malia stayed remarkably consistent during this architectural transition, which they interpret as indicative of local cultural continuity in the Middle and Late Bronze Ages.",
+    "prompt": "Which finding, if true, would most directly weaken Carter and Kilikoglou’s argument? common among other Mediterranean cultures during the Middle and Late Bronze Ages was more efficient than the method used at Malia. transported to Crete from the same source elsewhere in the Mediterranean throughout the Middle and Late Bronze Ages. have not been linked to changes in obsidian - object production methods in other Mediterranean cultures during the Middle and Late Bronze Ages. during the Middle and Late Bronze Ages were also used by some other Mediterranean cultures in the period.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "The obsidian - object production method that was most common among other Mediterranean cultures during the Middle and Late Bronze Ages was more efficient than the method used at Malia."
+      },
+      {
+        "id": "B",
+        "text": "The obsidian used to produce objects at Malia was transported to Crete from the same source elsewhere in the Mediterranean throughout the Middle and Late Bronze Ages."
+      },
+      {
+        "id": "C",
+        "text": "Changes to buildings like those that occurred at Malia have not been linked to changes in obsidian - object production methods in other Mediterranean cultures during the Middle and Late Bronze Ages."
+      },
+      {
+        "id": "D",
+        "text": "The methods used to produce obsidian objects at Malia during the Middle and Late Bronze Ages were also used by some other Mediterranean cultures in the period."
+      }
+    ],
+    "answer": "D",
+    "explanation": "Correct answer: D."
+  },
+  {
+    "id": "nov26a-rw2-q11",
+    "section": "RW",
+    "domain": "Information & Ideas",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 2 #11",
+    "passage": "US Honey Bee Specimen Lineages and Haplotypes North Med. West Med. State African % Haplotypes % % Utah 4.2 95.8 0 C1, C2j, C2d, A1v South Carolina 0 95.5 4.5 C1, C2j, C2d, C3 C1, C2j, C2c, C2d, C3, Alabama 0 86.4 13.6 M3a C1, C2j, C2c, C2d, C2i, New Mexico 0 91.3 8.7 M7b The ability of honey bee populations to tolerate disease, predation, and environmental changes, which is important given bees’ crucial role in pollination, is supported by healthy genetic diversity in those populations. Mohamed Alburaki, Jillian Lopez, and colleagues analyzed a large sample of honey bees (Apis mellifera L.) collected from most US states, assessing DNA markers to identify three maternal evolutionary lineages — North Mediterranean, West Mediterranean, and African — and the distinct haplotypes (inherited DNA variants) associated with each. A student asserts that if the data in the table are broadly representative, the researchers’ findings suggest that ______",
+    "prompt": "Which choice most effectively uses data from the table to complete the student's conclusion? stressors because they are overwhelmingly dominated by a single lineage and there is extensive recurrence of the same haplotypes across locations. recently begun to increase because there are haplotypes recorded that are not yet ubiquitous across states. diminish, the overall genetic diversity of US honey bee populations will remain stable or increase because of the distribution of haplotypes. bee populations because they confer resistance to a broader range of stressors than haplotypes limited to regional populations do.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "US honey bee populations may be vulnerable to stressors because they are overwhelmingly dominated by a single lineage and there is extensive recurrence of the same haplotypes across locations."
+      },
+      {
+        "id": "B",
+        "text": "the genetic diversity of US honey bee populations has recently begun to increase because there are haplotypes recorded that are not yet ubiquitous across states."
+      },
+      {
+        "id": "C",
+        "text": "even as lineages with minimal representation continue to diminish, the overall genetic diversity of US honey bee populations will remain stable or increase because of the distribution of haplotypes."
+      },
+      {
+        "id": "D",
+        "text": "certain haplotypes are prevalent throughout US honey bee populations because they confer resistance to a broader range of stressors than haplotypes limited to regional populations do."
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26a-rw2-q12",
+    "section": "RW",
+    "domain": "Information & Ideas",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 2 #12",
+    "passage": "The manufacture of vessels using stoneware clays presents notable technical challenges compared with the making of earthenware vessels. While earthenware (which is relatively porous and fragile) is fired at temperatures between 950°C and 1,100°C, stoneware (which is dense and impervious to liquid) must be heated to around 1,300°C. The right kind of clay must be found for stoneware, and a kiln must be made that can heat the clay to the required temperature. While there is archaeological evidence of stoneware in China during periods that predate the historical record, European clay vessels were exclusively earthenware until the fourteenth century, when stoneware (and, subsequently, porcelain, another clay material) first appeared there. This suggests that",
+    "prompt": "Which choice most logically completes the text? determine when stoneware first appeared there. fourteenth century. Europe until the fourteenth century. century were porous.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "historical records regarding Europe are not sufficient to determine when stoneware first appeared there."
+      },
+      {
+        "id": "B",
+        "text": "earthenware first appeared in China sometime around the fourteenth century."
+      },
+      {
+        "id": "C",
+        "text": "kilns that could heat clay to 950°C did not appear in Europe until the fourteenth century."
+      },
+      {
+        "id": "D",
+        "text": "any clay vessels made in Europe before the fourteenth century were porous."
+      }
+    ],
+    "answer": "D",
+    "explanation": "Correct answer: D."
+  },
+  {
+    "id": "nov26a-rw2-q13",
+    "section": "RW",
+    "domain": "Information & Ideas",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 2 #13",
+    "passage": "Auxins are a class of hormones that influence plant growth, including leaf orientation (the tendency of leaves to be larger on one side of their long central axis than the other). University of California, Berkeley biologist Ciera Martinez and colleagues noted that in certain plants in which leaves grow in pairs, auxins will typically be concentrated in opposite sides of each leaf in the pair (e.g., on the left side of one leaf in the pair and the right side of the other). Accordingly, they hypothesized that paired leaves should tend to show of grapevines.",
+    "prompt": "Which choice best describes data from the graph that support Martinez and colleagues’ hypothesis? leaf pairs show opposite - side grape, Amur grape, and July grape all orientation is fairly high in the Amur grape, but orientation is fairly high in the July grape,",
+    "choices": [
+      {
+        "id": "A",
+        "text": "In the summer grape, Amur grape, and July grape, all the leaf pairs show opposite - side"
+      },
+      {
+        "id": "B",
+        "text": "Although the exact ratio varies by species, the summer grape, Amur grape, and July grape all"
+      },
+      {
+        "id": "C",
+        "text": "The number of leaf pairs showing opposite - side orientation is fairly high in the Amur grape, but"
+      },
+      {
+        "id": "D",
+        "text": "Although the number of leaf pairs showing same - side orientation is fairly high in the July grape,"
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26a-rw2-q14",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 2 #14",
+    "passage": "The onsets of growing seasons in Alaska have been shifting earlier, potentially enabling increased carbon dioxide (CO ₂ ) absorption through greater productivity of arctic butterbur (Petasites frigidus) plants and other vegetation, but also potentially enabling increased CO ₂ output through greater heterotrophic respiration (CO ₂ generated by the activity of soil microorganisms). Hydrologist Yonghong Yi and her colleagues modeled seasonal changes in net CO ₂ in Alaska using a landscape grid of 1 - square - kilometer (km²) cells and again using a grid of 10 km² cells, which are finer resolutions than most models of net CO ₂ have achieved. The researchers concluded that variations in the landscape may affect net CO ₂ in ways that most models are too coarse to capture.",
+    "prompt": "Which finding from the researchers’ study, if true, would most directly support the researchers’ conclusion? for autumn months when modeled using a grid of 1 km² cells than when modeled using a grid of 10 km² cells. heterotrophic respiration were modeled using a grid of 1 km² cells, much more data were generated than when seasonal fluxes were modeled using a grid of 10 km² cells, though the two models reported identical net CO ₂ . found for summer months than for winter months when modeled using either a grid of 1 km² cells or a grid of 10 km² cells. heterotrophic respiration and CO ₂ absorption by P. frigidus and other plant species were found when modeled using either a grid of 1 km² cells or a grid of 10 km² cells.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Lower average heterotrophic respiration rates were found for autumn months when modeled using a grid of 1 km² cells than when modeled using a grid of 10 km² cells."
+      },
+      {
+        "id": "B",
+        "text": "When seasonal fluxes in average CO ₂ absorption and heterotrophic respiration were modeled using a grid of 1 km² cells, much more data were generated than when seasonal fluxes were modeled using a grid of 10 km² cells, though the two models reported identical net CO ₂ ."
+      },
+      {
+        "id": "C",
+        "text": "Higher average heterotrophic respiration rates were found for summer months than for winter months when modeled using either a grid of 1 km² cells or a grid of 10 km² cells."
+      },
+      {
+        "id": "D",
+        "text": "No correlations between seasonal variations in average heterotrophic respiration and CO ₂ absorption by P. frigidus and other plant species were found when modeled using either a grid of 1 km² cells or a grid of 10 km² cells."
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26a-rw2-q15",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 2 #15",
+    "passage": "In his experimental approach to reconciling quantum mechanics and general relativity, Craig Hogan, a theoretical director of the Fermi National Accelerator Laboratory, constructed a holometer to detect whether space itself has a quantum structure.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "astrophysicist,"
+      },
+      {
+        "id": "B",
+        "text": "astrophysicist"
+      },
+      {
+        "id": "C",
+        "text": "astrophysicist and"
+      },
+      {
+        "id": "D",
+        "text": "astrophysicist and,"
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
+  },
+  {
+    "id": "nov26a-rw2-q16",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 2 #16",
+    "passage": "In the hunt for potential mineral deposits, modern gem prospectors utilize advanced satellite ______ this technology allowing prospectors to detect specific electromagnetic signatures unique to gem - bearing formations, extensive on - the - ground operations can be reduced.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "imagery. With"
+      },
+      {
+        "id": "B",
+        "text": "imagery, with"
+      },
+      {
+        "id": "C",
+        "text": "imagery, with which"
+      },
+      {
+        "id": "D",
+        "text": "imagery with"
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26a-rw2-q17",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 2 #17",
+    "passage": "The Facilitation in the Sciences of Revelation is one of the hundreds of thousands of manuscripts that have survived from roughly the sixteenth century to the present ______ being passed down through private libraries in the city of Timbuktu, Mali. Many of these manuscripts can be found at the Attaher Mouaz Family Library.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "day by,"
+      },
+      {
+        "id": "B",
+        "text": "day. By"
+      },
+      {
+        "id": "C",
+        "text": "day by"
+      },
+      {
+        "id": "D",
+        "text": "day; by"
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
+  },
+  {
+    "id": "nov26a-rw2-q18",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 2 #18",
+    "passage": "Arguing that the term is pejorative and historically inaccurate and that it homogenizes up to 5,000 years of diverse human cultures across the ______ explicitly reject referring to the earliest inhabitants of Puerto Rico as “Pre - Arawak\" — a term that defines these peoples not by who they were but by who they were not.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Caribbean, Pestle, and colleagues"
+      },
+      {
+        "id": "B",
+        "text": "Caribbean, Pestle and colleagues"
+      },
+      {
+        "id": "C",
+        "text": "Caribbean, Pestle and colleagues,"
+      },
+      {
+        "id": "D",
+        "text": "Caribbean Pestle and colleagues,"
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26a-rw2-q19",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 2 #19",
+    "passage": "In Pakistan, skilled craftspeople, including painters, welders, metalworkers, and horn installers, collaborate to create the elaborately decorated cargo trucks the country is famous ______ vibrant artistic practice dating back to the 1920s, truck art represents the blending of multiple folk art traditions.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "for — Pakistani truck art. A"
+      },
+      {
+        "id": "B",
+        "text": "for. Pakistani truck art, a"
+      },
+      {
+        "id": "C",
+        "text": "for Pakistani truck art — a"
+      },
+      {
+        "id": "D",
+        "text": "for, Pakistani truck art, a"
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26a-rw2-q20",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 2 #20",
+    "passage": "St. Lucia and Iceland rank among the more than two dozen island countries worldwide that are, based on their relatively low populations, classified as microstates. Each one of these island nations — for reasons ranging from remote locations and restricted foreign markets to finite natural resources and reliance on imported goods — ______ unique challenges in balancing national autonomy with international economic partnerships.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "facing"
+      },
+      {
+        "id": "B",
+        "text": "have faced"
+      },
+      {
+        "id": "C",
+        "text": "faces"
+      },
+      {
+        "id": "D",
+        "text": "face"
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
+  },
+  {
+    "id": "nov26a-rw2-q21",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 2 #21",
+    "passage": "If you could travel in a spaceship to Elara, one of Jupiter's many moons, you'd find a moon with a prograde orbit. This means that Elara orbits Jupiter in the same direction that Jupiter rotates on its axis. ______ at Mneme, another Jovian moon, you'd find an example of a retrograde orbit, with the moon revolving around Jupiter in the opposite direction.",
+    "prompt": "Which choice completes the text with the most logical transition?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "For example,"
+      },
+      {
+        "id": "B",
+        "text": "Elsewhere,"
+      },
+      {
+        "id": "C",
+        "text": "Specifically,"
+      },
+      {
+        "id": "D",
+        "text": "In other words,"
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26a-rw2-q22",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 2 #22",
+    "passage": "The Beatrice, an offshore wind farm located off the coast of Scotland, produces about 588 megawatts (MW) of electricity per year. ______ England’s Hornsea Project One offshore wind farm, which generates the most power of any single offshore farm, produces 1,218 MW of electricity.",
+    "prompt": "Which choice completes the text with the most logical transition?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "As a result,"
+      },
+      {
+        "id": "B",
+        "text": "That is,"
+      },
+      {
+        "id": "C",
+        "text": "By comparison,"
+      },
+      {
+        "id": "D",
+        "text": "For instance,"
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
+  },
+  {
+    "id": "nov26a-rw2-q23",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 2 #23",
+    "passage": "For several centuries after the birth of opera in sixteenth - century Florence, Italian remained the default language in which most opera scores were written. ______ opera singers today, such as the soprano Verénica Villarroel, encounter a wide range of Italian terms — from con fuoco (with fire) to lentando (at a decelerating tempo) — when following many eighteenth - century opera scores.",
+    "prompt": "Which choice completes the text with the most logical transition?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Granted,"
+      },
+      {
+        "id": "B",
+        "text": "Hence,"
+      },
+      {
+        "id": "C",
+        "text": "Lastly,"
+      },
+      {
+        "id": "D",
+        "text": "However"
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26a-rw2-q24",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 2 #24",
+    "passage": "Marine biologist Ruth Gates’s hybridization of bleaching - resistant coral polyps was an effort to encourage the evolution of “super - coral” strains. ______ Gates’s intervention exemplified a recent shift in priority for some researchers, from simply observing and analyzing the effects of coral bleaching to implementing strategies with the potential to improve survival rates within colonies.",
+    "prompt": "Which choice completes the text with the most logical transition?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "As such,"
+      },
+      {
+        "id": "B",
+        "text": "However,"
+      },
+      {
+        "id": "C",
+        "text": "For instance,"
+      },
+      {
+        "id": "D",
+        "text": "In response,"
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26a-rw2-q25",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 2 #25",
+    "passage": "While researching a topic, a student has taken the following notes: • Alexander D. Dolgov is a Russian particle physicist. • Particle physicists study subatomic particles. « Neutrinos are some of the least understood subatomic particles. « Neutrinos were first discovered in the mid - twentieth century. • Dolgov is known for his research on neutrino kinetics. The student wants to provide an example of a particle physicist whose research focuses on neutrinos. Which choice most effectively uses relevant information from",
+    "prompt": "the notes to accomplish this goal? example — particle physicists can learn more about neutrinos. research on neutrino kinetics. physicists are still trying to understand. work particle physicists do to advance our understanding of subatomic particles.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "By studying neutrino kinetics — to name just one example — particle physicists can learn more about neutrinos."
+      },
+      {
+        "id": "B",
+        "text": "Particle physicist Alexander D. Dolgov is known for his research on neutrino kinetics."
+      },
+      {
+        "id": "C",
+        "text": "Neutrinos are a type of subatomic particle that particle physicists are still trying to understand."
+      },
+      {
+        "id": "D",
+        "text": "The research done on neutrino kinetics exemplifies the work particle physicists do to advance our understanding of subatomic particles."
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26a-rw2-q26",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 2 #26",
+    "passage": "While researching a topic, a student has taken the following notes. During the Industrial Revolution (from the mid - 1700s to the mid - 1800s), the number of people living in urban areas of the UK grew substantially (30%). Urbanization occurred as large segments of the country’s rural population relocated to cities to support the burgeoning industry. The industrial city of Manchester, England, experienced the most population growth (2,000%). • A comparison of a 1746 map of Manchester with maps of the city from the late 1800s reflects the city's expansion. According to historian Donna Sherman, these maps present “a powerful visual representation of the transformation of Manchester's landscape.”",
+    "prompt": "The student wants to connect the quotation from Sherman to the increase in the UK's urban population during the Industrial Revolution. Which choice most effectively uses relevant information from the notes to accomplish this goal? created a phenomenon that Sherman describes as “a powerful visual representation” of how the UK transformed during the Industrial Revolution. powerful visual representation” of how the country’s rural landscape was transformed by population shifts during the Industrial Revolution. Manchester, England, present “a powerful visual representation of the transformation of Manchester's landscape” during a time period in which the UK experienced a substantial (2,000%) increase in population. the Industrial Revolution is reflected in before - and - after maps that present, in Sherman’s view, “a powerful visual representation” of how the increase transformed Manchester.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Rural populations relocating to cities like Manchester created a phenomenon that Sherman describes as “a powerful visual representation” of how the UK transformed during the Industrial Revolution."
+      },
+      {
+        "id": "B",
+        "text": "Sherman claims that period maps of the UK present “a powerful visual representation” of how the country’s rural landscape was transformed by population shifts during the Industrial Revolution."
+      },
+      {
+        "id": "C",
+        "text": "Sherman claims that maps of Industrial Revolution - era Manchester, England, present “a powerful visual representation of the transformation of Manchester's landscape” during a time period in which the UK experienced a substantial (2,000%) increase in population."
+      },
+      {
+        "id": "D",
+        "text": "The sizeable growth in the UK's urban population during the Industrial Revolution is reflected in before - and - after maps that present, in Sherman’s view, “a powerful visual representation” of how the increase transformed Manchester."
+      }
+    ],
+    "answer": "D",
+    "explanation": "Correct answer: D."
+  },
+  {
+    "id": "nov26a-rw2-q27",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • RW Module 2 #27",
+    "passage": "While researching a topic, a student has taken the following notes: * A 2022 study analyzed geotagged social media posts to assess the effect of parks on happiness in 25 US cities. « Ahappiness benefit for each city’s parks was calculated based on the difference in frequencies of words associated happiness for posts made in parks and posts made elsewhere. • 13.1% of the 570,157 posts analyzed from Washington, DC, were made in parks. * Washington's park happiness benefit was greater than 0 but less than the all - city average of 0.10. • 3.2% of the 194,777 posts analyzed from Jacksonville, Florida, were made in parks. • Jacksonville's park happiness benefit was greater than the all - city average. The student wants to indicate a difference in the geotagging data from Jacksonville and Washington.",
+    "prompt": "Which choice most effectively uses relevant information from the notes to accomplish this goal? percentage of posts made in parks. Washington was between 0 and 0.10. media posts analyzed from Washington were made in parks; by comparison, Jacksonville's in - park posts showed an above - average happiness benefit. benefit, this was not true of Washington's parks, the site of 13.1% of the city’s posts.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Compared to Jacksonville, Washington had a greater percentage of posts made in parks."
+      },
+      {
+        "id": "B",
+        "text": "Based on 570,157 posts, the park happiness benefit of Washington was between 0 and 0.10."
+      },
+      {
+        "id": "C",
+        "text": "A relatively small percentage of the geotagged social media posts analyzed from Washington were made in parks; by comparison, Jacksonville's in - park posts showed an above - average happiness benefit."
+      },
+      {
+        "id": "D",
+        "text": "While Jacksonville's parks had a positive happiness benefit, this was not true of Washington's parks, the site of 13.1% of the city’s posts."
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26a-math1-q01",
+    "section": "MATH",
+    "domain": "Geometry & Trigonometry",
+    "difficulty": "EASY",
+    "format": "GRID_IN",
+    "source": "November 2026 Ver A • Math Module 1 #1",
+    "prompt": "The perimeter of an isosceles triangle is 73 inches. Each of the two congruent sides has a length of 24 inches. What is the length, in inches, of the third side?",
+    "answer": "25",
+    "explanation": "Correct answer: 25."
+  },
+  {
+    "id": "nov26a-math1-q05",
+    "section": "MATH",
+    "domain": "Algebra",
+    "difficulty": "EASY",
+    "format": "GRID_IN",
+    "source": "November 2026 Ver A • Math Module 1 #5",
+    "prompt": "x + 7 = 8; 2(x + 6) + y = 70. The solution is (x, y). What is y?",
+    "answer": "56",
+    "explanation": "Correct answer: 56."
+  },
+  {
+    "id": "nov26a-math1-q10",
+    "section": "MATH",
+    "domain": "Advanced Math",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • Math Module 1 #10",
+    "prompt": "For the function f, the table shows four values of x and their corresponding values of f(x). x: 1, 2, 3, 4; f(x): 2,000, 1,400, 980, 686. Which of the following describes the function f?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Decreasing exponential"
+      },
+      {
+        "id": "B",
+        "text": "Increasing exponential"
+      },
+      {
+        "id": "C",
+        "text": "Decreasing linear"
+      },
+      {
+        "id": "D",
+        "text": "Increasing linear"
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26a-math1-q13",
+    "section": "MATH",
+    "domain": "Problem-Solving & Data Analysis",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • Math Module 1 #13",
+    "prompt": "The table gives three pairs of corresponding values of x and t. The relationship between x and t is linear. x: −26, 0, 26; t: 0, 26, 52. Which equation represents the relationship?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "t = −x − 26"
+      },
+      {
+        "id": "B",
+        "text": "t = x − 26"
+      },
+      {
+        "id": "C",
+        "text": "t = −x + 26"
+      },
+      {
+        "id": "D",
+        "text": "t = x + 26"
+      }
+    ],
+    "answer": "D",
+    "explanation": "Correct answer: D."
+  },
+  {
+    "id": "nov26a-math1-q15",
+    "section": "MATH",
+    "domain": "Algebra",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • Math Module 1 #15",
+    "prompt": "If the length of segment XY is 7 times the length of segment ZV, and XY = 147 inches, what is ZV?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "21"
+      },
+      {
+        "id": "B",
+        "text": "140"
+      },
+      {
+        "id": "C",
+        "text": "147"
+      },
+      {
+        "id": "D",
+        "text": "1,029"
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26a-math1-q17",
+    "section": "MATH",
+    "domain": "Algebra",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • Math Module 1 #17",
+    "prompt": "3x + 9y = 10; rx + 18y = 20. The system has infinitely many solutions. What is r?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "2"
+      },
+      {
+        "id": "B",
+        "text": "3"
+      },
+      {
+        "id": "C",
+        "text": "6"
+      },
+      {
+        "id": "D",
+        "text": "9"
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
+  },
+  {
+    "id": "nov26a-math1-q18",
+    "section": "MATH",
+    "domain": "Geometry & Trigonometry",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • Math Module 1 #18",
+    "prompt": "A right rectangular prism has a square base of area 484 square centimeters. Its volume is 3,388 cubic centimeters. What is the area, in square centimeters, of one of its four lateral faces?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "616"
+      },
+      {
+        "id": "B",
+        "text": "605"
+      },
+      {
+        "id": "C",
+        "text": "154"
+      },
+      {
+        "id": "D",
+        "text": "7"
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
+  },
+  {
+    "id": "nov26a-math1-q20",
+    "section": "MATH",
+    "domain": "Algebra",
+    "difficulty": "HARD",
+    "format": "GRID_IN",
+    "source": "November 2026 Ver A • Math Module 1 #20",
+    "prompt": "The numbers of individuals in each of six groups of ring - tailed lemurs are 16, 4, 19, 16, 17, and 6. What is the range?",
+    "answer": "15",
+    "explanation": "Correct answer: 15."
+  },
+  {
+    "id": "nov26a-math2-q02",
+    "section": "MATH",
+    "domain": "Geometry & Trigonometry",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • Math Module 2 #2",
+    "prompt": "A sample of ferrous sulfate has a mass of 9.05 grams and a volume of 10.0 cubic centimeters. What is its density, in grams per cubic centimeter?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "9.05"
+      },
+      {
+        "id": "B",
+        "text": "19.05"
+      },
+      {
+        "id": "C",
+        "text": "10.05"
+      },
+      {
+        "id": "D",
+        "text": "0.905"
+      }
+    ],
+    "answer": "D",
+    "explanation": "Correct answer: D."
+  },
+  {
+    "id": "nov26a-math2-q04",
+    "section": "MATH",
+    "domain": "Algebra",
+    "difficulty": "EASY",
+    "format": "GRID_IN",
+    "source": "November 2026 Ver A • Math Module 2 #4",
+    "prompt": "If x > 0 and (4x + 7)² − 16(4x + 7) + 64 = 0, what is x?",
+    "answer": "1/4",
+    "explanation": "Correct answer: 1/4."
+  },
+  {
+    "id": "nov26a-math2-q05",
+    "section": "MATH",
+    "domain": "Algebra",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • Math Module 2 #5",
+    "prompt": "f(x) = (3x − 5)², g(x) = 3(3x + 8). Which expression is equivalent to f(x) + g(x)?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "9x² − 21x + 1"
+      },
+      {
+        "id": "B",
+        "text": "9x² − 21x + 49"
+      },
+      {
+        "id": "C",
+        "text": "9x² + 39x + 1"
+      },
+      {
+        "id": "D",
+        "text": "27x² − 6x + 49"
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26a-math2-q07",
+    "section": "MATH",
+    "domain": "Geometry & Trigonometry",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • Math Module 2 #7",
+    "prompt": "The measure of an angle, in radians, is 75(2π). What is the measure in degrees?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "180(75)"
+      },
+      {
+        "id": "B",
+        "text": "(75)(2)(360)"
+      },
+      {
+        "id": "C",
+        "text": "(75)(360)"
+      },
+      {
+        "id": "D",
+        "text": "(75/π)(360)"
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
+  },
+  {
+    "id": "nov26a-math2-q11",
+    "section": "MATH",
+    "domain": "Geometry & Trigonometry",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • Math Module 2 #11",
+    "prompt": "In triangle PQR, PQ = 110 and QR = 112. Which of the following could NOT be the length of PR?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "2"
+      },
+      {
+        "id": "B",
+        "text": "3"
+      },
+      {
+        "id": "C",
+        "text": "110"
+      },
+      {
+        "id": "D",
+        "text": "111"
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26a-math2-q12",
+    "section": "MATH",
+    "domain": "Geometry & Trigonometry",
+    "difficulty": "MEDIUM",
+    "format": "GRID_IN",
+    "source": "November 2026 Ver A • Math Module 2 #12",
+    "prompt": "Rectangles S and R are similar. The ratio of each side length of rectangle S to the corresponding side length of rectangle R is 23 to 47. The area of rectangle S is 529 square units. What is the area of rectangle R?",
+    "answer": "2209",
+    "explanation": "Correct answer: 2209."
+  },
+  {
+    "id": "nov26a-math2-q16",
+    "section": "MATH",
+    "domain": "Geometry & Trigonometry",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • Math Module 2 #16",
+    "prompt": "A piece of construction equipment costs $450 for the first day and $225 for each additional day, up to 10 days. Which equation gives cost y for x days, with x a positive integer and x ≤ 10?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "y = 450x + 225"
+      },
+      {
+        "id": "B",
+        "text": "y = 225x + 225"
+      },
+      {
+        "id": "C",
+        "text": "y = 450x − 225"
+      },
+      {
+        "id": "D",
+        "text": "y = 225x + 450"
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26a-math2-q18",
+    "section": "MATH",
+    "domain": "Geometry & Trigonometry",
+    "difficulty": "HARD",
+    "format": "GRID_IN",
+    "source": "November 2026 Ver A • Math Module 2 #18",
+    "prompt": "x² − 14x = p In the equation, p is an integer constant. A solution is 7 + √ 86 . What is p?",
+    "answer": "37",
+    "explanation": "Correct answer: 37."
+  },
+  {
+    "id": "nov26a-math2-q21",
+    "section": "MATH",
+    "domain": "Algebra",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver A • Math Module 2 #21",
+    "prompt": "Which system of linear equations has infinitely many solutions?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "4x + 6y = 12; 4x + 24y = 48"
+      },
+      {
+        "id": "B",
+        "text": "x + 6y = 12; x + 24y = 48"
+      },
+      {
+        "id": "C",
+        "text": "x + 6y = 12; 4x + 24y = 48"
+      },
+      {
+        "id": "D",
+        "text": "4x + 6y = 12; x + 24y = 48"
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
+  },
+  {
+    "id": "nov26b-rw1-q01",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 1 #1",
+    "passage": "The following text is adapted from Yone Noguchi’s 1914 memoir The Story of Yone Noguchi. Noguchi is returning home after eleven years abroad. I reached Tsushima, my native town, at evening. I frightened my old father at the station, who was actually trying to find me among some other people. There is no wonder that he could not recognise me; I must have changed a great deal.",
+    "prompt": "As used in the text, what does the word “find” most nearly mean?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Discredit"
+      },
+      {
+        "id": "B",
+        "text": "Reveal"
+      },
+      {
+        "id": "C",
+        "text": "Convince"
+      },
+      {
+        "id": "D",
+        "text": "Locate"
+      }
+    ],
+    "answer": "D",
+    "explanation": "Correct answer: D."
+  },
+  {
+    "id": "nov26b-rw1-q02",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 1 #2",
+    "passage": "When researchers used a robot shaped like Caudipteryx — a flightless, omnivorous dinosaur with minuscule wings — to imitate flush - pursue foraging (a hunting strategy in which a predator flashes its wings), nearby grasshoppers emerged from hiding. The researchers therefore hypothesized that very small wings without obvious utility may have ______ some early dinosaurs’ ability to capture prey.",
+    "prompt": "Which choice completes the text with the most logical and precise word or phrase?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "deferred"
+      },
+      {
+        "id": "B",
+        "text": "revitalized"
+      },
+      {
+        "id": "C",
+        "text": "enhanced"
+      },
+      {
+        "id": "D",
+        "text": "encompassed"
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
+  },
+  {
+    "id": "nov26b-rw1-q03",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 1 #3",
+    "passage": "A group of animal behavior researchers from the United States is investigating potential similarities in how the southern sea otter and the spade - toothed whale vocalize to locate food. To do so, the researchers recently traveled to the coast of New Zealand, hoping to determine whether vocalizations from the spade - toothed whale there ______ those of the southern sea otter near the United States.",
+    "prompt": "Which choice completes the text with the most logical and precise word or phrase?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "influence"
+      },
+      {
+        "id": "B",
+        "text": "predict"
+      },
+      {
+        "id": "C",
+        "text": "answer"
+      },
+      {
+        "id": "D",
+        "text": "resemble"
+      }
+    ],
+    "answer": "D",
+    "explanation": "Correct answer: D."
+  },
+  {
+    "id": "nov26b-rw1-q04",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 1 #4",
+    "passage": "Edmund Morris's biography of Thomas Edison exhaustively recounts episodes such as Edison's first patent, his creation of a carbon - filament electric light bulb, and his codevelopment of a motion picture camera. Strangely, however, it relates those events in reverse chronological order, a notably ______ approach that one reviewer described as reducing comprehension and gaining nothing in return.",
+    "prompt": "Which choice completes the text with the most logical and precise word or phrase?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "comprehensive"
+      },
+      {
+        "id": "B",
+        "text": "ideal"
+      },
+      {
+        "id": "C",
+        "text": "traditional"
+      },
+      {
+        "id": "D",
+        "text": "unconventional"
+      }
+    ],
+    "answer": "D",
+    "explanation": "Correct answer: D."
+  },
+  {
+    "id": "nov26b-rw1-q06",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 1 #6",
+    "passage": "Popularized in sixteenth - and seventeenth - century England by such poets as William Shakespeare and Wroth, the sonnet sequence (a series of fourteen - line poems unified by overarching thematic concerns) remains a prevalent poetic genre. Although the sonnet’s intricate, rule - bound structure makes writing even one sonnet — let alone an entire series — intrinsically challenging, more recent poets from Gwendolyn Brooks to Brandy Nalani McDougall have undertaken sonnet sequences, likely in part because of the opportunity the genre presents for showcasing a poet's virtuosity and ingenuity.",
+    "prompt": "Which choice best states the main purpose of the text? sequences that make them challenging to compose Brooks and McDougall with the more conventional ones of Shakespeare and Wroth McDougall have introduced to the sonnet sequence sonnet sequence among poets despite its challenging form",
+    "choices": [
+      {
+        "id": "A",
+        "text": "To enumerate the structural features of sonnet sequences that make them challenging to compose"
+      },
+      {
+        "id": "B",
+        "text": "To contrast the more creative sonnet sequences of Brooks and McDougall with the more conventional ones of Shakespeare and Wroth"
+      },
+      {
+        "id": "C",
+        "text": "To describe some of the innovations Brooks and McDougall have introduced to the sonnet sequence"
+      },
+      {
+        "id": "D",
+        "text": "To suggest a reason for the enduring appeal of the sonnet sequence among poets despite its challenging form"
+      }
+    ],
+    "answer": "D",
+    "explanation": "Correct answer: D."
+  },
+  {
+    "id": "nov26b-rw1-q07",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 1 #7",
+    "passage": "Text 1 In 2019 Bergamo, Italy, was named a City of Gastronomy by UNESCO in recognition of the city’s unique food culture. The honor is well known among both residents of the city and tourists who visit. by selecting Bergamo, UNESCO has helped bring awareness to local recipes, cooking practices, and chefs and has provided a significant boost to the city’s tourism industry. Text 2 Many people in Bergamo’s restaurant industry hoped that food tourism would increase after the city was chosen as a City of Gastronomy in 2019. However, as researcher Eerang Park and colleagues argue, cities must still create effective marketing strategies to benefit fully from being named a City of Gastronomy. Without the intentional effort that was made to promote the city’s scene, many current and potential visitors to Bergamo would not even be aware that it’s home to uniquely delicious food.",
+    "prompt": "Which choice best describes a difference in how the authors of the texts view the benefits of being named a City of Gastronomy? owners and chefs are most likely to benefit from a city being named a City of Gastronomy, but the author of Text 2 states that the honor most affects tour guides and tour operators. Gastronomy as having been beneficial for the city, but the author of Text 2 questions whether there's been a benefit. automatic, while the author of Text 2 states that effort is required to fully achieve the benefits. City of Gastronomy status to be less permanent than the author of Text 2 considers them to be.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "The author of Text 1 assumes that a city’s restaurant owners and chefs are most likely to benefit from a city being named a City of Gastronomy, but the author of Text 2 states that the honor most affects tour guides and tour operators."
+      },
+      {
+        "id": "B",
+        "text": "The author of Text 1 views Bergamo’s status as a City of Gastronomy as having been beneficial for the city, but the author of Text 2 questions whether there's been a benefit."
+      },
+      {
+        "id": "C",
+        "text": "The author of Text 1 states that the benefits are automatic, while the author of Text 2 states that effort is required to fully achieve the benefits."
+      },
+      {
+        "id": "D",
+        "text": "The author of Text 1 considers the effects of Bergamo’s City of Gastronomy status to be less permanent than the author of Text 2 considers them to be."
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
+  },
+  {
+    "id": "nov26b-rw1-q08",
+    "section": "RW",
+    "domain": "Information & Ideas",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 1 #8",
+    "passage": "The Wonderful Wizard of Oz is a 1900 novel by L. Frank Baum. In the novel, the narrator describes Dorothy’s dog, Toto, as causing Dorothy to feel cheerful:",
+    "prompt": "Which quotation from The Wonderful Wizard of Oz most effectively illustrates the claim? from growing as gray as her other surroundings.” Dorothy at last found him. She picked him up and ran towards the balloon.” eyes and wagged his tail to show he knew what she meant.” silky hair and small black eyes that twinkled merrily on either side of his funny, wee nose.”",
+    "choices": [
+      {
+        "id": "A",
+        "text": "“It was Toto that made Dorothy laugh, and saved her from growing as gray as her other surroundings.”"
+      },
+      {
+        "id": "B",
+        "text": "“Toto had run into the crowd to bark at a kitten, and Dorothy at last found him. She picked him up and ran towards the balloon.”"
+      },
+      {
+        "id": "C",
+        "text": "“Toto looked up into [Dorothy’s] face with his little black eyes and wagged his tail to show he knew what she meant.”"
+      },
+      {
+        "id": "D",
+        "text": "“Toto was not gray; he was a little black dog, with long silky hair and small black eyes that twinkled merrily on either side of his funny, wee nose.”"
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26b-rw1-q09",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 1 #9",
+    "passage": "A student is writing an essay on the subject of cultured meat, which is grown in a laboratory and is intended to help reduce the number of livestock harvested for food. The student wants to make the case that cultured meat production may be useful in responding to an expected widespread change in the public’s behavior.",
+    "prompt": "Which quotation from a publication by a researcher would most effectively support the student's claim? grown meat claim that it's better for the environment than conventional meat because it requires less water consumption.” successfully imitates meat from livestock is in mimicking the way oxygen spreads through tissue in living animals.” when selling meat products in stores would have a significant effect on the environment.” meat in its diet will contribute to an increasing demand for meat products in the 21st century.”",
+    "choices": [
+      {
+        "id": "A",
+        "text": "“Researchers who advocate for the development of lab - grown meat claim that it's better for the environment than conventional meat because it requires less water consumption.”"
+      },
+      {
+        "id": "B",
+        "text": "“A difficulty in developing lab - grown meat that successfully imitates meat from livestock is in mimicking the way oxygen spreads through tissue in living animals.”"
+      },
+      {
+        "id": "C",
+        "text": "“Consumers tend to believe that using less packaging when selling meat products in stores would have a significant effect on the environment.”"
+      },
+      {
+        "id": "D",
+        "text": "“A growing population that is including significantly more meat in its diet will contribute to an increasing demand for meat products in the 21st century.”"
+      }
+    ],
+    "answer": "D",
+    "explanation": "Correct answer: D."
+  },
+  {
+    "id": "nov26b-rw1-q10",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 1 #10",
+    "passage": "Enacted in societies as disparate as early modern Florence and Ming China, sumptuary laws — restrictions on personal spending on luxury — often focused on matters of dress, such as the patterns and motifs allowed for different social classes. In the early modern European context, such laws were meant to keep appearance consistent with class status. However, creativity posed an ongoing challenge: new modes of dress not covered by the laws would emerge and be adopted across social classes. Despite frequent revision, sumptuary laws struggled to keep pace with the flourishing European fashion industry.",
+    "prompt": "Which choice best states the central idea of the text? a challenge to early modern sumptuary laws, the unprecedented variety of clothing the industry produced ultimately demonstrated why such laws were needed. reinforce social distinctions, these laws were undermined by constantly changing forms of dress that were also widely available. patterns and motifs of clothing but expanded to address any features that might indicate the wearer's class status. response to the restrictions imposed by early modern sumptuary laws as makers designed styles of dress that exploited loopholes in these laws.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Though the European fashion industry initially presented a challenge to early modern sumptuary laws, the unprecedented variety of clothing the industry produced ultimately demonstrated why such laws were needed."
+      },
+      {
+        "id": "B",
+        "text": "Though early modern sumptuary laws were intended to reinforce social distinctions, these laws were undermined by constantly changing forms of dress that were also widely available."
+      },
+      {
+        "id": "C",
+        "text": "Early modern sumptuary laws initially regulated the patterns and motifs of clothing but expanded to address any features that might indicate the wearer's class status."
+      },
+      {
+        "id": "D",
+        "text": "The European fashion industry was created as a direct response to the restrictions imposed by early modern sumptuary laws as makers designed styles of dress that exploited loopholes in these laws."
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26b-rw1-q12",
+    "section": "RW",
+    "domain": "Information & Ideas",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 1 #12",
+    "passage": "A report from an international organization that monitors the numbers of women serving as judges or magistrates on various nations’ highest courts, such as the Supreme Court in Sweden and the Supreme Court of Justice in Uruguay, indicates that among the countries that had a different number of women on these courts in 2013 than they had in 2009, the number increased in some countries but decreased in others. For instance, the number of women judges and magistrates on high courts in ______",
+    "prompt": "Which choice most effectively uses data from the graph to complete the example? number in Uruguay was lower in 2013 than in 2009. more women on its high courts than either Gabon or Uruguay did in 2013. number in Sweden was the same in 2013 as in 2009. number in Sweden was the same in 2013 as in 2009.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Gabon was greater in 2013 than in 2009, whereas the number in Uruguay was lower in 2013 than in 2009."
+      },
+      {
+        "id": "B",
+        "text": "Sweden was the same in 2013 as in 2009, but it had more women on its high courts than either Gabon or Uruguay did in 2013."
+      },
+      {
+        "id": "C",
+        "text": "Uruguay was lower in 2013 than in 2009, whereas the number in Sweden was the same in 2013 as in 2009."
+      },
+      {
+        "id": "D",
+        "text": "Gabon was greater in 2013 than in 2009, whereas the number in Sweden was the same in 2013 as in 2009."
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26b-rw1-q13",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 1 #13",
+    "passage": "To investigate the root of people's resistance to AI - created art, researchers conducted a study in which participants rated a series of AI - generated paintings that were randomly labeled as “human - created” or “AI - created.” Unsurprisingly, participants consistently gave higher scores to those labeled as human - created. One explanation for this is the effort heuristic effect, whereby awareness of the effort invested in a work of art enhances people’s appreciation of it. Interestingly, this tendency might also be exploited to mitigate the bias against AI - created art: in another study, participants who had watched videos ______ of robots creating paintings rated the AI - created paintings more favorably than did participants who hadn't watched them, presumably because the videos",
+    "prompt": "Which choice most logically completes the text? involved little to no labor. AI - created paintings.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "challenged the assumption that the AI’s artistic process involved little to no labor."
+      },
+      {
+        "id": "B",
+        "text": "allayed anxieties about AI replacing human artists."
+      },
+      {
+        "id": "C",
+        "text": "acknowledged the influence of human - created art on the AI - created paintings."
+      },
+      {
+        "id": "D",
+        "text": "attributed a degree of intentionality to the AI."
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26b-rw1-q14",
+    "section": "RW",
+    "domain": "Information & Ideas",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 1 #14",
+    "passage": "Solar Transmittance of Window Films Film type Solar transmittance No film 83% Film A 7% Film H 23% Film type Solar transmittance Film M 33% Film O 43% To keep the inside of a senior center cool, a technician is installing film on the windows. The table shows the solar transmittance of several types of film and the solar transmittance without film. A lower percentage means the film blocks more solar energy, causing less heat inside. To achieve the greatest reduction in solar energy passing through, the technician decides to use ______",
+    "prompt": "Which choice most effectively uses data from the table to complete the statement?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Film H."
+      },
+      {
+        "id": "B",
+        "text": "Film O."
+      },
+      {
+        "id": "C",
+        "text": "Film A."
+      },
+      {
+        "id": "D",
+        "text": "Film M."
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
+  },
+  {
+    "id": "nov26b-rw1-q15",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 1 #15",
+    "passage": "Completed in 1885, Vincent van Gogh’s drawing Head of an Old Man is less well known than his ______ it is still considered by scholars to be an important work.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "paintings but"
+      },
+      {
+        "id": "B",
+        "text": "paintings; but"
+      },
+      {
+        "id": "C",
+        "text": "paintings,"
+      },
+      {
+        "id": "D",
+        "text": "paintings, but"
+      }
+    ],
+    "answer": "D",
+    "explanation": "Correct answer: D."
+  },
+  {
+    "id": "nov26b-rw1-q16",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 1 #16",
+    "passage": "Over the years, dozens of architectural and archaeological sites important to Hawaiian history and culture, such as Haleki’i - Pinana Heiau and the Wailuku Civic Center Historic District, have been added ______ the Hawai'i Register of Historic Places. After reviewed by a board of experts that includes sociologist Alton Okinaka and architect Katie Stephens, additional sites are added to the registry each year.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "to"
+      },
+      {
+        "id": "B",
+        "text": "to;"
+      },
+      {
+        "id": "C",
+        "text": "to:"
+      },
+      {
+        "id": "D",
+        "text": "to,"
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26b-rw1-q17",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 1 #17",
+    "passage": "Canada’s 1867 constitution contains one of the six constitutional features that enhance judicial independence, as identified by legal scholars James Melton and Tom Ginsburg. Since 1985, such de jure judicial independence has become more prevalent among ______ Fiji's constitution contains four such features.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "constitutions; enacted in 2013,"
+      },
+      {
+        "id": "B",
+        "text": "constitutions, enacted in 2013,"
+      },
+      {
+        "id": "C",
+        "text": "constitutions enacted in 2013;"
+      },
+      {
+        "id": "D",
+        "text": "constitutions, enacted in 2013;"
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26b-rw1-q18",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 1 #18",
+    "passage": "While the greater adjutant (Leptoptilos dubius) can be found in places like the Central Tanintharyi Coast in Myanmar and Tram Chim in Vietnam, more than 80 percent of this endangered stork species is found in Assam, India. There, wildlife ______ is on the front lines of conservation efforts to bring adjutants back from near extinction.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "biologist, Dr. Purnima Devi Barman"
+      },
+      {
+        "id": "B",
+        "text": "biologist: Dr. Purnima Devi Barman"
+      },
+      {
+        "id": "C",
+        "text": "biologist, Dr. Purnima Devi Barman,"
+      },
+      {
+        "id": "D",
+        "text": "biologist Dr. Purnima Devi Barman"
+      }
+    ],
+    "answer": "D",
+    "explanation": "Correct answer: D."
+  },
+  {
+    "id": "nov26b-rw1-q19",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 1 #19",
+    "passage": "Among the rarities held by the US Library of Congress is one of the smallest printed books in the world: Old King Cole, a version of the children’s nursery rhyme. ______ by the Gleniffer Press in 1985, this tiny volume measures just one millimeter in length and width.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Publish"
+      },
+      {
+        "id": "B",
+        "text": "Publishes"
+      },
+      {
+        "id": "C",
+        "text": "Published"
+      },
+      {
+        "id": "D",
+        "text": "Publishing"
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
+  },
+  {
+    "id": "nov26b-rw1-q20",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 1 #20",
+    "passage": "Quality metrics help quantify project performance against established standards. Depending on which project metrics are most relevant, project management professionals might track and report such metrics as ______ on - time delivery rates. These data provide objective measurements for evaluating both process and product quality.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "defect density, customer satisfaction and,"
+      },
+      {
+        "id": "B",
+        "text": "defect density, customer satisfaction, and"
+      },
+      {
+        "id": "C",
+        "text": "defect density; customer satisfaction, and"
+      },
+      {
+        "id": "D",
+        "text": "defect density, customer satisfaction; and"
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26b-rw1-q21",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 1 #21",
+    "passage": "New Zealand ratified the Outer Space Treaty, an international agreement with over 100 signing nations that acts as the foundation for the laws of space, on January 27, 1967. ______ Panama signed the treaty; it has yet to officially ratify it.",
+    "prompt": "Which choice completes the text with the most logical transition?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "for example,"
+      },
+      {
+        "id": "B",
+        "text": "specifically,"
+      },
+      {
+        "id": "C",
+        "text": "similarly,"
+      },
+      {
+        "id": "D",
+        "text": "however,"
+      }
+    ],
+    "answer": "D",
+    "explanation": "Correct answer: D."
+  },
+  {
+    "id": "nov26b-rw1-q22",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 1 #22",
+    "passage": "The eruption of Shell Geyser in Yellowstone National Park is caused by a sequence of events. First, water seeps down through narrow channels in the bedrock. ______ magma heats the water and turns it into steam. Finally, that steam builds up enough pressure in the narrow channels to force the water above it to burst out of the ground.",
+    "prompt": "Which choice completes the text with the most logical transition?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "First of all,"
+      },
+      {
+        "id": "B",
+        "text": "Next,"
+      },
+      {
+        "id": "C",
+        "text": "On the contrary,"
+      },
+      {
+        "id": "D",
+        "text": "Similarly,"
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26b-rw1-q23",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 1 #23",
+    "passage": "As part of a study, participants were asked to list animals they thought of as “charismatic,” which was defined as “attractive, fascinating, or appealing.” Researchers compiled the responses into a single list and found that the elephant and the crocodile both landed in the top twenty. ______ no animal outranked the tiger.",
+    "prompt": "Which choice completes the text with the most logical transition?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Nevertheless,"
+      },
+      {
+        "id": "B",
+        "text": "Therefore,"
+      },
+      {
+        "id": "C",
+        "text": "For example,"
+      },
+      {
+        "id": "D",
+        "text": "In other words,"
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26b-rw1-q24",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 1 #24",
+    "passage": "Genevie Yang has worked at NASA‘s famed Jet Propulsion Laboratory (JPL), one of the world’s leading facilities for robotic space exploration. ______ Yang worked as an uplink lead on the JPL’s Mars 2020 Perseverance rover team, which improved upon the 2011 Curiosity rover design by adding a coring drill to the robot that could collect rock samples for later analysis.",
+    "prompt": "Which choice completes the text with the most logical transition?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Finally,"
+      },
+      {
+        "id": "B",
+        "text": "Conversely,"
+      },
+      {
+        "id": "C",
+        "text": "Nevertheless,"
+      },
+      {
+        "id": "D",
+        "text": "Specifically,"
+      }
+    ],
+    "answer": "D",
+    "explanation": "Correct answer: D."
+  },
+  {
+    "id": "nov26b-rw1-q25",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 1 #25",
+    "passage": "While researching a topic, a student has taken the following notes: * Documentary TV programs in the slow TV genre consist of uninterrupted broadcasts of ordinary events in real time. • Hihna 247 is a Finnish slow TV program. • The 12 - hour - long program documented a supermarket checkout aisle of the Prisma Kaari grocery store. • It first aired in 2017. • Slow TV has been called “the world’s most boring television.” • American journalist Nathan Heller praises it, writing that “it affords a visceral kind of armchair tourism.”",
+    "prompt": "The student wants to use a quotation to refute the claim that slow TV programs are boring. Which choice most effectively uses relevant information from the notes to accomplish this goal? kind of armchair tourism,” others have called it “the world’s most boring television.” tourism,” as Heller puts it. “visceral kind of armchair tourism,” as Heller puts it, whereby viewers can experience a supermarket checkout in real time. checkouts, occurring in real time, slow TV just might be “the world’s most boring television.”",
+    "choices": [
+      {
+        "id": "A",
+        "text": "While some have praised slow TV for affording “a visceral kind of armchair tourism,” others have called it “the world’s most boring television.”"
+      },
+      {
+        "id": "B",
+        "text": "Hihna 247 can afford a “visceral kind of armchair tourism,” as Heller puts it."
+      },
+      {
+        "id": "C",
+        "text": "Far from boring, slow TV programs can provide a “visceral kind of armchair tourism,” as Heller puts it, whereby viewers can experience a supermarket checkout in real time."
+      },
+      {
+        "id": "D",
+        "text": "With broadcasts of ordinary events, like supermarket checkouts, occurring in real time, slow TV just might be “the world’s most boring television.”"
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
+  },
+  {
+    "id": "nov26b-rw1-q26",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 1 #26",
+    "passage": "While researching a topic, a student has taken the following notes: • Most of the plant and bird species in Oahu, Hawaii, are non - native. * In a 2019 study, researchers wanted to know what role non - native birds in dispersing plant seeds in Oahu. « Researchers catalogued plant seeds found in fecal samples from non - native birds. • Leptecophylla tameiameiae, a flowering shrub, was one of fifteen native species catalogued. • Schinus terebinthifolia, a tree, was one of twenty - nine non - native species catalogued. • Researchers concluded that non - native birds play a vital role in dispersing the seeds of native and non - native plants.",
+    "prompt": "The student wants to emphasize a difference between the two plants. Which choice most effectively uses relevant information from the notes to accomplish this goal? samples in Oahu, Hawaii, to determine what role non - native birds play in seed dispersal. terebinthifolia can both be found in Oahu, Hawaii, only the former plant is native. terebinthifolia plants were found in the fecal samples of non - native Hawaiian birds, according to a 2019 study. terebinthifolia, are non - native.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "A 2019 study catalogued plant seeds found in bird fecal samples in Oahu, Hawaii, to determine what role non - native birds play in seed dispersal."
+      },
+      {
+        "id": "B",
+        "text": "Though Leptecophylla tameiameiae and Schinus terebinthifolia can both be found in Oahu, Hawaii, only the former plant is native."
+      },
+      {
+        "id": "C",
+        "text": "Seeds from Leptecophylla tameiameiae and Schinus terebinthifolia plants were found in the fecal samples of non - native Hawaiian birds, according to a 2019 study."
+      },
+      {
+        "id": "D",
+        "text": "Most plant species found in Oahu, Hawaii, like Schinus terebinthifolia, are non - native."
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26b-rw1-q27",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 1 #27",
+    "passage": "While researching a topic, a student has taken the following notes: * Telugu is a language in the Dravidian language . • In Telugu, a noun takes a different form when that noun functions as a location in a sentence. • The Telugu noun gadi (room) is combined with the locative suffix - lo to become the locative noun gadilo (in the room). • Danish is a language in the Germanic language family. • In Danish, nouns do not change form to indicate location. • In Danish, nouns used as a location must be indicated by prepositions such as i (in) or pa (on).",
+    "prompt": "The student wants to emphasize a difference between Telugu and Danish nouns. Which choice most effectively uses relevant information from the notes to accomplish this goal? noun, but in Danish, the noun is unchanged and a preposition is used. families; the former is in the Dravidian family, while the latter is a Germanic language. as a location, as the language belongs to the Dravidian family; Danish, however, belongs to the Germanic family. this Dravidian language belongs to a different language family than Danish does.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "To indicate location in Telugu, a suffix is appended to a noun, but in Danish, the noun is unchanged and a preposition is used."
+      },
+      {
+        "id": "B",
+        "text": "Telugu and Danish belong to two distinct language families; the former is in the Dravidian family, while the latter is a Germanic language."
+      },
+      {
+        "id": "C",
+        "text": "In Telugu, nouns take a different form when they function as a location, as the language belongs to the Dravidian family; Danish, however, belongs to the Germanic family."
+      },
+      {
+        "id": "D",
+        "text": "Though nouns in Telugu change form to indicate location, this Dravidian language belongs to a different language family than Danish does."
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26b-rw2-q01",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 2 #1",
+    "passage": "Merging traditional Balinese dance and the retelling of the ancient epic poem Ramayana, the Balinese kecak dance (fire dance) was first performed in the 1930s. The ______ of the dance’s distinct artistic elements produces performances that have captivated audiences worldwide.",
+    "prompt": "Which choice completes the text with the most logical and precise word or phrase?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "disruption"
+      },
+      {
+        "id": "B",
+        "text": "synthesis"
+      },
+      {
+        "id": "C",
+        "text": "pretense"
+      },
+      {
+        "id": "D",
+        "text": "resurgence"
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26b-rw2-q02",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 2 #2",
+    "passage": "The following text is adapted from Virginia Woolf's 1919 novel Night and Day. Katharine is the granddaughter of a celebrated poet. [Katharine’s] descent from [a celebrated poet] was no surprise to her, but matter for satisfaction, until, as the years wore on, certain drawbacks made themselves very manifest. Perhaps it is a little depressing to inherit not lands but an example of intellectual virtue; perhaps the conclusiveness of a great ancestor is a little discouraging to those who run the risk of comparison with him.",
+    "prompt": "As used in the text, what does the word “manifest” most nearly mean?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Anticipated"
+      },
+      {
+        "id": "B",
+        "text": "Particular"
+      },
+      {
+        "id": "C",
+        "text": "Complex"
+      },
+      {
+        "id": "D",
+        "text": "Evident"
+      }
+    ],
+    "answer": "D",
+    "explanation": "Correct answer: D."
+  },
+  {
+    "id": "nov26b-rw2-q03",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 2 #3",
+    "passage": "Studying sales and price data for 325 brands of cooking sauces, cat food, bath additives, and other consumer packaged goods, Koushyar Rajavi and colleagues found that pricing, though hardly ______ brand success, made a much less pronounced contribution to brand success than retail distribution breadth did.",
+    "prompt": "Which choice completes the text with the most logical and precise word or phrase?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "uncharacteristic of"
+      },
+      {
+        "id": "B",
+        "text": "immaterial to"
+      },
+      {
+        "id": "C",
+        "text": "determinative of"
+      },
+      {
+        "id": "D",
+        "text": "contingent on"
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26b-rw2-q04",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 2 #4",
+    "passage": "Difficulties of documenting nocturnal pollinator visits and a general focus on diurnal invertebrate pollinators, such as Andrena dorsata, have resulted in ______ of information on nocturnal moth pollination of plants such as Rubus fruticosus L. aggregate, but Max Anderson et al. have addressed this by utilizing infrared technology.",
+    "prompt": "Which choice completes the text with the most logical and precise word or phrase?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "an aggregation"
+      },
+      {
+        "id": "B",
+        "text": "a dearth"
+      },
+      {
+        "id": "C",
+        "text": "a dissonance"
+      },
+      {
+        "id": "D",
+        "text": "an abatement"
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26b-rw2-q06",
+    "section": "RW",
+    "domain": "Information & Ideas",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 2 #6",
+    "passage": "Text 1 The island of Grande Terre split from the former supercontinent Gondwana around 80 years ago, carrying Gondwanan species from a variety of clades with it. The island was periodically submerged until 37 million years ago, but some researchers suggest that its current biota includes species from clades predating the split that took refuge on islands near Grande Terre during submergence events and then returned. Text 2 Prashant Sharma and Gonzalo Giribet found that the crown age — the age of the recent common ancestor of all species in the clade (i.e., the clade’s founder) — of Grande Terre’s clade of harvest spiders is 48.9 million years, which is among the oldest clade crown ages of species inhabiting the island today. Nearly all of Grande Terre’s living species belong to clades that originated much more recently: for example, the crown age of the island's clade of winter’s bark plants is 15.0 million years.",
+    "prompt": "Based on the texts, the author of Text 2 would most likely agree with which statement about the “Gondwanan species” discussed in Text 1? species currently inhabiting Grande Terre. Grande Terre, the harvest spiders and winter's bark plants do not. nearby islands around 15.0 million years ago. 48.9 million years ago.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Few if any of them were members of a clade that includes species currently inhabiting Grande Terre."
+      },
+      {
+        "id": "B",
+        "text": "Although most of them have living descendants on Grande Terre, the harvest spiders and winter's bark plants do not."
+      },
+      {
+        "id": "C",
+        "text": "Most of them began recolonizing Grande Terre from nearby islands around 15.0 million years ago."
+      },
+      {
+        "id": "D",
+        "text": "Clades to which they belong originated no earlier than 48.9 million years ago."
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26b-rw2-q07",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 2 #7",
+    "passage": "The following text is adapted from Mark Twain's 1876 novel The Adventures of Tom Sawyer. Aunt Polly is having dinner with Tom, her mischievous young nephew. Aunt Polly asked [Tom] questions that were full of guile, and very deep — for she wanted to trap him into damaging revealments. Like many other simple - hearted souls, it was her pet vanity to believe she was endowed with a talent for dark and mysterious diplomacy, and she loved to contemplate her most transparent devices as marvels of low cunning.",
+    "prompt": "Which choice best describes how Aunt Polly is presented in the text? excessively nosy about other people’s private lives. confidence in her subtlety. of herself as an intellectual. good even when her behavior is rude.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "The narrator characterizes Aunt Polly as being excessively nosy about other people’s private lives."
+      },
+      {
+        "id": "B",
+        "text": "The narrator gently makes fun of Aunt Polly's mistaken confidence in her subtlety."
+      },
+      {
+        "id": "C",
+        "text": "The narrator humorously exaggerates Aunt Polly‘s view of herself as an intellectual."
+      },
+      {
+        "id": "D",
+        "text": "The narrator emphasizes that Aunt Polly’s intentions are good even when her behavior is rude."
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26b-rw2-q08",
+    "section": "RW",
+    "domain": "Information & Ideas",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 2 #8",
+    "passage": "Minimum and Maximum Depths of Stony Coral Species in Caribbean and Indo - Pacific Waters Species Min. depth (m) Max. depth (m) Species Min. depth (m) Max. depth (m) Astreopora gracilis 5 15 Acropora lokani 8 25 Heliofungia fralinae 3 27 Agaricia grahamae 20 115 Some scientists have suggested that as ocean temperatures rise, many fish and corals found in the shallow zone (less than 30 meters below the surface) could take refuge in the cooler, darker mesophotic (30 to 150 meters below the surface). However, it isn’t clear that all such species will be able to tolerate mesophotic conditions. In 2018, Luiz Rocha and colleagues studied stony corals in the two zones in Caribbean and Indo - Pacific waters. Based on the depths at which those corals are now found, the species that seems best suited to a full migration to the mesophotic zone is",
+    "prompt": "Which choice most effectively uses data from the table to complete the statement? the point where the shallow zone and mesophotic zone meet. shallow zone and relatively deep in the mesophotic zone. shallowest of those listed. depths in the shallow zone.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Acropora lokani, because its maximum depth is closest to the point where the shallow zone and mesophotic zone meet."
+      },
+      {
+        "id": "B",
+        "text": "Agaricia grahamae, because it’s already found in the shallow zone and relatively deep in the mesophotic zone."
+      },
+      {
+        "id": "C",
+        "text": "Astreopora gracilis, because its minimum depth isn’t the shallowest of those listed."
+      },
+      {
+        "id": "D",
+        "text": "Heliofungia fralinae, because it’s found at a wide range of depths in the shallow zone."
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26b-rw2-q09",
+    "section": "RW",
+    "domain": "Information & Ideas",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 2 #9",
+    "passage": "US Honey Bee Specimen Lineages and Haplotypes State African % North Med. West Med. Haplotypes % % Vermont 4.5 95.5 0 C1, C2j, C2c, C2d, C3 C1, C2j, C2c, C2d, C3, Louisiana 25 75 0 A1c Oregon 0 100 0 C1, C2j, C2d California 0 94.6 5.4 C1, C2j, C2d The ability of honey bee populations to tolerate disease, predation, and environmental changes — which is important given bees’ crucial role in pollination — is supported by healthy genetic diversity in those populations. Mohamed Alburaki, Yanping Chen, and colleagues analyzed a large sample of honey bees (Apis mellifera L.) collected from most US states, assessing mitochondrial DNA markers to identify three maternal evolutionary lineages — North Mediterranean, West Mediterranean, and African — and the distinct haplotypes (inherited DNA variants) associated with each. A student asserts that if the data in the table are broadly representative, the researchers’ findings suggest that",
+    "prompt": "Which choice most effectively uses data from the table to complete the student's conclusion? stressors because they are overwhelmingly dominated by a single lineage and there is extensive recurrence of the same haplotypes across locations. recently begun to increase because there are haplotypes recorded that are not yet ubiquitous across states. bee populations because they confer resistance to a broader range of stressors than haplotypes limited to regional populations do. diminish, the overall genetic diversity of US honey bee populations will remain stable or increase because of the distribution of haplotypes.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "US honey bee populations may be vulnerable to stressors because they are overwhelmingly dominated by a single lineage and there is extensive recurrence of the same haplotypes across locations."
+      },
+      {
+        "id": "B",
+        "text": "the genetic diversity of US honey bee populations has recently begun to increase because there are haplotypes recorded that are not yet ubiquitous across states."
+      },
+      {
+        "id": "C",
+        "text": "certain haplotypes are prevalent throughout US honey bee populations because they confer resistance to a broader range of stressors than haplotypes limited to regional populations do."
+      },
+      {
+        "id": "D",
+        "text": "even as lineages with minimal representation continue to diminish, the overall genetic diversity of US honey bee populations will remain stable or increase because of the distribution of haplotypes."
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26b-rw2-q10",
+    "section": "RW",
+    "domain": "Information & Ideas",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 2 #10",
+    "passage": "Monthly Temperatures and Wing Centroid Sizes of Fruit Fly Specimens Month High °F Low °F Male (mm) Female (mm) June 80 56 2.01 2.31 October 67 44 1.98 2.29 July 87 62 2.02 2.31 May 73 50 1.98 2.27 Drosophila (fruit flies) have generation times of 10 - 12 days, so seasonal changes in humidity and other environmental conditions can drive seasonal fluctuations in chromosome rearrangements in species such as D. robusta and D. subobscura. Drosophila body size (for which centroid size serves as a proxy measure) correlates with reproductive fitness. Banu Sebnem Onder and Cansu Fidan Aksoy measured the wing sizes of members of a D. melanogaster population in Yesiléz, Turkey, that were collected monthly between May and October over three years. Their research suggests that Drosophila collected in relatively warmer months should tend to have greater reproductive fitness, as is illustrated by the finding that ______",
+    "prompt": "Which choice most effectively uses data from the table to complete the assertion? larger than the average male wing centroid size in all four months in the table. than in October. than in May. July but was 2.31 mm in June.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "the average female wing centroid size was consistently larger than the average male wing centroid size in all four months in the table."
+      },
+      {
+        "id": "B",
+        "text": "the average male wing centroid size was larger in July than in October."
+      },
+      {
+        "id": "C",
+        "text": "the average monthly low temperature was higher in June than in May."
+      },
+      {
+        "id": "D",
+        "text": "the average female wing centroid size was 2.02 mm in July but was 2.31 mm in June."
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26b-rw2-q11",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 2 #11",
+    "passage": "Soil thawing in Alaska has been accelerating, potentially enabling increased carbon dioxide (CO ₂ ) absorption through greater productivity of Port Clarence Indian paintbrush (Castilleja caudata) plants and other vegetation, but also potentially enabling increased CO ₂ output through greater heterotrophic respiration (CO ₂ generated by the activity of soil microorganisms). Hydrologist Yonghong Yi and her colleagues modeled seasonal changes in net CO ₂ in a landscape grid of 1 - square - kilometer (km²) cells and aga in in a grid of 10 km² cells, which are finer resolutions than most models of net CO ₂ have achieved. The researchers concluded that variations in the landscape may affect net CO ₂ in ways that most models are too coarse to capture.",
+    "prompt": "Which finding from the researchers’ study, if true, would most directly support the researchers’ conclusion? heterotrophic respiration were modeled using a grid of 1 km² cells, much more data were generated than when seasonal fluxes were modeled using a grid of 10 km² cells, though the two models reported identical net CO ₂ . found for summer months than for winter months when modeled using either a grid of 1 km² cells or a grid of 10 km² cells. for autumn months when modeled using a grid of 1 km² cells than when modeled using a grid of 10 km² cells. heterotrophic respiration and CO ₂ absorption by C. caudata and other plant species were found when modeled using either a grid of 1 km² cells or a grid of 10 km² cells.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "When seasonal fluxes in average CO ₂ absorption and heterotrophic respiration were modeled using a grid of 1 km² cells, much more data were generated than when seasonal fluxes were modeled using a grid of 10 km² cells, though the two models reported identical net CO ₂ ."
+      },
+      {
+        "id": "B",
+        "text": "Higher average heterotrophic respiration rates were found for summer months than for winter months when modeled using either a grid of 1 km² cells or a grid of 10 km² cells."
+      },
+      {
+        "id": "C",
+        "text": "Lower average heterotrophic respiration rates were found for autumn months when modeled using a grid of 1 km² cells than when modeled using a grid of 10 km² cells."
+      },
+      {
+        "id": "D",
+        "text": "No correlations between seasonal variations in average heterotrophic respiration and CO ₂ absorption by C. caudata and other plant species were found when modeled using either a grid of 1 km² cells or a grid of 10 km² cells."
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
+  },
+  {
+    "id": "nov26b-rw2-q12",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 2 #12",
+    "passage": "Variously, researchers have closely examined obsidian artifacts to map ancient economic and cultural exchange routes, as in David V. Burley and colleagues’ 2011 study, or to glean aspects of cultural identity, as in Dennis Ogburn and colleagues’ 2009 study. Studies of the Malia archaeological site on the Mediterranean island of Crete have shown that significant changes to building styles — changes consistent with an influx of people from another culture elsewhere in the Mediterranean — occurred from the Middle Bronze Age to the Late Bronze Age. In a 2022 study, however, Tristan and Vassilis Kilikoglou found that obsidian - production methods at Malia stayed remarkably consistent during this architectural transition, which they interpret as indicative of local cultural continuity in the Middle and Late Bronze Ages.",
+    "prompt": "Which finding, if true, would most directly weaken Carter and Kilikoglou's argument? have not been linked to changes in obsidian - object production methods in other Mediterranean cultures during the Middle and Late Bronze Ages. during the Middle and Late Bronze Ages were also used by some other Mediterranean cultures in the period. common among other Mediterranean cultures during the Middle and Late Bronze Ages was more efficient than the method used at Malia. transported to Crete from the same source elsewhere in the Mediterranean throughout the Middle and Late Bronze Ages.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Changes to buildings like those that occurred at Malia have not been linked to changes in obsidian - object production methods in other Mediterranean cultures during the Middle and Late Bronze Ages."
+      },
+      {
+        "id": "B",
+        "text": "The methods used to produce obsidian objects at Malia during the Middle and Late Bronze Ages were also used by some other Mediterranean cultures in the period."
+      },
+      {
+        "id": "C",
+        "text": "The obsidian - object production method that was most common among other Mediterranean cultures during the Middle and Late Bronze Ages was more efficient than the method used at Malia."
+      },
+      {
+        "id": "D",
+        "text": "The obsidian used to produce objects at Malia was transported to Crete from the same source elsewhere in the Mediterranean throughout the Middle and Late Bronze Ages."
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26b-rw2-q13",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 2 #13",
+    "passage": "Corinne Dale is among several scholars of medieval literature who have embraced ecocriticism, a methodology that examines the relationship between literature and the environment, often in the service of environmental advocacy. Dale argues, for instance, that early English riddles, whose speakers are nonhuman entities (e.g., animals, natural phenomena, etc.) recounting their interactions with humans, are especially ripe for ecocritical interpretations. Noting the vast cultural gulf that separates us from medieval people, however, other scholars caution that this methodology risks imposing on these texts modern values that would likely have been unthinkable to their creators. Ecocriticism of early English riddles seeking to effectively assuage this concern would thus need to ______",
+    "prompt": "Which choice most logically completes the text? ethic to the riddles can be corroborated by attitudes toward the natural world as they are reflected in other documents from the period. world from the perspective of nonhuman entities fundamentally differs from most depictions of nature found in other literary genres from the period. details that medieval attitudes toward the natural world were more heterogeneous than is commonly supposed. of the natural world as they are conveyed in the riddles may be of particular relevance to the aims of modern environmental advocates.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "ensure that interpretations attributing an environmental ethic to the riddles can be corroborated by attitudes toward the natural world as they are reflected in other documents from the period."
+      },
+      {
+        "id": "B",
+        "text": "demonstrate that the riddles’ presentation of the natural world from the perspective of nonhuman entities fundamentally differs from most depictions of nature found in other literary genres from the period."
+      },
+      {
+        "id": "C",
+        "text": "illustrate through close attention to the riddles’ textual details that medieval attitudes toward the natural world were more heterogeneous than is commonly supposed."
+      },
+      {
+        "id": "D",
+        "text": "avoid prioritizing arguments positing that historical views of the natural world as they are conveyed in the riddles may be of particular relevance to the aims of modern environmental advocates."
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26b-rw2-q14",
+    "section": "RW",
+    "domain": "Craft & Structure",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 2 #14",
+    "passage": "Artificial intelligence (AI) technology is increasingly prevalent in online marketing, largely in the form of autonomously operating algorithms that make use of extensive collections of data about individuals’ behavior to generate highly personalized advertisements in real time. In a recent survey of college students’ attitudes toward AI marketing, researchers found that respondents expressed little concern about AI marketing technology in general but expressed a high degree of concern about the collection and use of personal data (be it their own or other people's). Since machine learning on immense troves of such data is intrinsic to the functionality of AI marketing tools, this discrepancy suggests that ______",
+    "prompt": "Which choice most logically completes the text? representative of the general population with regard to attitudes toward AI marketing technology. general may be a result of the respondents having a limited understanding of how that technology works. use of personal data in the abstract but are uncomfortable with their own data being collected and used. influence respondents’ attitudes more than do the potential benefits of that technology.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "the college students included in the survey may not be representative of the general population with regard to attitudes toward AI marketing technology."
+      },
+      {
+        "id": "B",
+        "text": "respondents’ attitudes toward AI marketing technology in general may be a result of the respondents having a limited understanding of how that technology works."
+      },
+      {
+        "id": "C",
+        "text": "respondents have little concern about the collection and use of personal data in the abstract but are uncomfortable with their own data being collected and used."
+      },
+      {
+        "id": "D",
+        "text": "the potential drawbacks of AI marketing technology influence respondents’ attitudes more than do the potential benefits of that technology."
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26b-rw2-q15",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 2 #15",
+    "passage": "The Nimatron, an electro - mechanical machine devised by physicist Edward Condon for an exhibit at the 1939 - 1940 World's Fair, was designed to play the mathematical game Nim against human opponents. Condon only later recognized potential applications for the machine's capacity to store digital ______ he viewed the Nimatron as merely an amusing novelty.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "information; at the time,"
+      },
+      {
+        "id": "B",
+        "text": "information at the time,"
+      },
+      {
+        "id": "C",
+        "text": "information, at the time,"
+      },
+      {
+        "id": "D",
+        "text": "information, at the time"
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26b-rw2-q16",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 2 #16",
+    "passage": "Al - Muwatta of Imam Malik is one of the hundreds of thousands of manuscripts that have survived from roughly the sixteenth century to the present ______ being passed down through private libraries in the city of Timbuktu, Mali. Many of these manuscripts can be found at the Ahmad Boularaf Library.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "day; by"
+      },
+      {
+        "id": "B",
+        "text": "day by,"
+      },
+      {
+        "id": "C",
+        "text": "day by"
+      },
+      {
+        "id": "D",
+        "text": "day. By"
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
+  },
+  {
+    "id": "nov26b-rw2-q17",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 2 #17",
+    "passage": "In the nineteenth century, new machines dramatically improved the rate of production and overall quality of manufactured bricks. Steam - powered equipment could produce thousands of bricks hourly, transforming work that was once done entirely by hand. Due to their superior molding tools and more consistent pressing ______ machines enabled brickyards that adopted them to create stronger, more uniform products.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "techniques. These"
+      },
+      {
+        "id": "B",
+        "text": "techniques, these"
+      },
+      {
+        "id": "C",
+        "text": "techniques; these"
+      },
+      {
+        "id": "D",
+        "text": "techniques — these"
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26b-rw2-q18",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 2 #18",
+    "passage": "The traveling art installation Mathemalchemy is bringing together mathematicians and artists from across North America. This interdisciplinary approach — integrating mathematical knowledge with artistic disciplines like fiber arts and ceramics — ______ invaluable, enabling the team to create an immersive installation that neither group could have developed alone.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "has proved"
+      },
+      {
+        "id": "B",
+        "text": "proving"
+      },
+      {
+        "id": "C",
+        "text": "are proving"
+      },
+      {
+        "id": "D",
+        "text": "have proved"
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26b-rw2-q19",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 2 #19",
+    "passage": "Set in the Ottoman Empire in the 1500s, Orhan Pamuk’s 1998 novel My Name Is Red shifts between the perspectives of no fewer than twenty - one different first person narrators. Each one — including the color red; artists nicknamed Black, Butterfly, and Stork; and drawings of animals and objects — ______ to the novel's complex portrayal of the nature of art.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "contributes"
+      },
+      {
+        "id": "B",
+        "text": "contributing"
+      },
+      {
+        "id": "C",
+        "text": "contribute"
+      },
+      {
+        "id": "D",
+        "text": "are contributing"
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26b-rw2-q20",
+    "section": "RW",
+    "domain": "Standard English Conventions",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 2 #20",
+    "passage": "To manage inventory and track asset movement, museums often equip artworks with radio frequency identification (RFID) tags, which contain information accessible only when the tags are scanned by RFID readers. An RFID tag ______ an internal power source that would enable autonomous transmission of information relies on an electromagnetic signal emitted by an RFID reader to power the data exchange.",
+    "prompt": "Which choice completes the text so that it conforms to the conventions of Standard English?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "lacks"
+      },
+      {
+        "id": "B",
+        "text": "lacking"
+      },
+      {
+        "id": "C",
+        "text": "lacked"
+      },
+      {
+        "id": "D",
+        "text": "can lack"
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26b-rw2-q21",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 2 #21",
+    "passage": "When using summer grape for dyeing cloth, textile artists first soak it in water to release its color. Next, they add the cloth to the dyebath and simmer it for hours, perhaps even days. ______ they remove the cloth from the dyebath, revealing that the cloth has turned a vibrant blue color.",
+    "prompt": "Which choice completes the text with the most logical transition?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "However,"
+      },
+      {
+        "id": "B",
+        "text": "Finally,"
+      },
+      {
+        "id": "C",
+        "text": "Therefore,"
+      },
+      {
+        "id": "D",
+        "text": "Actually,"
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26b-rw2-q22",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 2 #22",
+    "passage": "In his exhibition Mother Tongue at Sundaram Tagore Gallery, Vietnamese American artist Kenny Nguyen employs innovative techniques to transform simple materials into complex visual experiences in his tapestries. ______ rather than applying paint directly to canvas in a conventional manner, Nguyen begins with diaphanous white silk that he tears into strips, soaks in colored streaks of paint, and then layers onto raw canvas to create mesmerizing wave formations.",
+    "prompt": "Which choice completes the text with the most logical transition?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Consequently,"
+      },
+      {
+        "id": "B",
+        "text": "Furthermore,"
+      },
+      {
+        "id": "C",
+        "text": "Nevertheless,"
+      },
+      {
+        "id": "D",
+        "text": "For instance,"
+      }
+    ],
+    "answer": "D",
+    "explanation": "Correct answer: D."
+  },
+  {
+    "id": "nov26b-rw2-q23",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 2 #23",
+    "passage": "Photonics expert Mo Li claims that because quasiparticles called excitons are charge neutral, they would resist energy if used to transport data in circuits, greatly improving circuit efficiency. ______ in the absence of any other force, neutral excitons wouldn't move at all (because they'd resist the current’s pull); knowing this, Li plans to use sound waves to move the excitons.",
+    "prompt": "Which choice completes the text with the most logical transition?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "That is,"
+      },
+      {
+        "id": "B",
+        "text": "In addition,"
+      },
+      {
+        "id": "C",
+        "text": "Granted,"
+      },
+      {
+        "id": "D",
+        "text": "For example,"
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
+  },
+  {
+    "id": "nov26b-rw2-q24",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 2 #24",
+    "passage": "If you could travel in a spaceship to Pandia, one of Jupiter’s many moons, you'd find a moon with a prograde orbit. This means that Pandia orbits Jupiter in the same direction that Jupiter rotates on its axis. ______ at Isonoe, another Jovian moon, you'd find an example of a retrograde orbit, with the moon revolving around Jupiter in the opposite direction.",
+    "prompt": "Which choice completes the text with the most logical transition?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "For example,"
+      },
+      {
+        "id": "B",
+        "text": "In other words,"
+      },
+      {
+        "id": "C",
+        "text": "Specifically,"
+      },
+      {
+        "id": "D",
+        "text": "Elsewhere,"
+      }
+    ],
+    "answer": "D",
+    "explanation": "Correct answer: D."
+  },
+  {
+    "id": "nov26b-rw2-q25",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 2 #25",
+    "passage": "While researching a topic, a student has taken the following notes: e Uzbek is a language in the Turkic language family. e In Uzbek, a noun takes a different form when that noun functions as a location in a sentence. * The Uzbek noun xona (room) is combined with the locative suffix - da to become the locative noun (in the room). • Danish is a language in the Germanic language family. • In Danish, nouns do not change form to indicate location. • In Danish, nouns used as a location must be indicated by prepositions such as i (in) or pa (on).",
+    "prompt": "The student wants to emphasize a difference between Uzbek and Danish nouns. Which choice most effectively uses relevant information from the notes to accomplish this goal? this Turkic language belongs to a different language family than Danish does. noun, but in Danish, the noun is unchanged and a preposition is used. as a location, as the language belongs to the Turkic family; Danish, however, belongs to the Germanic family. families; the former is in the Turkic family, while the latter is a Germanic language.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Though nouns in Uzbek change form to indicate location, this Turkic language belongs to a different language family than Danish does."
+      },
+      {
+        "id": "B",
+        "text": "To indicate location in Uzbek, a suffix is appended to a noun, but in Danish, the noun is unchanged and a preposition is used."
+      },
+      {
+        "id": "C",
+        "text": "In Uzbek, nouns take a different form when they function as a location, as the language belongs to the Turkic family; Danish, however, belongs to the Germanic family."
+      },
+      {
+        "id": "D",
+        "text": "Uzbek and Danish belong to two distinct language families; the former is in the Turkic family, while the latter is a Germanic language."
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26b-rw2-q26",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 2 #26",
+    "passage": "While researching a topic, a student has taken the following notes: • Alexei Y. Smirnov is a Russian particle physicist. • Particle physicists study subatomic particles. • Neutrinos are some of the least understood subatomic particles. • Neutrinos were first discovered in the mid - twentieth century. * Smirnov is known for his research on neutrino oscillations. The student wants to provide an example of a particle physicist whose research focuses on neutrinos. Which choice most effectively uses relevant information from",
+    "prompt": "the notes to accomplish this goal? example — particle physicists can learn more about neutrinos. physicists are still trying to understand. the work particle physicists do to advance our understanding of subatomic particles. research on neutrino oscillations.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "By studying neutrino oscillations — to name just one example — particle physicists can learn more about neutrinos."
+      },
+      {
+        "id": "B",
+        "text": "Neutrinos are a type of subatomic particle that particle physicists are still trying to understand."
+      },
+      {
+        "id": "C",
+        "text": "The research done on neutrino oscillations exemplifies the work particle physicists do to advance our understanding of subatomic particles."
+      },
+      {
+        "id": "D",
+        "text": "Particle physicist Alexei Y. Smirnov is known for his research on neutrino oscillations."
+      }
+    ],
+    "answer": "D",
+    "explanation": "Correct answer: D."
+  },
+  {
+    "id": "nov26b-rw2-q27",
+    "section": "RW",
+    "domain": "Expression of Ideas",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • RW Module 2 #27",
+    "passage": "While researching a topic, a student has taken the following notes: A 2022 study analyzed geotagged social media posts to assess the effect of parks on happiness in 25 US cities. • Ahappiness benefit for each city’s parks was calculated based on the difference in frequencies of words associated with happiness for posts made in parks and posts made elsewhere. 1% of the 570,157 posts analyzed from Washington, DC, were made in parks. Washington’s park benefit was greater than 0 but less than the all - city average of 0.10. 8% of the 1,130,611 posts analyzed from Chicago, Illinois, were made in parks. Chicago’s park happiness benefit was greater than the all - city average. The student wants to indicate a difference in the geotagging data from Chicago and Washington. Which choice most effectively uses relevant information from",
+    "prompt": "the notes to accomplish this goal? percentage of posts made in parks. Washington was between 0 and 0.10. this was not true of Washington’s parks, the site of 13.1% of the city’s posts. media posts analyzed from Washington were made in parks; by comparison, Chicago's in - park posts showed an above - average happiness benefit.",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Compared to Chicago, Washington had a greater percentage of posts made in parks."
+      },
+      {
+        "id": "B",
+        "text": "Based on 570,157 posts, the park happiness benefit of Washington was between 0 and 0.10."
+      },
+      {
+        "id": "C",
+        "text": "While Chicago's parks had a positive happiness benefit, this was not true of Washington’s parks, the site of 13.1% of the city’s posts."
+      },
+      {
+        "id": "D",
+        "text": "A relatively small percentage of the geotagged social media posts analyzed from Washington were made in parks; by comparison, Chicago's in - park posts showed an above - average happiness benefit."
+      }
+    ],
+    "answer": "D",
+    "explanation": "Correct answer: D."
+  },
+  {
+    "id": "nov26b-math1-q01",
+    "section": "MATH",
+    "domain": "Geometry & Trigonometry",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • Math Module 1 #1",
+    "prompt": "The lengths of two sides of a triangle are 6 centimeters and 8 centimeters. If its perimeter is 18 centimeters, what is the length of the third side?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "2"
+      },
+      {
+        "id": "B",
+        "text": "4"
+      },
+      {
+        "id": "C",
+        "text": "14"
+      },
+      {
+        "id": "D",
+        "text": "48"
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26b-math1-q02",
+    "section": "MATH",
+    "domain": "Problem-Solving & Data Analysis",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • Math Module 1 #2",
+    "prompt": "x = 7; y = x² + 5. The graphs of the given equations intersect at (x, y). What is the value of y?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "−2"
+      },
+      {
+        "id": "B",
+        "text": "14"
+      },
+      {
+        "id": "C",
+        "text": "25"
+      },
+      {
+        "id": "D",
+        "text": "54"
+      }
+    ],
+    "answer": "D",
+    "explanation": "Correct answer: D."
+  },
+  {
+    "id": "nov26b-math1-q04",
+    "section": "MATH",
+    "domain": "Algebra",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • Math Module 1 #4",
+    "prompt": "If y = 70 + x, what is y when x = 5?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "−65"
+      },
+      {
+        "id": "B",
+        "text": "10"
+      },
+      {
+        "id": "C",
+        "text": "75"
+      },
+      {
+        "id": "D",
+        "text": "350"
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
+  },
+  {
+    "id": "nov26b-math1-q05",
+    "section": "MATH",
+    "domain": "Algebra",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • Math Module 1 #5",
+    "prompt": "Dominique has spent $118 on office supplies this month and wants her total spending on office supplies to remain at or below a budget of $274. What is the maximum additional amount, in dollars, that she can spend?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "$118"
+      },
+      {
+        "id": "B",
+        "text": "$156"
+      },
+      {
+        "id": "C",
+        "text": "$274"
+      },
+      {
+        "id": "D",
+        "text": "$392"
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26b-math1-q07",
+    "section": "MATH",
+    "domain": "Geometry & Trigonometry",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • Math Module 1 #7",
+    "prompt": "A rectangle is 9 centimeters wide and 40 centimeters long. What is its area, in square centimeters?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "9"
+      },
+      {
+        "id": "B",
+        "text": "31"
+      },
+      {
+        "id": "C",
+        "text": "49"
+      },
+      {
+        "id": "D",
+        "text": "360"
+      }
+    ],
+    "answer": "D",
+    "explanation": "Correct answer: D."
+  },
+  {
+    "id": "nov26b-math1-q10",
+    "section": "MATH",
+    "domain": "Advanced Math",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • Math Module 1 #10",
+    "prompt": "For the function f, the table gives four values of x and their corresponding values of f(x). x: 1, 2, 3, 4; f(x): 2,000, 400, 80, 16. Which of the following could describe f?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Decreasing exponential"
+      },
+      {
+        "id": "B",
+        "text": "Increasing exponential"
+      },
+      {
+        "id": "C",
+        "text": "Decreasing linear"
+      },
+      {
+        "id": "D",
+        "text": "Increasing linear"
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26b-math1-q11",
+    "section": "MATH",
+    "domain": "Problem-Solving & Data Analysis",
+    "difficulty": "MEDIUM",
+    "format": "GRID_IN",
+    "source": "November 2026 Ver B • Math Module 1 #11",
+    "prompt": "6, 10, 19, 6, 8, 9, 8 What is the median of the data set shown?",
+    "answer": "8",
+    "explanation": "Correct answer: 8."
+  },
+  {
+    "id": "nov26b-math1-q12",
+    "section": "MATH",
+    "domain": "Algebra",
+    "difficulty": "MEDIUM",
+    "format": "GRID_IN",
+    "source": "November 2026 Ver B • Math Module 1 #12",
+    "prompt": "−19x² − 18x + 1 = 0. What is the negative solution of the equation?",
+    "answer": "-1",
+    "explanation": "Correct answer: -1."
+  },
+  {
+    "id": "nov26b-math1-q19",
+    "section": "MATH",
+    "domain": "Algebra",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • Math Module 1 #19",
+    "prompt": "9x + y = 16 36x + 4y = 64 How many solutions does the given system of equations have?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Exactly one"
+      },
+      {
+        "id": "B",
+        "text": "Exactly two"
+      },
+      {
+        "id": "C",
+        "text": "Infinitely many"
+      },
+      {
+        "id": "D",
+        "text": "Zero"
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
+  },
+  {
+    "id": "nov26b-math1-q21",
+    "section": "MATH",
+    "domain": "Geometry & Trigonometry",
+    "difficulty": "HARD",
+    "format": "GRID_IN",
+    "source": "November 2026 Ver B • Math Module 1 #21",
+    "prompt": "A right square pyramid has height 12 inches and volume 196 cubic inches. What is the perimeter, in inches, of one of its square bases?",
+    "answer": "28",
+    "explanation": "Correct answer: 28."
+  },
+  {
+    "id": "nov26b-math1-q22",
+    "section": "MATH",
+    "domain": "Algebra",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • Math Module 1 #22",
+    "prompt": "(x + 2)² + 4(x + 2) + 4 = 0 How many distinct real solutions does the equation have?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Exactly one"
+      },
+      {
+        "id": "B",
+        "text": "Exactly two"
+      },
+      {
+        "id": "C",
+        "text": "Infinitely many"
+      },
+      {
+        "id": "D",
+        "text": "Zero"
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26b-math2-q03",
+    "section": "MATH",
+    "domain": "Algebra",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • Math Module 2 #3",
+    "prompt": "If f(x) = x + 3 and g(x) = 3x, what is 5f(2) − g(2)?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "−1"
+      },
+      {
+        "id": "B",
+        "text": "7"
+      },
+      {
+        "id": "C",
+        "text": "15"
+      },
+      {
+        "id": "D",
+        "text": "19"
+      }
+    ],
+    "answer": "D",
+    "explanation": "Correct answer: D."
+  },
+  {
+    "id": "nov26b-math2-q04",
+    "section": "MATH",
+    "domain": "Algebra",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • Math Module 2 #4",
+    "prompt": "f(x) = (3x − 5)² and g(x) = 3(3x + 6). Which expression is equivalent to f(x) + g(x)?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "9x² − 21x + 7"
+      },
+      {
+        "id": "B",
+        "text": "9x² − 21x + 43"
+      },
+      {
+        "id": "C",
+        "text": "9x² + 39x + 7"
+      },
+      {
+        "id": "D",
+        "text": "27x² − 6x + 43"
+      }
+    ],
+    "answer": "B",
+    "explanation": "Correct answer: B."
+  },
+  {
+    "id": "nov26b-math2-q06",
+    "section": "MATH",
+    "domain": "Algebra",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • Math Module 2 #6",
+    "prompt": "(2x − 4)(x − 9)(x − 6) = 0 What is the sum of the solutions to the given equation?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "−19"
+      },
+      {
+        "id": "B",
+        "text": "−17"
+      },
+      {
+        "id": "C",
+        "text": "17"
+      },
+      {
+        "id": "D",
+        "text": "19"
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
+  },
+  {
+    "id": "nov26b-math2-q07",
+    "section": "MATH",
+    "domain": "Geometry & Trigonometry",
+    "difficulty": "EASY",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • Math Module 2 #7",
+    "prompt": "A circle in the xy - plane has center (7, 1) and radius 9. Which equation represents this circle?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "(x + 7)² + (y + 1)² = 81"
+      },
+      {
+        "id": "B",
+        "text": "(x + 7)² + (y + 1)² = 9"
+      },
+      {
+        "id": "C",
+        "text": "(x − 7)² + (y − 1)² = 81"
+      },
+      {
+        "id": "D",
+        "text": "(x − 7)² + (y − 1)² = 9"
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
+  },
+  {
+    "id": "nov26b-math2-q08",
+    "section": "MATH",
+    "domain": "Algebra",
+    "difficulty": "MEDIUM",
+    "format": "GRID_IN",
+    "source": "November 2026 Ver B • Math Module 2 #8",
+    "prompt": "What value of t satisfies 0.7t − 0.41 = 7(t − 0.001) + 1.3?",
+    "answer": "-0.27",
+    "explanation": "Correct answer: -0.27."
+  },
+  {
+    "id": "nov26b-math2-q09",
+    "section": "MATH",
+    "domain": "Algebra",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • Math Module 2 #9",
+    "prompt": "6x + y = 19 42x + 7y = 133 How many solutions does the given system of equations have?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "Exactly one"
+      },
+      {
+        "id": "B",
+        "text": "Exactly two"
+      },
+      {
+        "id": "C",
+        "text": "Infinitely many"
+      },
+      {
+        "id": "D",
+        "text": "Zero"
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
+  },
+  {
+    "id": "nov26b-math2-q10",
+    "section": "MATH",
+    "domain": "Geometry & Trigonometry",
+    "difficulty": "MEDIUM",
+    "format": "GRID_IN",
+    "source": "November 2026 Ver B • Math Module 2 #10",
+    "prompt": "In the xy - plane, line j passes through (0, 0) and is parallel to y = 6x + 3. If line j passes through (5, d), what is d?",
+    "answer": "30",
+    "explanation": "Correct answer: 30."
+  },
+  {
+    "id": "nov26b-math2-q13",
+    "section": "MATH",
+    "domain": "Geometry & Trigonometry",
+    "difficulty": "MEDIUM",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • Math Module 2 #13",
+    "prompt": "In triangle PQR, PQ = 124 and QR = 126. Which of the following could NOT be the length of PR?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "2"
+      },
+      {
+        "id": "B",
+        "text": "3"
+      },
+      {
+        "id": "C",
+        "text": "124"
+      },
+      {
+        "id": "D",
+        "text": "125"
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26b-math2-q14",
+    "section": "MATH",
+    "domain": "Geometry & Trigonometry",
+    "difficulty": "MEDIUM",
+    "format": "GRID_IN",
+    "source": "November 2026 Ver B • Math Module 2 #14",
+    "prompt": "Trapezoid ABCD is similar to trapezoid PQRS. Each side of PQRS is 5 times its corresponding side of ABCD. If ABCD has area 54 square centimeters, what is the area of PQRS?",
+    "answer": "1350",
+    "explanation": "Correct answer: 1350."
+  },
+  {
+    "id": "nov26b-math2-q16",
+    "section": "MATH",
+    "domain": "Algebra",
+    "difficulty": "HARD",
+    "format": "GRID_IN",
+    "source": "November 2026 Ver B • Math Module 2 #16",
+    "prompt": "If x > 0 and (5x + 4)² − 14(5x + 4) + 49 = 0, what is x?",
+    "answer": "0.6",
+    "explanation": "Correct answer: 0.6."
+  },
+  {
+    "id": "nov26b-math2-q20",
+    "section": "MATH",
+    "domain": "Geometry & Trigonometry",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • Math Module 2 #20",
+    "prompt": "In 2022, the American spadefoot toad population in an area was estimated to be 20% more than in 2021; in 2023, it was estimated to be 18% more than in 2022. The population was t times as much in 2021 as in 2023. Which value is closest to t?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "0.706"
+      },
+      {
+        "id": "B",
+        "text": "0.725"
+      },
+      {
+        "id": "C",
+        "text": "1.380"
+      },
+      {
+        "id": "D",
+        "text": "1.416"
+      }
+    ],
+    "answer": "A",
+    "explanation": "Correct answer: A."
+  },
+  {
+    "id": "nov26b-math2-q21",
+    "section": "MATH",
+    "domain": "Geometry & Trigonometry",
+    "difficulty": "HARD",
+    "format": "MCQ",
+    "source": "November 2026 Ver B • Math Module 2 #21",
+    "prompt": "Which of the following equations, where a is a constant less than 0, represents a circle in the xy - plane that intersects the line x = 8 at exactly one point?",
+    "choices": [
+      {
+        "id": "A",
+        "text": "(x − a)² + (y − 8)² = 25"
+      },
+      {
+        "id": "B",
+        "text": "(x − 8)² + (y − a)² = 25"
+      },
+      {
+        "id": "C",
+        "text": "(x − 3)² + (y − 12a)² = 25"
+      },
+      {
+        "id": "D",
+        "text": "(x − 12a)² + (y − 3)² = 25"
+      }
+    ],
+    "answer": "C",
+    "explanation": "Correct answer: C."
   }
 ]

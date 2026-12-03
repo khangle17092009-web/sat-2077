@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Clock, FileCheck2, Play, Terminal } from 'lucide-react';
+import { Clock, FileCheck2, Play, Shuffle, Terminal } from 'lucide-react';
 import { useApp } from '../../store/AppContext';
 import type { ExamAttempt } from '../../types/sat';
 import { CyberPanel } from '../../components/ui/CyberPanel';
 import { CyberButton } from '../../components/ui/CyberButton';
+import { BillboardHeader } from '../../components/ui/BillboardHeader';
 import { ExamRunner } from './ExamRunner';
 import { ExamReport } from './ExamReport';
 
@@ -20,6 +21,7 @@ export function SimulationModule() {
   } = useApp();
 
   const [viewingAttempt, setViewingAttempt] = useState<ExamAttempt | null>(null);
+  const [shuffleQuestions, setShuffleQuestions] = useState(false);
 
   const questionsById = useMemo(
     () => new Map(questions.map((q) => [q.id, q])),
@@ -34,8 +36,10 @@ export function SimulationModule() {
   if (activeExam) {
     return (
       <ExamRunner
+        key={activeExam.id}
         exam={activeExam}
         questionsById={questionsById}
+        initialShuffleQuestions={shuffleQuestions}
         onAbort={exitExam}
         onComplete={(attempt, wrongItems) => {
           recordExamAttempt(attempt, wrongItems);
@@ -64,15 +68,28 @@ export function SimulationModule() {
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-white/10 pb-4">
-        <div className="font-mono text-xs text-[#00F0FF]">// BLUEBOOK SIMULATION ENGINE</div>
-        <h1 className="hud-display mt-1 text-2xl font-extrabold text-white sm:text-3xl">
-          SIMULATION // EXAM
-        </h1>
-        <p className="mt-1 max-w-prose text-sm text-[#CBD5E1]">
-          Full-length digital SAT simulation in Focus Mode.
-        </p>
-      </div>
+      <BillboardHeader
+        kicker="// BLUEBOOK SIMULATION ENGINE"
+        title="SIMULATION // EXAM"
+        subtitle="Full-length digital SAT simulation in Focus Mode."
+        sticker={shuffleQuestions ? 'SHUFFLE ON' : 'MOCK'}
+        rightSlot={
+          <button
+            type="button"
+            aria-pressed={shuffleQuestions}
+            aria-label="Toggle shuffle questions"
+            onClick={() => setShuffleQuestions((s) => !s)}
+            className={`touch-manipulation inline-flex min-h-[44px] items-center gap-2 rounded-md border px-3.5 py-2 font-mono text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF] ${
+              shuffleQuestions
+                ? 'border-[#00F0FF]/70 bg-[#00F0FF]/15 text-[#00F0FF]'
+                : 'spatial-subcard text-[#CBD5E1] hover:text-white'
+            }`}
+          >
+            <Shuffle className="h-3.5 w-3.5 shrink-0" />
+            <span>SHUFFLE QUESTIONS: {shuffleQuestions ? 'ON' : 'OFF'}</span>
+          </button>
+        }
+      />
 
       {/* Available Exams */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -145,7 +162,7 @@ export function SimulationModule() {
                 <div className="min-w-0">
                   <div className="hud-label text-sm font-bold text-white">{att.examTitle}</div>
                   <div className="mt-0.5 font-mono text-xs text-[#CBD5E1]">
-                    {new Date(att.completedAt).toLocaleString()} • RW {att.rwScaled} | MATH{' '}
+                    {new Date(att.completedAt).toLocaleString('en-US')} • RW {att.rwScaled} | MATH{' '}
                     {att.mathScaled}
                   </div>
                 </div>

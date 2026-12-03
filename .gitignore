@@ -4,3 +4,15 @@ dist/
 .env.local
 .e2e-tmp/
 *.log
+
+# superpowers brainstorm artifacts
+.superpowers/
+
+# local opencode tooling
+.opencode/
+
+# generated E2E reports
+e2e/report-*.json
+
+# scratch import/probe scripts
+scripts/tmp-*.mjs

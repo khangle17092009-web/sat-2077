@@ -74,6 +74,8 @@ export async function answerCurrentDrillQuestion(page, { wantCorrect = true } = 
   const qInfo = await page.evalJs(`(() => {
     const bodyText = document.querySelector('main')?.innerText || '';
     const spr = document.querySelector('#drill-spr-input');
+    const questionId =
+      document.querySelector('main [data-question-id]')?.getAttribute('data-question-id') || '';
     const choiceBtns = [...document.querySelectorAll('main button')].filter((b) => {
       const span = b.querySelector('span');
       return span && /^[A-D]$/.test((span.innerText || '').trim());
@@ -81,20 +83,34 @@ export async function answerCurrentDrillQuestion(page, { wantCorrect = true } = 
     return {
       isGridIn: Boolean(spr),
       bodyText,
+      questionId,
       choices: choiceBtns.map((b) => (b.querySelector('span')?.innerText || '').trim()),
     };
   })()`);
 
-  // Match question in fixture bank (including passage disambiguation when present)
-  const matched = questions.find((q) => {
-    const snippet = q.prompt.replace(/\$/g, '').slice(0, 32).trim();
-    if (!snippet || !qInfo.bodyText.includes(snippet)) return false;
-    if (q.passage) {
-      const passSnippet = q.passage.replace(/\$/g, '').slice(0, 28).trim();
-      return !passSnippet || qInfo.bodyText.includes(passSnippet);
-    }
-    return true;
-  });
+  const normalize = (value) =>
+    String(value || '')
+      .replace(/\\[a-zA-Z]+/g, '')
+      .replace(/[${}\\^_]/g, '')
+      .replace(/[−–]/g, '-')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  const normalizedBody = normalize(qInfo.bodyText);
+
+  // Prefer the stable data-question-id exposed by the study panels; fall back to
+  // KaTeX-normalized text matching for older surfaces.
+  const matched =
+    (qInfo.questionId && questions.find((q) => q.id === qInfo.questionId)) ||
+    questions.find((q) => {
+      const snippet = normalize(q.prompt).slice(0, 32);
+      if (!snippet || !normalizedBody.includes(snippet)) return false;
+      if (q.passage) {
+        const passSnippet = normalize(q.passage).slice(0, 28);
+        return !passSnippet || normalizedBody.includes(passSnippet);
+      }
+      return true;
+    });
 
   if (qInfo.isGridIn) {
     const ans = wantCorrect ? (matched?.answer ?? '110') : '99999';

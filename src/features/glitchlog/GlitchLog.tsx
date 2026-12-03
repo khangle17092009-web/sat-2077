@@ -6,8 +6,10 @@ import {
   ChevronDown,
   ChevronUp,
   Play,
+  RefreshCw,
   RotateCcw,
   ShieldCheck,
+  Shuffle,
   X,
 } from 'lucide-react';
 import { useApp } from '../../store/AppContext';
@@ -16,8 +18,11 @@ import { isAnswerCorrect } from '../../lib/scoring';
 import { SPRING_UI, TAP_SCALE } from '../../lib/motion';
 import { CyberPanel } from '../../components/ui/CyberPanel';
 import { CyberButton } from '../../components/ui/CyberButton';
+import { BillboardHeader } from '../../components/ui/BillboardHeader';
 import { MathText } from '../../components/ui/MathText';
 import { ChoiceBreakdown } from '../../components/ui/ChoiceBreakdown';
+import { QuickWordTrigger, SelectionShardTrigger } from '../../components/ui/SelectionShardTrigger';
+import { shuffleArray } from '../shards/activeRecall/recallUtils';
 import { sfx } from '../../lib/sfx';
 
 const ROOT_CAUSE_TAGS: RootCauseTag[] = [
@@ -38,6 +43,8 @@ export function GlitchLog() {
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
 
   const [drillMode, setDrillMode] = useState(false);
+  const [drillShuffleOn, setDrillShuffleOn] = useState(false);
+  const [shuffledDrillIds, setShuffledDrillIds] = useState<string[]>([]);
   const [drillIdx, setDrillIdx] = useState(0);
   const [drillAnswer, setDrillAnswer] = useState('');
   const [drillFeedback, setDrillFeedback] = useState<'NONE' | 'RIGHT' | 'WRONG'>('NONE');
@@ -66,6 +73,24 @@ export function GlitchLog() {
   );
   const patchedCount = allEntries.length - activeEntries.length;
 
+  const orderedDrillEntries = useMemo(() => {
+    if (!drillShuffleOn) return activeEntries;
+    const byId = new Map(activeEntries.map((x) => [x.entry.questionId, x]));
+    const ordered: typeof activeEntries = [];
+    const seen = new Set<string>();
+    for (const id of shuffledDrillIds) {
+      const item = byId.get(id);
+      if (item) {
+        ordered.push(item);
+        seen.add(id);
+      }
+    }
+    for (const item of activeEntries) {
+      if (!seen.has(item.entry.questionId)) ordered.push(item);
+    }
+    return ordered;
+  }, [drillShuffleOn, activeEntries, shuffledDrillIds]);
+
   const filtered = useMemo(
     () =>
       allEntries.filter(({ entry, question }) => {
@@ -79,15 +104,52 @@ export function GlitchLog() {
   );
 
   const safeDrillIdx =
-    activeEntries.length > 0 ? Math.min(drillIdx, activeEntries.length - 1) : 0;
+    orderedDrillEntries.length > 0 ? Math.min(drillIdx, orderedDrillEntries.length - 1) : 0;
   const activeDrillTarget =
     drillFeedback === 'RIGHT' && solvedSnapshot
       ? solvedSnapshot
-      : activeEntries[safeDrillIdx];
+      : orderedDrillEntries[safeDrillIdx];
+
+  const drillQuickWordContext = activeDrillTarget
+    ? [activeDrillTarget.question.passage, activeDrillTarget.question.prompt]
+        .filter(Boolean)
+        .join(' — ')
+        .slice(0, 280)
+    : undefined;
+  const listQuickWordContext = filtered[0]
+    ? [filtered[0].question.passage, filtered[0].question.prompt]
+        .filter(Boolean)
+        .join(' — ')
+        .slice(0, 280)
+    : undefined;
+
+  const reshuffleDrillEntries = (entries = activeEntries) => {
+    setShuffledDrillIds(shuffleArray(entries.map((x) => x.entry.questionId)));
+    setDrillIdx(0);
+    setDrillAnswer('');
+    setDrillFeedback('NONE');
+    setSolvedSnapshot(null);
+    window.getSelection()?.removeAllRanges();
+  };
+
+  const toggleDrillShuffle = () => {
+    sfx.click();
+    const next = !drillShuffleOn;
+    setDrillShuffleOn(next);
+    if (next) {
+      reshuffleDrillEntries(activeEntries);
+    } else {
+      setDrillIdx(0);
+      setDrillAnswer('');
+      setDrillFeedback('NONE');
+      setSolvedSnapshot(null);
+      window.getSelection()?.removeAllRanges();
+    }
+  };
 
   const handleDrillSubmit = (overrideAnswer?: string) => {
     const candidate = overrideAnswer ?? drillAnswer;
-    const target = activeEntries[safeDrillIdx];
+    const target = orderedDrillEntries[safeDrillIdx];
     if (!target || !candidate.trim()) return;
     const ok = isAnswerCorrect(target.question, candidate);
     setSolvedSnapshot(ok ? target : null);
@@ -105,17 +167,42 @@ export function GlitchLog() {
               DRILL MISTAKES ({activeEntries.length} ACTIVE)
             </h1>
           </div>
-          <CyberButton
-            variant="ghost"
-            onClick={() => {
-              setDrillMode(false);
-              setDrillFeedback('NONE');
-              setDrillAnswer('');
-              setSolvedSnapshot(null);
-            }}
-          >
-            <X className="h-4 w-4" /> EXIT DRILL
-          </CyberButton>
+          <div className="flex flex-wrap items-center gap-2">
+            <QuickWordTrigger sourceContext={drillQuickWordContext} />
+            <CyberButton
+              size="md"
+              variant={drillShuffleOn ? 'primary' : 'ghost'}
+              aria-pressed={drillShuffleOn}
+              onClick={toggleDrillShuffle}
+            >
+              <Shuffle className="h-4 w-4" /> {drillShuffleOn ? 'SHUFFLE: ON' : 'SHUFFLE: OFF'}
+            </CyberButton>
+            {drillShuffleOn && orderedDrillEntries.length > 1 && (
+              <CyberButton
+                size="md"
+                variant="ghost"
+                aria-label="Reshuffle active glitches"
+                onClick={() => {
+                  sfx.click();
+                  reshuffleDrillEntries(activeEntries);
+                }}
+              >
+                <RefreshCw className="h-4 w-4" /> RESHUFFLE
+              </CyberButton>
+            )}
+            <CyberButton
+              variant="ghost"
+              onClick={() => {
+                setDrillMode(false);
+                setDrillFeedback('NONE');
+                setDrillAnswer('');
+                setSolvedSnapshot(null);
+                window.getSelection()?.removeAllRanges();
+              }}
+            >
+              <X className="h-4 w-4" /> EXIT DRILL
+            </CyberButton>
+          </div>
         </div>
 
         {!activeDrillTarget ? (
@@ -140,17 +227,22 @@ export function GlitchLog() {
               accent="crimson"
               label={`RETRY TARGET • ${activeDrillTarget.question.source}`}
             >
-              <div className="space-y-4 p-4 sm:p-6">
+              <div className="space-y-4 p-4 sm:p-6" data-question-id={activeDrillTarget.question.id}>
                 {activeDrillTarget.question.passage && (
-                  <div className="spatial-subcard rounded-xl p-4 text-[15px] leading-[1.7] text-[#F8FAFC] sm:p-5">
+                  <div
+                    data-shard-selectable="true"
+                    className="spatial-subcard rounded-xl p-4 text-[15px] leading-[1.7] text-[#F8FAFC] sm:p-5"
+                  >
                     <MathText text={activeDrillTarget.question.passage} className="max-w-prose" />
                   </div>
                 )}
 
-                <MathText
-                  text={activeDrillTarget.question.prompt}
-                  className="max-w-prose text-base font-medium leading-relaxed text-[#F8FAFC]"
-                />
+                <div data-shard-selectable="true">
+                  <MathText
+                    text={activeDrillTarget.question.prompt}
+                    className="max-w-prose text-base font-medium leading-relaxed text-[#F8FAFC]"
+                  />
+                </div>
 
                 {activeDrillTarget.question.format === 'MCQ' &&
                 activeDrillTarget.question.choices ? (
@@ -171,6 +263,8 @@ export function GlitchLog() {
                           whileTap={drillFeedback === 'RIGHT' || prefersReduced ? undefined : TAP_SCALE}
                           transition={SPRING_UI}
                           onClick={() => {
+                            const sel = window.getSelection();
+                            if (sel && !sel.isCollapsed && sel.toString().trim().length > 0) return;
                             setDrillAnswer(c.id);
                             handleDrillSubmit(c.id);
                           }}
@@ -184,10 +278,13 @@ export function GlitchLog() {
                               : 'spatial-subcard text-[#F8FAFC] hover:border-[#00F0FF]/55 hover:bg-white/[0.08]'
                           }`}
                         >
-                          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[#00F0FF]/40 font-mono text-xs font-bold text-[#00F0FF]">
+                          <span className="mt-0.5 flex h-6 w-6 shrink-0 select-none items-center justify-center rounded-md border border-[#00F0FF]/40 font-mono text-xs font-bold text-[#00F0FF]">
                             {c.id}
                           </span>
-                          <div className="min-w-0 flex-1 text-sm">
+                          <div
+                            data-shard-selectable="true"
+                            className="min-w-0 flex-1 select-text text-sm"
+                          >
                             <MathText text={c.text} />
                           </div>
                         </motion.button>
@@ -235,7 +332,7 @@ export function GlitchLog() {
                     )}
 
                   {drillFeedback === 'RIGHT' ? (
-                    activeEntries.length > 0 ? (
+                    orderedDrillEntries.length > 0 ? (
                       <CyberButton
                         variant="green"
                         onClick={() => {
@@ -243,11 +340,12 @@ export function GlitchLog() {
                           setDrillAnswer('');
                           setDrillFeedback('NONE');
                           setDrillIdx((i) =>
-                            activeEntries.length > 0 ? i % activeEntries.length : 0
+                            orderedDrillEntries.length > 0 ? i % orderedDrillEntries.length : 0
                           );
+                          window.getSelection()?.removeAllRanges();
                         }}
                       >
-                        NEXT GLITCH ({activeEntries.length} REMAINING)
+                        NEXT GLITCH ({orderedDrillEntries.length} REMAINING)
                       </CyberButton>
                     ) : (
                       <CyberButton
@@ -256,20 +354,22 @@ export function GlitchLog() {
                           setSolvedSnapshot(null);
                           setDrillAnswer('');
                           setDrillFeedback('NONE');
+                          window.getSelection()?.removeAllRanges();
                         }}
                       >
                         COMPLETE DRILL
                       </CyberButton>
                     )
                   ) : (
-                    activeEntries.length > 1 && (
+                    orderedDrillEntries.length > 1 && (
                       <CyberButton
                         variant="ghost"
                         onClick={() => {
                           setSolvedSnapshot(null);
-                          setDrillIdx((i) => (i + 1) % activeEntries.length);
+                          setDrillIdx((i) => (i + 1) % orderedDrillEntries.length);
                           setDrillAnswer('');
                           setDrillFeedback('NONE');
+                          window.getSelection()?.removeAllRanges();
                         }}
                       >
                         SKIP TO NEXT
@@ -289,54 +389,66 @@ export function GlitchLog() {
                 {drillFeedback === 'RIGHT' && (
                   <div className="rounded-xl border border-[#00FF9F]/65 bg-[#00FF9F]/12 p-3.5 text-xs text-[#00FF9F]">
                     Patched successfully (+25 XP)!{' '}
-                    <MathText
-                      text={activeDrillTarget.question.explanation}
-                      className="mt-1 max-w-prose text-[#F8FAFC]"
-                    />
+                    <div data-shard-selectable="true" className="mt-1">
+                      <MathText
+                        text={activeDrillTarget.question.explanation}
+                        className="max-w-prose text-[#F8FAFC]"
+                      />
+                    </div>
                   </div>
                 )}
               </div>
             </CyberPanel>
 
             {drillFeedback !== 'NONE' && activeDrillTarget.question.format === 'MCQ' && (
-              <ChoiceBreakdown
-                question={activeDrillTarget.question}
-                selectedChoiceId={drillAnswer}
-              />
+              <div data-shard-selectable="true">
+                <ChoiceBreakdown
+                  question={activeDrillTarget.question}
+                  selectedChoiceId={drillAnswer}
+                />
+              </div>
             )}
           </div>
         )}
+        <SelectionShardTrigger
+          defaultContext={drillQuickWordContext}
+          resetKey={`${drillMode}:${activeDrillTarget?.entry.questionId ?? ''}`}
+        />
       </div>
     );
   }
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-4">
-        <div>
-          <div className="font-mono text-xs text-[#FF4D79]">// DIAGNOSTIC ERROR MATRIX</div>
-          <h1 className="hud-display mt-1 text-2xl font-extrabold text-white sm:text-3xl">
-            GLITCH LOG
-          </h1>
-          <p className="mt-1 max-w-prose text-sm text-[#CBD5E1]">
-            Every mistake from Simulation &amp; Drill Bank is captured automatically. Tag root causes and patch them.
-          </p>
-        </div>
-
-        <CyberButton
-          variant="crimson"
-          disabled={activeEntries.length === 0}
-          onClick={() => {
-            setDrillIdx(0);
-            setDrillAnswer('');
-            setDrillFeedback('NONE');
-            setDrillMode(true);
-          }}
-        >
-          <Play className="h-4 w-4" />
-          DRILL MISTAKES ({activeEntries.length})
-        </CyberButton>
-      </div>
+      <BillboardHeader
+        kicker="// DIAGNOSTIC ERROR MATRIX"
+        title="GLITCH LOG"
+        subtitle="Every mistake from Simulation & Drill Bank is captured automatically. Tag root causes and patch them."
+        sticker={activeEntries.length > 0 ? `${activeEntries.length} ACTIVE` : 'CLEAN'}
+        rightSlot={
+          <>
+            <QuickWordTrigger sourceContext={listQuickWordContext} />
+            <CyberButton
+              variant="crimson"
+              disabled={activeEntries.length === 0}
+              onClick={() => {
+                if (drillShuffleOn) {
+                  setShuffledDrillIds(shuffleArray(activeEntries.map((x) => x.entry.questionId)));
+                }
+                setDrillIdx(0);
+                setDrillAnswer('');
+                setDrillFeedback('NONE');
+                setSolvedSnapshot(null);
+                window.getSelection()?.removeAllRanges();
+                setDrillMode(true);
+              }}
+            >
+              <Play className="h-4 w-4" />
+              DRILL MISTAKES ({activeEntries.length})
+            </CyberButton>
+          </>
+        }
+      />
 
       {/* Telemetry Summary & Filters */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12">
@@ -468,17 +580,25 @@ export function GlitchLog() {
                     </div>
 
                     {question.passage && (
-                      <div className="spatial-subcard rounded-xl p-3.5 text-xs text-[#E2E8F0] sm:text-sm">
+                      <div
+                        data-shard-selectable="true"
+                        className="spatial-subcard rounded-xl p-3.5 text-xs text-[#E2E8F0] sm:text-sm"
+                      >
                         <MathText text={question.passage} className="max-w-prose" />
                       </div>
                     )}
 
-                    <MathText
-                      text={question.prompt}
-                      className="max-w-prose text-sm font-medium leading-relaxed text-[#F8FAFC]"
-                    />
+                    <div data-shard-selectable="true">
+                      <MathText
+                        text={question.prompt}
+                        className="max-w-prose text-sm font-medium leading-relaxed text-[#F8FAFC]"
+                      />
+                    </div>
 
-                    <div className="spatial-subcard rounded-r-xl border-l-2 border-l-[#00F0FF] px-3.5 py-2.5 text-xs text-[#E2E8F0] sm:text-sm">
+                    <div
+                      data-shard-selectable="true"
+                      className="spatial-subcard rounded-r-xl border-l-2 border-l-[#00F0FF] px-3.5 py-2.5 text-xs text-[#E2E8F0] sm:text-sm"
+                    >
                       <MathText text={question.explanation} className="max-w-prose" />
                     </div>
 
@@ -567,17 +687,20 @@ export function GlitchLog() {
                 </CyberPanel>
 
                 {question.format === 'MCQ' && isExpanded && (
-                  <ChoiceBreakdown
-                    question={question}
-                    selectedChoiceId={entry.wrongAnswer}
-                    compact
-                  />
+                  <div data-shard-selectable="true">
+                    <ChoiceBreakdown
+                      question={question}
+                      selectedChoiceId={entry.wrongAnswer}
+                      compact
+                    />
+                  </div>
                 )}
               </div>
             );
           })}
         </div>
       )}
+      <SelectionShardTrigger defaultContext={listQuickWordContext} resetKey={`${drillMode}:list`} />
     </div>
   );
 }

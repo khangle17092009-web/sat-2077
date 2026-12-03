@@ -13,6 +13,7 @@ import {
   Highlighter,
   LogOut,
   Send,
+  Shuffle,
   StickyNote,
   Trash2,
 } from 'lucide-react';
@@ -23,12 +24,15 @@ import { SPRING_UI, TAP_SCALE } from '../../lib/motion';
 import { CyberButton } from '../../components/ui/CyberButton';
 import { CyberPanel } from '../../components/ui/CyberPanel';
 import { MathText } from '../../components/ui/MathText';
+import { QuickWordTrigger, SelectionShardTrigger } from '../../components/ui/SelectionShardTrigger';
+import { shuffleArray } from '../shards/activeRecall/recallUtils';
 import { DesmosDrawer } from './DesmosDrawer';
 import { ReferenceSheetModal } from './ReferenceSheetModal';
 
 interface ExamRunnerProps {
   exam: MockExam;
   questionsById: Map<string, Question>;
+  initialShuffleQuestions?: boolean;
   onComplete: (
     attempt: ExamAttempt,
     wrongItems: { questionId: string; wrongAnswer: string }[]
@@ -42,10 +46,17 @@ interface HighlightMark {
   color: 'yellow' | 'cyan' | 'crimson';
 }
 
-export function ExamRunner({ exam, questionsById, onComplete, onAbort }: ExamRunnerProps) {
+export function ExamRunner({
+  exam,
+  questionsById,
+  initialShuffleQuestions = false,
+  onComplete,
+  onAbort,
+}: ExamRunnerProps) {
   const prefersReduced = useReducedMotion();
   const [moduleIdx, setModuleIdx] = useState(0);
   const [qIdx, setQIdx] = useState(0);
+  const [shuffleEnabled, setShuffleEnabled] = useState(initialShuffleQuestions);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [eliminated, setEliminated] = useState<Record<string, string[]>>({});
   const [eliminatorMode, setEliminatorMode] = useState(false);
@@ -60,13 +71,12 @@ export function ExamRunner({ exam, questionsById, onComplete, onAbort }: ExamRun
   const [mobilePane, setMobilePane] = useState<'PASSAGE' | 'QUESTION'>('QUESTION');
 
   const currentModule = exam.modules[moduleIdx];
-  const moduleQuestions = useMemo(
-    () =>
-      currentModule.questionIds
-        .map((id) => questionsById.get(id))
-        .filter((q): q is Question => Boolean(q)),
-    [currentModule.questionIds, questionsById]
-  );
+  const moduleQuestions = useMemo(() => {
+    const base = currentModule.questionIds
+      .map((id) => questionsById.get(id))
+      .filter((q): q is Question => Boolean(q));
+    return shuffleEnabled ? shuffleArray(base) : base;
+  }, [currentModule.questionIds, questionsById, shuffleEnabled]);
 
   const [secondsLeft, setSecondsLeft] = useState(currentModule.durationMinutes * 60);
   const totalElapsedRef = useRef(0);
@@ -86,6 +96,10 @@ export function ExamRunner({ exam, questionsById, onComplete, onAbort }: ExamRun
   useEffect(() => {
     if (!currentQ?.passage) setMobilePane('QUESTION');
   }, [currentQ?.id, currentQ?.passage]);
+
+  useEffect(() => {
+    window.getSelection()?.removeAllRanges();
+  }, [moduleIdx, qIdx]);
 
   const finishExam = () => {
     if (hasSubmittedRef.current) return;
@@ -252,7 +266,7 @@ export function ExamRunner({ exam, questionsById, onComplete, onAbort }: ExamRun
           <div className="font-mono text-[10px] uppercase tracking-widest text-[#00F0FF]">
             {exam.title} • MODULE {moduleIdx + 1}/{exam.modules.length}
           </div>
-          <h1 className="hud-label truncate text-sm font-bold text-white sm:text-base">
+          <h1 className="hud-label truncate text-lg font-bold text-white sm:text-xl">
             {currentModule.title}
           </h1>
         </div>
@@ -283,6 +297,7 @@ export function ExamRunner({ exam, questionsById, onComplete, onAbort }: ExamRun
 
         {/* Right Bluebook Tools */}
         <div className="flex flex-wrap items-center gap-2">
+          <QuickWordTrigger sourceContext={currentQ.passage || currentQ.prompt} />
           <CyberButton
             size="md"
             variant="cyan"
@@ -355,7 +370,7 @@ export function ExamRunner({ exam, questionsById, onComplete, onAbort }: ExamRun
         {currentQ.passage && (
           <section
             aria-label="Reading passage"
-            className={`spatial-glass-focus relative min-w-0 flex-col overflow-hidden rounded-2xl p-4 sm:p-6 ${
+            className={`bb-frame relative min-w-0 flex-col overflow-hidden p-4 sm:p-6 ${
               mobilePane === 'PASSAGE' ? 'flex' : 'hidden lg:flex'
             }`}
           >
@@ -446,6 +461,7 @@ export function ExamRunner({ exam, questionsById, onComplete, onAbort }: ExamRun
 
             <div
               ref={passageContainerRef}
+              data-shard-selectable="true"
               className="max-w-prose flex-1 overflow-y-auto pr-1 text-[15.5px] leading-[1.68] text-[#F8FAFC] sm:text-base"
             >
               <MathText text={currentQ.passage} />
@@ -474,7 +490,8 @@ export function ExamRunner({ exam, questionsById, onComplete, onAbort }: ExamRun
         {/* Right Pane: High-Contrast Frosted Question & Options */}
         <section
           aria-label="Question and answer options"
-          className={`spatial-glass-focus relative min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-4 sm:p-6 ${
+          data-question-id={currentQ.id}
+          className={`bb-frame relative min-w-0 flex-col justify-between overflow-hidden p-4 sm:p-6 ${
             currentQ.passage && mobilePane !== 'QUESTION' ? 'hidden lg:flex' : 'flex'
           } ${!currentQ.passage ? 'mx-auto w-full max-w-3xl' : ''}`}
         >
@@ -495,6 +512,29 @@ export function ExamRunner({ exam, questionsById, onComplete, onAbort }: ExamRun
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
+                <motion.button
+                  type="button"
+                  aria-pressed={shuffleEnabled}
+                  aria-label="Toggle shuffle module questions"
+                  whileTap={prefersReduced ? undefined : TAP_SCALE}
+                  transition={SPRING_UI}
+                  onClick={() => {
+                    sfx.click();
+                    setShuffleEnabled((prev) => !prev);
+                    setQIdx(0);
+                    setShowMatrix(false);
+                    window.getSelection()?.removeAllRanges();
+                  }}
+                  className={`touch-manipulation inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-3 py-1.5 font-mono text-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF] ${
+                    shuffleEnabled
+                      ? 'border-[#00F0FF]/70 bg-[#00F0FF]/15 text-[#00F0FF]'
+                      : 'spatial-subcard text-[#CBD5E1] hover:text-white'
+                  }`}
+                >
+                  <Shuffle className="h-3.5 w-3.5" />
+                  <span>SHUFFLE: {shuffleEnabled ? 'ON' : 'OFF'}</span>
+                </motion.button>
+
                 {currentQ.format === 'MCQ' && (
                   <motion.button
                     type="button"
@@ -538,10 +578,12 @@ export function ExamRunner({ exam, questionsById, onComplete, onAbort }: ExamRun
             </div>
 
             {/* Prompt */}
-            <MathText
-              text={currentQ.prompt}
-              className="mb-5 max-w-prose text-base font-medium leading-relaxed text-[#F8FAFC]"
-            />
+            <div data-shard-selectable="true" className="mb-5">
+              <MathText
+                text={currentQ.prompt}
+                className="max-w-prose text-base font-medium leading-relaxed text-[#F8FAFC]"
+              />
+            </div>
 
             {/* Choices or Grid-In SPR */}
             {currentQ.format === 'MCQ' && currentQ.choices ? (
@@ -556,6 +598,10 @@ export function ExamRunner({ exam, questionsById, onComplete, onAbort }: ExamRun
                         whileTap={isElim || prefersReduced ? undefined : TAP_SCALE}
                         transition={SPRING_UI}
                         onClick={() => {
+                          const sel = window.getSelection();
+                          if (sel && !sel.isCollapsed && sel.toString().trim().length > 0) {
+                            return;
+                          }
                           if (eliminatorMode) {
                             toggleEliminate(c.id);
                           } else if (!isElim) {
@@ -571,7 +617,7 @@ export function ExamRunner({ exam, questionsById, onComplete, onAbort }: ExamRun
                         }`}
                       >
                         <span
-                          className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border font-mono text-xs font-bold ${
+                          className={`mt-0.5 flex h-6 w-6 shrink-0 select-none items-center justify-center rounded-lg border font-mono text-xs font-bold ${
                             selected
                               ? 'border-[#FCEE09] bg-[#FCEE09] text-[#05060C]'
                               : 'border-[#00F0FF]/45 text-[#00F0FF]'
@@ -579,7 +625,7 @@ export function ExamRunner({ exam, questionsById, onComplete, onAbort }: ExamRun
                         >
                           {c.id}
                         </span>
-                        <div className="min-w-0 flex-1 text-sm">
+                        <div data-shard-selectable="true" className="min-w-0 flex-1 select-text text-sm">
                           <MathText text={c.text} />
                         </div>
                       </motion.button>
@@ -724,6 +770,10 @@ export function ExamRunner({ exam, questionsById, onComplete, onAbort }: ExamRun
 
       <DesmosDrawer isOpen={desmosOpen} onClose={() => setDesmosOpen(false)} />
       <ReferenceSheetModal isOpen={refOpen} onClose={() => setRefOpen(false)} />
+      <SelectionShardTrigger
+        defaultContext={currentQ.passage || currentQ.prompt}
+        resetKey={`${moduleIdx}:${currentQ.id}`}
+      />
     </div>
   );
 }

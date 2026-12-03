@@ -262,7 +262,12 @@ export class CdpPage {
     await this.waitFor(
       async () => {
         const ok = await this.evalJs(
-          `Boolean(document.querySelector('#root') && document.querySelector('#root').children.length > 0)`
+          `Boolean(
+            document.querySelector('#root') &&
+            document.querySelector('#root').children.length > 0 &&
+            (document.querySelector('nav[aria-label="Primary game menu"] button') ||
+              document.querySelector('main'))
+          )`
         );
         return ok;
       },

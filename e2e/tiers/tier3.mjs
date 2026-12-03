@@ -5,6 +5,7 @@ import {
   getLocalStorageState,
   getNavGeometry,
   launchActiveRecallMode,
+  measureBillboardSurfaces,
   measureFocusMode,
   measureKatexContrast,
   measureSpatialGlassPanels,
@@ -186,7 +187,7 @@ export function getTier3Tests() {
     {
       id: 'T3-07',
       feature: 'F1+F3+F4',
-      title: 'CUSTOM_FILE upload -> Reset restores Procedural neon canvas shining through spatial glass panels',
+      title: 'CUSTOM_FILE upload -> Reset restores Procedural neon canvas with glass header and billboard surfaces intact',
       async run({ page, assets }) {
         await page.setViewport(1440, 900, false);
         await uploadCustomFileWallpaper(page, assets.files.nightcity4k);
@@ -194,8 +195,12 @@ export function getTier3Tests() {
         await navigateRoute(page, 'COMMAND_DECK');
         const c = await probeCanvas(page);
         const glass = await measureSpatialGlassPanels(page);
+        const glassPanels = glass.panels.filter((p) => String(p.className).includes('spatial-glass'));
         assert(c.exists && c.magentaHits > 0 && c.cyanHits > 0 && c.yellowHits > 0, 'Procedural neon canvas did not resume');
-        assert(glass.panels.every((p) => p.alpha <= 0.65 && p.blurPx >= 20), 'Spatial glass panels lost translucency after reset');
+        assert(glassPanels.length >= 1, 'Spatial-glass header missing after reset');
+        assert(glassPanels.every((p) => p.alpha <= 0.65 && p.blurPx >= 20), 'Spatial glass header lost translucency after reset');
+        const bb = await measureBillboardSurfaces(page);
+        assert(bb.panelCount >= 4, `Billboard surfaces missing after reset (${bb.panelCount})`);
         page.assertNoRuntimeErrors('T3-07');
       },
     },

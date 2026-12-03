@@ -8,7 +8,9 @@ import {
   ChevronRight,
   Flag,
   HelpCircle,
+  RefreshCw,
   Search,
+  Shuffle,
   XCircle,
 } from 'lucide-react';
 import { useApp } from '../../store/AppContext';
@@ -17,8 +19,11 @@ import { SPRING_UI, TAP_SCALE } from '../../lib/motion';
 import type { Difficulty, SatDomain, SatSection } from '../../types/sat';
 import { CyberPanel } from '../../components/ui/CyberPanel';
 import { CyberButton } from '../../components/ui/CyberButton';
+import { BillboardHeader } from '../../components/ui/BillboardHeader';
 import { MathText } from '../../components/ui/MathText';
 import { ChoiceBreakdown } from '../../components/ui/ChoiceBreakdown';
+import { QuickWordTrigger, SelectionShardTrigger } from '../../components/ui/SelectionShardTrigger';
+import { shuffleArray } from '../shards/activeRecall/recallUtils';
 import { DesmosDrawer } from '../exam/DesmosDrawer';
 import { ReferenceSheetModal } from '../exam/ReferenceSheetModal';
 import { sfx } from '../../lib/sfx';
@@ -34,6 +39,8 @@ export function DrillBank() {
   const [search, setSearch] = useState('');
 
   const [idx, setIdx] = useState(0);
+  const [shuffleOn, setShuffleOn] = useState(false);
+  const [shuffleSeed, setShuffleSeed] = useState(0);
   const [draftAnswer, setDraftAnswer] = useState('');
   const [checked, setChecked] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
@@ -42,9 +49,14 @@ export function DrillBank() {
   const [desmosOpen, setDesmosOpen] = useState(false);
   const [refOpen, setRefOpen] = useState(false);
 
+  const orderedQuestions = useMemo(
+    () => (shuffleOn ? shuffleArray(questions) : questions),
+    [questions, shuffleOn, shuffleSeed]
+  );
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return questions.filter((item) => {
+    return orderedQuestions.filter((item) => {
       if (section !== 'ALL' && item.section !== section) return false;
       if (domain !== 'ALL' && item.domain !== domain) return false;
       if (difficulty !== 'ALL' && item.difficulty !== difficulty) return false;
@@ -58,10 +70,13 @@ export function DrillBank() {
       }
       return true;
     });
-  }, [questions, section, domain, difficulty, status, search, state.practiceHistory]);
+  }, [orderedQuestions, section, domain, difficulty, status, search, state.practiceHistory]);
 
   const safeIdx = Math.min(idx, Math.max(0, filtered.length - 1));
   const activeQ = filtered[safeIdx];
+  const quickWordContext = activeQ
+    ? [activeQ.passage, activeQ.prompt].filter(Boolean).join(' — ').slice(0, 280)
+    : undefined;
 
   const resetQuestionUi = (nextIndex: number) => {
     setIdx(nextIndex);
@@ -70,6 +85,23 @@ export function DrillBank() {
     setIsCorrect(false);
     setShowHint(false);
     setEliminated([]);
+    window.getSelection()?.removeAllRanges();
+  };
+
+  const toggleShuffle = () => {
+    sfx.click();
+    setShuffleOn((prev) => {
+      const next = !prev;
+      if (next) setShuffleSeed((s) => s + 1);
+      return next;
+    });
+    resetQuestionUi(0);
+  };
+
+  const handleReshuffle = () => {
+    sfx.click();
+    setShuffleSeed((s) => s + 1);
+    resetQuestionUi(0);
   };
 
   const handleCheck = () => {
@@ -80,6 +112,8 @@ export function DrillBank() {
   };
 
   const handleSelectMcqChoice = (choiceId: string) => {
+    const sel = window.getSelection();
+    if (sel && !sel.isCollapsed && sel.toString().trim().length > 0) return;
     if (!activeQ || checked || eliminated.includes(choiceId)) return;
     setDraftAnswer(choiceId);
     const ok = recordPracticeAttempt(activeQ, choiceId, `DRILL // ${activeQ.domain}`);
@@ -96,23 +130,41 @@ export function DrillBank() {
 
   return (
     <div className="space-y-5">
-      {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-4">
-        <div>
-          <div className="font-mono text-xs text-[#00F0FF]">// TARGETED SKILL EXTRACTION</div>
-          <h1 className="hud-display mt-1 text-2xl font-extrabold text-white sm:text-3xl">
-            DRILL // PRACTICE BANK
-          </h1>
-        </div>
-        <div className="flex gap-2">
-          <CyberButton size="md" variant="cyan" onClick={() => setDesmosOpen(true)}>
-            <Calculator className="h-4 w-4" /> DESMOS
-          </CyberButton>
-          <CyberButton size="md" variant="ghost" onClick={() => setRefOpen(true)}>
-            <BookOpen className="h-4 w-4" /> REFERENCE
-          </CyberButton>
-        </div>
-      </div>
+      {/* Billboard campaign header */}
+      <BillboardHeader
+        kicker="// TARGETED SKILL EXTRACTION"
+        title="DRILL // PRACTICE BANK"
+        sticker={shuffleOn ? 'SHUFFLE ON' : 'DRILL'}
+        rightSlot={
+          <>
+            <QuickWordTrigger sourceContext={quickWordContext} />
+            <CyberButton
+              size="md"
+              variant={shuffleOn ? 'primary' : 'ghost'}
+              aria-pressed={shuffleOn}
+              onClick={toggleShuffle}
+            >
+              <Shuffle className="h-4 w-4" /> {shuffleOn ? 'SHUFFLE: ON' : 'SHUFFLE: OFF'}
+            </CyberButton>
+            {shuffleOn && filtered.length > 1 && (
+              <CyberButton
+                size="md"
+                variant="ghost"
+                aria-label="Reshuffle targets"
+                onClick={handleReshuffle}
+              >
+                <RefreshCw className="h-4 w-4" /> RESHUFFLE
+              </CyberButton>
+            )}
+            <CyberButton size="md" variant="cyan" onClick={() => setDesmosOpen(true)}>
+              <Calculator className="h-4 w-4" /> DESMOS
+            </CyberButton>
+            <CyberButton size="md" variant="ghost" onClick={() => setRefOpen(true)}>
+              <BookOpen className="h-4 w-4" /> REFERENCE
+            </CyberButton>
+          </>
+        }
+      />
 
       {/* Filter Bar */}
       <CyberPanel accent="cyan" label={`FILTER MATRIX // ${filtered.length} MATCHING TARGETS`}>
@@ -298,10 +350,13 @@ export function DrillBank() {
               </motion.button>
             }
           >
-            <div className="p-4 sm:p-6">
+            <div className="p-4 sm:p-6" data-question-id={activeQ.id}>
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 {activeQ.passage && (
-                  <div className="spatial-subcard min-w-0 rounded-xl p-4 text-[15px] leading-[1.7] text-[#F8FAFC] sm:p-5 lg:col-span-6">
+                  <div
+                    data-shard-selectable="true"
+                    className="spatial-subcard min-w-0 rounded-xl p-4 text-[15px] leading-[1.7] text-[#F8FAFC] sm:p-5 lg:col-span-6"
+                  >
                     <MathText text={activeQ.passage} className="max-w-prose" />
                   </div>
                 )}
@@ -325,10 +380,12 @@ export function DrillBank() {
                     </span>
                   </div>
 
-                  <MathText
-                    text={activeQ.prompt}
-                    className="mb-4 max-w-prose text-base font-medium leading-relaxed text-[#F8FAFC]"
-                  />
+                  <div data-shard-selectable="true" className="mb-4">
+                    <MathText
+                      text={activeQ.prompt}
+                      className="max-w-prose text-base font-medium leading-relaxed text-[#F8FAFC]"
+                    />
+                  </div>
 
                   {activeQ.format === 'MCQ' && activeQ.choices ? (
                     <div className="space-y-2.5">
@@ -358,10 +415,13 @@ export function DrillBank() {
                                   : 'spatial-subcard text-[#F8FAFC] hover:border-[#00F0FF]/60 hover:bg-white/[0.08]'
                               }`}
                             >
-                              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[#00F0FF]/45 font-mono text-xs font-bold text-[#00F0FF]">
+                              <span className="mt-0.5 flex h-6 w-6 shrink-0 select-none items-center justify-center rounded-md border border-[#00F0FF]/45 font-mono text-xs font-bold text-[#00F0FF]">
                                 {c.id}
                               </span>
-                              <div className="min-w-0 flex-1 text-sm">
+                              <div
+                                data-shard-selectable="true"
+                                className="min-w-0 flex-1 select-text text-sm"
+                              >
                                 <MathText text={c.text} />
                               </div>
                             </motion.button>
@@ -447,7 +507,9 @@ export function DrillBank() {
                       <div className="mb-1 font-mono text-[10px] font-bold text-[#00F0FF]">
                         TACTICAL HINT
                       </div>
-                      <p className="max-w-prose leading-relaxed">{activeQ.hint}</p>
+                      <p data-shard-selectable="true" className="max-w-prose leading-relaxed">
+                        {activeQ.hint}
+                      </p>
                     </div>
                   )}
 
@@ -477,10 +539,12 @@ export function DrillBank() {
                             </>
                           )}
                         </div>
-                        <MathText
-                          text={activeQ.explanation}
-                          className="mt-2 max-w-prose text-sm leading-relaxed text-[#F8FAFC]"
-                        />
+                        <div data-shard-selectable="true" className="mt-2">
+                          <MathText
+                            text={activeQ.explanation}
+                            className="max-w-prose text-sm leading-relaxed text-[#F8FAFC]"
+                          />
+                        </div>
                       </div>
                     </div>
                   )}
@@ -524,13 +588,16 @@ export function DrillBank() {
           </CyberPanel>
 
           {checked && activeQ.format === 'MCQ' && (
-            <ChoiceBreakdown question={activeQ} selectedChoiceId={draftAnswer} />
+            <div data-shard-selectable="true">
+              <ChoiceBreakdown question={activeQ} selectedChoiceId={draftAnswer} />
+            </div>
           )}
         </div>
       )}
 
       <DesmosDrawer isOpen={desmosOpen} onClose={() => setDesmosOpen(false)} />
       <ReferenceSheetModal isOpen={refOpen} onClose={() => setRefOpen(false)} />
+      <SelectionShardTrigger defaultContext={quickWordContext} resetKey={activeQ?.id} />
     </div>
   );
 }

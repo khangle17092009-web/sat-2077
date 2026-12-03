@@ -34,9 +34,12 @@ import { rateShard } from '../lib/srs';
 import { sfx } from '../lib/sfx';
 import {
   clearCustomWallpaper,
+  deleteShardImage,
   getCustomWallpaper,
+  putShardImage,
   saveCustomWallpaper,
 } from '../lib/idb';
+import { generateStrangeWordFlashcard, hasGeminiKey } from '../lib/gemini';
 import {
   getCurrentSession,
   getSupabaseClient,
@@ -212,6 +215,7 @@ interface AppContextValue {
   shards: MemoryShard[];
   vaultDocs: VaultDocument[];
   toasts: ToastItem[];
+  pushToast: (title: string, subtitle?: string, tone?: ToastItem['tone']) => void;
   dismissToast: (id: string) => void;
 
   // Wallpaper & Backdrop
@@ -245,6 +249,9 @@ interface AppContextValue {
   importQuestions: (items: Question[]) => number;
   importExams: (items: MockExam[]) => number;
   importShards: (items: MemoryShard[]) => number;
+  addCustomShard: (shard: MemoryShard) => void;
+  deleteCustomShard: (id: string) => void;
+  saveStrangeWordInBackground: (word: string, sourceContext?: string) => Promise<void>;
   exportBackupJson: () => string;
   importBackupJson: (jsonText: string) => void;
 
@@ -273,6 +280,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const wallpaperUrlRef = useRef<string | null>(null);
   const wallpaperOpIdRef = useRef(0);
   const hydratedOpIdRef = useRef<number | null>(null);
+  const customShardsRef = useRef(state.customShards);
+  customShardsRef.current = state.customShards;
+  const pendingWordsRef = useRef<Set<string>>(new Set());
+  const toastsRef = useRef<ToastItem[]>([]);
+  toastsRef.current = toasts;
+  const toastTimersRef = useRef<Map<string, number>>(new Map());
 
   const replaceWallpaperObjectUrl = useCallback((nextUrl: string | null) => {
     if (wallpaperUrlRef.current && wallpaperUrlRef.current !== nextUrl) {
@@ -356,32 +369,51 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // Supabase auth listener (if configured)
   useEffect(() => {
     if (!isSupabaseConfigured) return;
-    const sb = getSupabaseClient();
-    if (!sb) return;
-    void getCurrentSession().then((s) => {
+    let cancelled = false;
+    let subscription: { unsubscribe: () => void } | null = null;
+    void (async () => {
+      const sb = await getSupabaseClient();
+      if (!sb || cancelled) return;
+      subscription = sb.auth.onAuthStateChange((_event, nextSession) => {
+        setSession(nextSession);
+        setCloudStatus(nextSession ? 'SYNCED' : 'LOCAL');
+      }).data.subscription;
+      const s = await getCurrentSession();
+      if (cancelled) return;
       setSession(s);
       if (s) setCloudStatus('SYNCED');
-    });
-    const {
-      data: { subscription },
-    } = sb.auth.onAuthStateChange((_event, nextSession) => {
-      setSession(nextSession);
-      setCloudStatus(nextSession ? 'SYNCED' : 'LOCAL');
-    });
-    return () => subscription.unsubscribe();
+    })();
+    return () => {
+      cancelled = true;
+      subscription?.unsubscribe();
+    };
   }, []);
 
   const pushToast = useCallback(
     (title: string, subtitle?: string, tone: ToastItem['tone'] = 'cyan') => {
+      const prev = toastsRef.current;
+      // Collapse identical notifications in place so repeated triggers neither
+      // stack past the 3-toast rail nor thrash AnimatePresence exit/enter.
+      const existing = prev.find((t) => t.title === title);
+      if (existing) {
+        const existingTimer = toastTimersRef.current.get(existing.id);
+        if (existingTimer) window.clearTimeout(existingTimer);
+        setToasts((cur) => cur.map((t) => (t.id === existing.id ? { ...t, subtitle, tone } : t)));
+        const refreshedTimer = window.setTimeout(() => {
+          setToasts((cur) => cur.filter((t) => t.id !== existing.id));
+          toastTimersRef.current.delete(existing.id);
+        }, 3600);
+        toastTimersRef.current.set(existing.id, refreshedTimer);
+        return;
+      }
+
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      setToasts((prev) => {
-        // Deduplicate identical titles fired within the same render/StrictMode cycle
-        const filtered = prev.filter((t) => t.title !== title);
-        return [...filtered.slice(-2), { id, title, subtitle, tone }];
-      });
-      window.setTimeout(() => {
-        setToasts((prev) => prev.filter((t) => t.id !== id));
+      setToasts((cur) => [...cur.slice(-2), { id, title, subtitle, tone }]);
+      const timer = window.setTimeout(() => {
+        setToasts((cur) => cur.filter((t) => t.id !== id));
+        toastTimersRef.current.delete(id);
       }, 3600);
+      toastTimersRef.current.set(id, timer);
     },
     []
   );
@@ -943,14 +975,120 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const importShards = useCallback(
     (items: MemoryShard[]): number => {
       sfx.lockIn();
+      const incomingIds = new Set(items.map((s) => s.id));
       setState((prev) => ({
         ...prev,
-        customShards: [...items, ...prev.customShards],
+        customShards: [...items, ...prev.customShards.filter((s) => !incomingIds.has(s.id))],
       }));
       pushToast('SHARDS MOUNTED', `${items.length} flashcards added`, 'green');
       return items.length;
     },
     [pushToast]
+  );
+
+  const addCustomShard = useCallback((shard: MemoryShard) => {
+    setState((prev) => ({
+      ...prev,
+      customShards: [shard, ...prev.customShards.filter((s) => s.id !== shard.id)],
+    }));
+  }, []);
+
+  const deleteCustomShard = useCallback(
+    (id: string) => {
+      const target = customShardsRef.current.find((s) => s.id === id);
+      sfx.click();
+      setState((prev) => {
+        const { [id]: _removedSrs, ...restSrs } = prev.srsMap;
+        return {
+          ...prev,
+          customShards: prev.customShards.filter((s) => s.id !== id),
+          srsMap: restSrs,
+        };
+      });
+      if (target?.imageId) {
+        void deleteShardImage(target.imageId).catch(() => undefined);
+      }
+      pushToast('SHARD REMOVED', target?.front ?? 'Custom shard deleted', 'cyan');
+    },
+    [pushToast]
+  );
+
+  const saveStrangeWordInBackground = useCallback(
+    async (word: string, sourceContext?: string): Promise<void> => {
+      const cleanWord = word.trim();
+      if (!cleanWord) return;
+
+      if (!hasGeminiKey()) {
+        sfx.error();
+        pushToast(
+          'GEMINI KEY REQUIRED',
+          'Open [06] VAULT -> Settings to add your personal Gemini API key.',
+          'yellow'
+        );
+        return;
+      }
+
+      const dedupKey = cleanWord.toLowerCase();
+      if (pendingWordsRef.current.has(dedupKey)) return;
+      pendingWordsRef.current.add(dedupKey);
+
+      try {
+        pushToast('Generating AI Flashcard...', `Analyzing "${cleanWord}" in study context`, 'cyan');
+        const generated = await generateStrangeWordFlashcard(cleanWord, sourceContext);
+
+        let imageId: string | undefined;
+        let imageErr = generated.imageError;
+
+        if (generated.imageBlob && generated.imageBlob.size > 0) {
+          const nextImageId =
+            typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+              ? `img-${crypto.randomUUID()}`
+              : `img-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+          try {
+            await putShardImage(nextImageId, generated.imageBlob, generated.imageMimeType);
+            imageId = nextImageId;
+          } catch (idbErr) {
+            imageId = undefined;
+            imageErr =
+              idbErr instanceof Error ? `IDB error (${idbErr.message})` : 'IndexedDB storage error';
+          }
+        }
+
+        const shardId =
+          typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+            ? `custom-ai-${crypto.randomUUID()}`
+            : `custom-ai-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+        const newShard: MemoryShard = {
+          id: shardId,
+          tier: 'CUSTOM',
+          front: cleanWord,
+          backMeaning: generated.backMeaning,
+          example: generated.example || undefined,
+          synonyms: generated.synonyms || undefined,
+          sourceContext: sourceContext?.trim() || undefined,
+          imageId,
+          aiGenerated: true,
+        };
+
+        addCustomShard(newShard);
+        sfx.lockIn();
+        pushToast(
+          imageId
+            ? 'Saved AI Flashcard + illustration to Custom Shards'
+            : 'Saved AI Flashcard to Custom Shards',
+          !imageId && imageErr ? `${cleanWord} saved (image unavailable: ${imageErr})` : cleanWord,
+          'green'
+        );
+      } catch (err) {
+        sfx.error();
+        const errMsg = err instanceof Error ? err.message : 'Unable to generate AI flashcard.';
+        pushToast('AI Flashcard Failed', errMsg, 'crimson');
+      } finally {
+        pendingWordsRef.current.delete(dedupKey);
+      }
+    },
+    [addCustomShard, pushToast]
   );
 
   const exportBackupJson = useCallback(() => {
@@ -1029,6 +1167,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       shards,
       vaultDocs,
       toasts,
+      pushToast,
       dismissToast,
       wallpaperObjectUrl,
       wallpaperHydrationStatus,
@@ -1051,6 +1190,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       importQuestions,
       importExams,
       importShards,
+      addCustomShard,
+      deleteCustomShard,
+      saveStrangeWordInBackground,
       exportBackupJson,
       importBackupJson,
       session,
@@ -1072,6 +1214,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       shards,
       vaultDocs,
       toasts,
+      pushToast,
       dismissToast,
       wallpaperObjectUrl,
       wallpaperHydrationStatus,
@@ -1094,6 +1237,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       importQuestions,
       importExams,
       importShards,
+      addCustomShard,
+      deleteCustomShard,
+      saveStrangeWordInBackground,
       exportBackupJson,
       importBackupJson,
       session,

@@ -26,6 +26,7 @@ import { isShardDue } from '../../lib/srs';
 import { SPRING_UI, TAP_SCALE } from '../../lib/motion';
 import { CyberPanel } from '../../components/ui/CyberPanel';
 import { CyberButton } from '../../components/ui/CyberButton';
+import { BillboardHeader } from '../../components/ui/BillboardHeader';
 
 function HolographicCyberCore({
   data,
@@ -282,60 +283,61 @@ export function CommandDeck() {
 
   return (
     <div className="space-y-6">
-      {/* Compact Tactical Header */}
-      <div className="flex flex-col justify-between gap-3 border-b border-white/12 pb-4 sm:flex-row sm:items-end">
-        <div>
-          <div className="flex items-center gap-2 font-mono text-xs">
-            <span className="h-2 w-2 rounded-full bg-[#00FF9F] shadow-[0_0_8px_#00FF9F]" />
-            <span className="text-[#00FF9F]">// DECK ONLINE</span>
+      {/* Billboard campaign header */}
+      <BillboardHeader
+        kicker="// DECK ONLINE // NIGHT CITY"
+        title="COMMAND DECK"
+        sticker="LIVE"
+        rightSlot={
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <span className="inline-flex items-center gap-2 font-mono text-xs text-[#00FF9F]">
+              <span className="h-2 w-2 rounded-full bg-[#00FF9F] shadow-[0_0_8px_#00FF9F]" />
+              DECK ONLINE
+            </span>
+            <span className="inline-flex items-center gap-2 font-mono text-xs text-[#CBD5E1]">
+              <span>OPERATOR:</span>
+              {editingName ? (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    saveName();
+                  }}
+                  className="inline-flex items-center gap-1.5"
+                >
+                  <input
+                    value={nameDraft}
+                    onChange={(e) => setNameDraft(e.target.value)}
+                    className="min-h-[44px] w-36 rounded-md border border-[#00F0FF]/60 bg-white/[0.06] px-3 py-2 text-xs text-white focus:border-[#00F0FF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]"
+                    aria-label="Operator codename"
+                  />
+                  <CyberButton type="submit" size="sm" variant="cyan" className="min-h-[44px]">
+                    SAVE
+                  </CyberButton>
+                </form>
+              ) : (
+                <motion.button
+                  type="button"
+                  whileTap={prefersReduced ? undefined : TAP_SCALE}
+                  transition={SPRING_UI}
+                  onClick={() => {
+                    setNameDraft(state.profile.codename);
+                    setEditingName(true);
+                  }}
+                  className="cyber-chromatic touch-manipulation inline-flex min-h-[44px] items-center gap-1.5 rounded-md px-2 text-[#FCEE09] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]"
+                >
+                  <span className="font-bold">{state.profile.codename}</span>
+                  <Edit3 className="h-3.5 w-3.5" />
+                </motion.button>
+              )}
+            </span>
+            <span className="font-mono text-xs text-[#CBD5E1]">
+              BANK:{' '}
+              <span className="font-bold text-[#00F0FF]">{questions.length} TARGETS</span> •{' '}
+              <span className="font-bold text-[#FCEE09]">{shards.length} SHARDS</span>
+            </span>
           </div>
-          <h1 className="cyber-chromatic hud-display mt-1 text-2xl font-extrabold text-white sm:text-3xl">
-            COMMAND DECK
-          </h1>
-          <div className="mt-1.5 flex items-center gap-2 font-mono text-xs text-[#CBD5E1]">
-            <span>OPERATOR:</span>
-            {editingName ? (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  saveName();
-                }}
-                className="inline-flex items-center gap-1.5"
-              >
-                <input
-                  value={nameDraft}
-                  onChange={(e) => setNameDraft(e.target.value)}
-                  className="min-h-[44px] w-36 rounded-xl border border-[#00F0FF]/60 bg-white/[0.06] px-3 py-2 text-xs text-white focus:border-[#00F0FF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]"
-                  aria-label="Operator codename"
-                />
-                <CyberButton type="submit" size="sm" variant="cyan" className="min-h-[44px]">
-                  SAVE
-                </CyberButton>
-              </form>
-            ) : (
-              <motion.button
-                type="button"
-                whileTap={prefersReduced ? undefined : TAP_SCALE}
-                transition={SPRING_UI}
-                onClick={() => {
-                  setNameDraft(state.profile.codename);
-                  setEditingName(true);
-                }}
-                className="cyber-chromatic touch-manipulation inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 text-[#FCEE09] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]"
-              >
-                <span className="font-bold">{state.profile.codename}</span>
-                <Edit3 className="h-3.5 w-3.5" />
-              </motion.button>
-            )}
-          </div>
-        </div>
-
-        <div className="font-mono text-xs text-[#CBD5E1]">
-          BANK:{' '}
-          <span className="font-bold text-[#00F0FF]">{questions.length} TARGETS</span> •{' '}
-          <span className="font-bold text-[#FCEE09]">{shards.length} SHARDS</span>
-        </div>
-      </div>
+        }
+      />
 
       {/* 3-Column Spatial Visor HUD Stage */}
       <div className="visor-stage grid grid-cols-1 items-stretch gap-5 md:grid-cols-2 lg:grid-cols-12">
@@ -358,10 +360,10 @@ export function CommandDeck() {
 
               <div>
                 <div className="mb-1 flex justify-between font-mono text-[11px] tabular-nums">
-                  <span className="text-[#FCEE09]">{state.profile.xp.toLocaleString()} XP</span>
+                  <span className="text-[#FCEE09]">{state.profile.xp.toLocaleString('en-US')} XP</span>
                   {rankInfo.nextRank && (
                     <span className="text-[#CBD5E1]">
-                      NEXT: {rankInfo.nextMin.toLocaleString()}
+                      NEXT: {rankInfo.nextMin.toLocaleString('en-US')}
                     </span>
                   )}
                 </div>

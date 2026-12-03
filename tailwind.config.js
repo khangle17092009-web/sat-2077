@@ -23,6 +23,7 @@ export default {
       },
       fontFamily: {
         display: ['Orbitron', 'Chakra Petch', 'sans-serif'],
+        grotesk: ['Space Grotesk', 'Inter', 'sans-serif'],
         hud: ['Chakra Petch', 'sans-serif'],
         mono: ['JetBrains Mono', 'monospace'],
         sans: ['Inter', 'system-ui', 'sans-serif'],

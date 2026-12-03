@@ -10,19 +10,12 @@ export interface CyberPanelProps {
   subtitle?: string;
   rightSlot?: React.ReactNode;
   className?: string;
+  /** @deprecated kept for compatibility; panels now use the billboard reading frame by default. */
   glass?: boolean;
   focusSurface?: boolean;
   noPadding?: boolean;
+  variant?: 'reading' | 'glass';
 }
-
-const ACCENT_BORDER: Record<Accent, string> = {
-  cyan: 'border-[#00F0FF]/25',
-  yellow: 'border-[#FCEE09]/25',
-  crimson: 'border-[#FF003C]/28',
-  magenta: 'border-[#FF2A85]/28',
-  green: 'border-[#00FF9F]/25',
-  neutral: 'border-white/12',
-};
 
 const ACCENT_TAG: Record<Accent, string> = {
   cyan: 'text-[#00F0FF]',
@@ -42,15 +35,6 @@ const ACCENT_LINE: Record<Accent, string> = {
   neutral: 'bg-white/40',
 };
 
-const ACCENT_SHEEN: Record<Accent, string> = {
-  cyan: 'via-[#00F0FF]/45',
-  yellow: 'via-[#FCEE09]/45',
-  crimson: 'via-[#FF003C]/45',
-  magenta: 'via-[#FF2A85]/50',
-  green: 'via-[#00FF9F]/45',
-  neutral: 'via-white/30',
-};
-
 export function CyberPanel({
   children,
   accent = 'cyan',
@@ -59,30 +43,19 @@ export function CyberPanel({
   subtitle,
   rightSlot,
   className = '',
-  glass = true,
   focusSurface = false,
   noPadding = false,
+  variant = 'reading',
 }: CyberPanelProps) {
   const headingText = title ?? label;
-
-  const surfaceClass = focusSurface
-    ? 'spatial-glass-focus'
-    : glass
-    ? 'spatial-glass'
-    : 'bg-[#0A0C16]/95 border border-white/12 shadow-[0_18px_40px_rgba(0,0,0,0.45)]';
+  const surfaceClass = variant === 'glass' && !focusSurface ? 'spatial-glass' : 'bb-frame';
 
   return (
     <section
-      className={`relative flex flex-col overflow-hidden rounded-2xl ${surfaceClass} ${ACCENT_BORDER[accent]} ${className}`}
+      className={`relative flex flex-col overflow-hidden ${surfaceClass} ${className}`}
     >
-      {/* Crisp top-edge VisionOS specular highlight sheen */}
-      <span
-        aria-hidden="true"
-        className={`pointer-events-none absolute top-0 right-4 left-4 h-px bg-gradient-to-r from-transparent ${ACCENT_SHEEN[accent]} to-transparent`}
-      />
-
       {(headingText || subtitle || rightSlot) && (
-        <header className="relative flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-white/[0.03] px-4 py-2.5 sm:flex-nowrap sm:gap-3">
+        <header className="relative flex flex-wrap items-center justify-between gap-2 border-b border-[#FCEE09]/20 bg-[#0a0510]/70 px-4 py-2.5 sm:flex-nowrap sm:gap-3">
           <span
             aria-hidden="true"
             className={`absolute top-2 bottom-2 left-0 w-[3px] rounded-r-full ${ACCENT_LINE[accent]}`}

@@ -12,6 +12,7 @@ import {
   RotateCw,
   Search,
   Sparkles,
+  Trash2,
   Trophy,
 } from 'lucide-react';
 import { useApp } from '../../store/AppContext';
@@ -21,7 +22,9 @@ import { sfx } from '../../lib/sfx';
 import { SPRING_GENTLE, SPRING_UI, TAP_SCALE } from '../../lib/motion';
 import { CyberPanel } from '../../components/ui/CyberPanel';
 import { CyberButton } from '../../components/ui/CyberButton';
+import { BillboardHeader } from '../../components/ui/BillboardHeader';
 import { MathText } from '../../components/ui/MathText';
+import { ShardImage } from './ShardImage';
 import { LearnMode } from './activeRecall/LearnMode';
 import { MatchMode } from './activeRecall/MatchMode';
 import { WriteMode } from './activeRecall/WriteMode';
@@ -75,7 +78,7 @@ const DECKS: {
   {
     id: 'CUSTOM',
     title: 'CUSTOM SHARDS',
-    subtitle: 'User-Created & Imported Cards',
+    subtitle: 'User-Created, AI-Generated & Imported Cards',
     accent: 'cyan',
   },
 ];
@@ -106,7 +109,7 @@ const SELECT_CLASS =
   'min-h-[44px] rounded-xl border border-white/15 bg-white/[0.06] px-3.5 py-2 font-mono text-xs text-[#F8FAFC] focus:border-[#00F0FF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]';
 
 export function MemoryShards() {
-  const { shards, state, reviewShard, importShards, routePulse } = useApp();
+  const { shards, state, reviewShard, importShards, deleteCustomShard, routePulse } = useApp();
   const prefersReduced = useReducedMotion() ?? false;
 
   const [inArena, setInArena] = useState(false);
@@ -203,7 +206,8 @@ export function MemoryShards() {
       return (
         s.front.toLowerCase().includes(q) ||
         s.backMeaning.toLowerCase().includes(q) ||
-        (s.synonyms ?? '').toLowerCase().includes(q)
+        (s.synonyms ?? '').toLowerCase().includes(q) ||
+        (s.sourceContext ?? '').toLowerCase().includes(q)
       );
     });
   }, [shards, browseTier, search]);
@@ -506,9 +510,16 @@ export function MemoryShards() {
                     />
 
                     <div className="flex w-full items-center justify-between gap-2 font-mono text-[11px] text-[#00F0FF]">
-                      <span className="tabular-nums">
-                        {currentCard.tier} {currentCard.index ? `#${currentCard.index}` : ''}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="tabular-nums">
+                          {currentCard.tier} {currentCard.index ? `#${currentCard.index}` : ''}
+                        </span>
+                        {currentCard.aiGenerated && (
+                          <span className="inline-flex items-center gap-1 rounded border border-[#FF2A85]/45 bg-[#FF2A85]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#FF5FA3]">
+                            <Sparkles className="h-2.5 w-2.5" /> AI
+                          </span>
+                        )}
+                      </div>
                       <span className="inline-flex items-center gap-1.5 text-[#CBD5E1]">
                         <RotateCw className="h-3.5 w-3.5" />
                         {flipped ? 'BACK (CLICK / SPACE)' : 'FRONT (CLICK / SPACE TO FLIP)'}
@@ -523,46 +534,73 @@ export function MemoryShards() {
                         <p className="mt-3 font-mono text-xs text-[#CBD5E1]">
                           Recall definition, usage, or formula before flipping
                         </p>
+                        {currentCard.sourceContext && currentCard.sourceContext.trim().length > 0 && (
+                          <p className="mx-auto mt-3 line-clamp-2 max-w-lg rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs italic text-[#CBD5E1]/90">
+                            &ldquo;{currentCard.sourceContext}&rdquo;
+                          </p>
+                        )}
                       </div>
                     ) : (
                       <motion.div
                         initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={prefersReduced ? { duration: 0.1 } : SPRING_UI}
-                        className="my-auto w-full min-w-0 space-y-4 py-4"
+                        className="my-auto w-full min-w-0 py-4"
                       >
-                        <div>
-                          <div className="font-mono text-[10px] uppercase text-[#00F0FF]">
-                            TARGET
+                        <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+                          <div className="min-w-0 flex-1 space-y-3.5">
+                            <div>
+                              <div className="font-mono text-[10px] uppercase text-[#00F0FF]">
+                                TARGET
+                              </div>
+                              <div className="hud-display break-words text-xl font-bold text-[#FCEE09]">
+                                {currentCard.front}
+                              </div>
+                            </div>
+
+                            <div>
+                              <div className="font-mono text-[10px] uppercase text-[#00FF9F]">
+                                MEANING / CONCEPT
+                              </div>
+                              <div className="mt-0.5 text-base font-semibold text-white">
+                                {currentCard.backMeaning}
+                              </div>
+                            </div>
+
+                            {currentCard.example && (
+                              <div
+                                className={`spatial-subcard rounded-xl border-l-2 border-l-[#00F0FF] px-3.5 py-2.5 text-sm text-[#F8FAFC] ${KATEX_SAFE_WRAPPER}`}
+                              >
+                                <MathText text={currentCard.example} />
+                              </div>
+                            )}
+
+                            {currentCard.sourceContext && currentCard.sourceContext.trim().length > 0 && (
+                              <div className="spatial-subcard rounded-xl border-l-2 border-l-[#FF2A85] px-3.5 py-2 text-xs text-[#CBD5E1]">
+                                <span className="mb-0.5 block font-mono text-[10px] uppercase text-[#FF5FA3]">
+                                  STUDY CONTEXT
+                                </span>
+                                <span className="italic">&ldquo;{currentCard.sourceContext}&rdquo;</span>
+                              </div>
+                            )}
+
+                            {currentCard.synonyms && currentCard.synonyms.trim().length > 0 && (
+                              <div className="font-mono text-xs text-[#CBD5E1]">
+                                <span className="text-[#FCEE09]">SYNONYMS / NOTE: </span>
+                                {currentCard.synonyms}
+                              </div>
+                            )}
                           </div>
-                          <div className="hud-display break-words text-xl font-bold text-[#FCEE09]">
-                            {currentCard.front}
-                          </div>
+
+                          {(currentCard.imageId || currentCard.imageUrl) && (
+                            <ShardImage
+                              imageId={currentCard.imageId}
+                              imageUrl={currentCard.imageUrl}
+                              alt={currentCard.front}
+                              variant="card"
+                            />
+                          )}
                         </div>
-
-                        <div>
-                          <div className="font-mono text-[10px] uppercase text-[#00FF9F]">
-                            MEANING / CONCEPT
-                          </div>
-                          <div className="mt-0.5 text-base font-semibold text-white">
-                            {currentCard.backMeaning}
-                          </div>
-                        </div>
-
-                        {currentCard.example && (
-                          <div
-                            className={`spatial-subcard rounded-xl border-l-2 border-l-[#00F0FF] px-3.5 py-2.5 text-sm text-[#F8FAFC] ${KATEX_SAFE_WRAPPER}`}
-                          >
-                            <MathText text={currentCard.example} />
-                          </div>
-                        )}
-
-                        {currentCard.synonyms && currentCard.synonyms.trim().length > 0 && (
-                          <div className="font-mono text-xs text-[#CBD5E1]">
-                            <span className="text-[#FCEE09]">SYNONYMS / NOTE: </span>
-                            {currentCard.synonyms}
-                          </div>
-                        )}
                       </motion.div>
                     )}
 
@@ -708,28 +746,21 @@ export function MemoryShards() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-white/10 pb-4">
-        <div>
-          <div className="font-mono text-xs text-[#00F0FF]">
-            // SPACED REPETITION (SM-2) &amp; ACTIVE RECALL SUITE
-          </div>
-          <h1 className="hud-display mt-1 text-2xl font-extrabold tabular-nums text-white sm:text-3xl">
-            MEMORY SHARDS ({shards.length.toLocaleString()})
-          </h1>
-          <p className="mt-1 text-sm text-[#CBD5E1]">
-            1,300 SAT Vocab + 24 KaTeX Formulas • SM-2 Flip, Learn, Match, Write &amp; Test.
-          </p>
-        </div>
-
-        <CyberButton
-          variant="primary"
-          className="min-h-[44px]"
-          onClick={() => setShowAdd((s) => !s)}
-        >
-          <Plus className="h-4 w-4" /> ADD CUSTOM SHARD
-        </CyberButton>
-      </div>
+      <BillboardHeader
+        kicker="// SPACED REPETITION (SM-2) & ACTIVE RECALL SUITE"
+        title={`MEMORY SHARDS (${shards.length.toLocaleString('en-US')})`}
+        subtitle="1,300 SAT Vocab + 24 KaTeX Formulas • SM-2 Flip, Learn, Match, Write & Test."
+        sticker="SRS"
+        rightSlot={
+          <CyberButton
+            variant="primary"
+            className="min-h-[44px]"
+            onClick={() => setShowAdd((s) => !s)}
+          >
+            <Plus className="h-4 w-4" /> ADD CUSTOM SHARD
+          </CyberButton>
+        }
+      />
 
       {/* Create Custom Shard Form */}
       <AnimatePresence>
@@ -1106,21 +1137,56 @@ export function MemoryShards() {
                     {card.index ? `${String(card.index).padStart(3, '0')}. ` : ''}
                     {card.front}
                   </span>
-                  <span className="shrink-0 rounded-md border border-[#00F0FF]/35 bg-[#00F0FF]/10 px-2 py-0.5 font-mono text-[10px] text-[#00F0FF]">
-                    {card.tier}
-                  </span>
-                </div>
-                <p className="mt-1 text-xs font-medium text-white">{card.backMeaning}</p>
-                {card.example && (
-                  <div className={`mt-1.5 text-xs text-[#CBD5E1] ${KATEX_SAFE_WRAPPER}`}>
-                    <MathText text={card.example} />
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {card.aiGenerated && (
+                      <span className="inline-flex items-center gap-1 rounded-md border border-[#FF2A85]/45 bg-[#FF2A85]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#FF5FA3]">
+                        <Sparkles className="h-2.5 w-2.5" /> AI
+                      </span>
+                    )}
+                    <span className="shrink-0 rounded-md border border-[#00F0FF]/35 bg-[#00F0FF]/10 px-2 py-0.5 font-mono text-[10px] text-[#00F0FF]">
+                      {card.tier}
+                    </span>
+                    {card.tier === 'CUSTOM' && (
+                      <button
+                        type="button"
+                        onClick={() => deleteCustomShard(card.id)}
+                        aria-label={`Delete custom shard ${card.front}`}
+                        title="Delete custom shard"
+                        className="touch-manipulation inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-lg border border-[#FF003C]/35 bg-[#FF003C]/10 text-[#FF6B8B] transition-colors hover:border-[#FF003C]/70 hover:bg-[#FF003C]/20 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
                   </div>
-                )}
-                {card.synonyms && card.synonyms.trim().length > 0 && (
-                  <p className="mt-1 font-mono text-[11px] text-[#94A3B8]">
-                    Syn: {card.synonyms}
-                  </p>
-                )}
+                </div>
+                <div className="mt-1.5 flex items-start gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-medium text-white">{card.backMeaning}</p>
+                    {card.example && (
+                      <div className={`mt-1.5 text-xs text-[#CBD5E1] ${KATEX_SAFE_WRAPPER}`}>
+                        <MathText text={card.example} />
+                      </div>
+                    )}
+                    {card.sourceContext && card.sourceContext.trim().length > 0 && (
+                      <p className="mt-1.5 line-clamp-2 text-[11px] italic text-[#CBD5E1]/85">
+                        Context: &ldquo;{card.sourceContext}&rdquo;
+                      </p>
+                    )}
+                    {card.synonyms && card.synonyms.trim().length > 0 && (
+                      <p className="mt-1 font-mono text-[11px] text-[#94A3B8]">
+                        Syn: {card.synonyms}
+                      </p>
+                    )}
+                  </div>
+                  {(card.imageId || card.imageUrl) && (
+                    <ShardImage
+                      imageId={card.imageId}
+                      imageUrl={card.imageUrl}
+                      alt={card.front}
+                      variant="thumb"
+                    />
+                  )}
+                </div>
               </div>
             ))}
           </div>

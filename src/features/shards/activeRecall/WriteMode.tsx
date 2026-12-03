@@ -18,6 +18,7 @@ import { CyberPanel } from '../../../components/ui/CyberPanel';
 import { CyberButton } from '../../../components/ui/CyberButton';
 import { MathText } from '../../../components/ui/MathText';
 import type { MemoryShard } from '../../../types/sat';
+import { ShardImage } from '../ShardImage';
 import {
   buildWriteHint,
   deduplicateRecallResults,
@@ -384,6 +385,10 @@ export function WriteMode({
 
   const isMath = currentShard.tier === 'MATH_FORMULA';
   const cloze = !isMath ? maskWordInExample(currentShard.front, currentShard.example) : null;
+  const maskedSourceContext =
+    !isMath && !cloze && currentShard.sourceContext
+      ? maskWordInExample(currentShard.front, currentShard.sourceContext)
+      : null;
   const hintData = buildWriteHint(currentShard);
   const progressPct =
     roundShards.length > 0 ? Math.round(((currentIndex + (currentOutcome ? 1 : 0)) / roundShards.length) * 100) : 0;
@@ -446,14 +451,29 @@ export function WriteMode({
                     <p className="text-sm font-medium text-[#F8FAFC]">{currentShard.backMeaning}</p>
                   </div>
                 ) : (
-                  <div className="space-y-2">
-                    <div className="text-lg font-bold text-white sm:text-xl">
-                      <MathText text={currentShard.backMeaning} className={KATEX_SAFE_WRAPPER} />
-                    </div>
-                    {cloze && (
-                      <div className="rounded-lg border-l-2 border-[#00F0FF]/60 bg-white/[0.04] px-3 py-2 text-sm text-[#CBD5E1]">
-                        <MathText text={cloze.masked} className={KATEX_SAFE_WRAPPER} />
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <div className="text-lg font-bold text-white sm:text-xl">
+                        <MathText text={currentShard.backMeaning} className={KATEX_SAFE_WRAPPER} />
                       </div>
+                      {cloze && (
+                        <div className="rounded-lg border-l-2 border-[#00F0FF]/60 bg-white/[0.04] px-3 py-2 text-sm text-[#CBD5E1]">
+                          <MathText text={cloze.masked} className={KATEX_SAFE_WRAPPER} />
+                        </div>
+                      )}
+                      {maskedSourceContext && (
+                        <div className="rounded-lg border-l-2 border-[#FF2A85]/60 bg-white/[0.04] px-3 py-2 text-xs italic text-[#CBD5E1]">
+                          <MathText text={maskedSourceContext.masked} className={KATEX_SAFE_WRAPPER} />
+                        </div>
+                      )}
+                    </div>
+                    {(currentShard.imageId || currentShard.imageUrl) && (
+                      <ShardImage
+                        imageId={currentShard.imageId}
+                        imageUrl={currentShard.imageUrl}
+                        alt="Visual recall cue"
+                        variant="inline"
+                      />
                     )}
                   </div>
                 )}
@@ -583,6 +603,15 @@ export function WriteMode({
                     {currentShard.example && !isMath && (
                       <div className={`mt-3 rounded-lg bg-black/25 px-3 py-2 text-xs text-[#CBD5E1] ${KATEX_SAFE_WRAPPER}`}>
                         <MathText text={currentShard.example} />
+                      </div>
+                    )}
+
+                    {currentShard.sourceContext && currentShard.sourceContext.trim().length > 0 && (
+                      <div className="mt-2.5 rounded-lg border-l-2 border-l-[#FF2A85] bg-black/20 px-3 py-2 text-xs text-[#CBD5E1]">
+                        <span className="mr-1.5 font-mono text-[10px] uppercase text-[#FF5FA3]">
+                          STUDY CONTEXT:
+                        </span>
+                        <span className="italic">&ldquo;{currentShard.sourceContext}&rdquo;</span>
                       </div>
                     )}
                   </div>

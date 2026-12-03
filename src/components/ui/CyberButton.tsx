@@ -23,15 +23,15 @@ const VARIANT_WRAP_GLOW: Record<Variant, string> = {
 
 const VARIANT_CLASSES: Record<Variant, string> = {
   primary:
-    'bg-[#FCEE09] text-[#05060C] border border-[#FCEE09] hover:bg-[#fff652] font-extrabold shadow-[inset_0_1px_0_rgba(255,255,255,0.5)]',
+    'bg-[#FCEE09] text-[#0A0510] border-2 border-[#0A0510] hover:bg-[#FFF34A] font-extrabold shadow-[4px_4px_0_rgba(255,42,133,0.9)] hover:shadow-[2px_2px_0_rgba(255,42,133,0.9)] rounded-[4px]',
   cyan:
-    'bg-[#00F0FF]/14 text-[#00F0FF] border border-[#00F0FF]/60 hover:bg-[#00F0FF]/24 hover:border-[#00F0FF] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]',
+    'bg-[#00F0FF]/14 text-[#00F0FF] border border-[#00F0FF]/60 hover:bg-[#00F0FF]/24 hover:border-[#00F0FF] shadow-[3px_3px_0_rgba(0,240,255,0.18),inset_0_1px_0_rgba(255,255,255,0.18)]',
   crimson:
-    'bg-[#FF003C]/18 text-[#FF6B8B] border border-[#FF003C]/65 hover:bg-[#FF003C]/30 hover:text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]',
+    'bg-[#FF003C]/18 text-[#FF6B8B] border border-[#FF003C]/65 hover:bg-[#FF003C]/30 hover:text-white shadow-[3px_3px_0_rgba(255,0,60,0.2),inset_0_1px_0_rgba(255,255,255,0.15)]',
   green:
-    'bg-[#00FF9F]/15 text-[#00FF9F] border border-[#00FF9F]/60 hover:bg-[#00FF9F]/26 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]',
+    'bg-[#00FF9F]/15 text-[#00FF9F] border border-[#00FF9F]/60 hover:bg-[#00FF9F]/26 shadow-[3px_3px_0_rgba(0,255,159,0.18),inset_0_1px_0_rgba(255,255,255,0.18)]',
   ghost:
-    'bg-white/[0.06] text-[#E2E8F0] border border-white/18 hover:border-[#00F0FF]/60 hover:bg-white/[0.1] hover:text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]',
+    'bg-white/[0.06] text-[#E2E8F0] border border-white/18 hover:border-[#00F0FF]/60 hover:bg-white/[0.1] hover:text-white shadow-[3px_3px_0_rgba(255,255,255,0.08),inset_0_1px_0_rgba(255,255,255,0.14)]',
 };
 
 const SIZE_CLASSES: Record<Size, string> = {
@@ -61,7 +61,7 @@ export function CyberButton({
         if (!silent && !disabled) sfx.click();
         onClick?.(e);
       }}
-      className={`cyber-chromatic touch-manipulation hud-label inline-flex select-none items-center justify-center gap-2 rounded-xl font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF] disabled:pointer-events-none disabled:opacity-45 cursor-pointer ${VARIANT_WRAP_GLOW[variant]} ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
+      className={`cyber-chromatic touch-manipulation hud-label inline-flex select-none items-center justify-center gap-2 rounded-md font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF] disabled:pointer-events-none disabled:opacity-45 cursor-pointer ${VARIANT_WRAP_GLOW[variant]} ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
       {...rest}
     >
       {children}

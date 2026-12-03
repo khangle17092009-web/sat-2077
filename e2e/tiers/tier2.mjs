@@ -6,6 +6,7 @@ import {
   getLocalStorageState,
   getNavGeometry,
   launchActiveRecallMode,
+  measureBillboardSurfaces,
   measureFocusMode,
   measureSpatialGlassPanels,
   navigateRoute,
@@ -314,21 +315,24 @@ export function getTier2Tests() {
       },
     },
 
-    // ================= F4: Spatial Glass & Motion Boundaries (5) =================
+    // ================= F4: Billboard Surfaces & Motion Boundaries (5) =================
     {
       id: 'T2-F4-01',
       feature: 'F4',
-      title: 'prefers-reduced-transparency: reduce falls back to high-opacity surface without blur',
+      title: 'prefers-reduced-transparency: reduce turns spatial glass opaque without blur while billboard surfaces stay intact',
       async run({ page }) {
         await page.setViewport(1440, 900, false);
         await navigateRoute(page, 'COMMAND_DECK');
         await page.setEmulatedMedia([{ name: 'prefers-reduced-transparency', value: 'reduce' }]);
         await sleep(150);
         const res = await measureSpatialGlassPanels(page);
-        assert(res.panelCount >= 3, 'Panels missing under reduced transparency');
-        for (const p of res.panels) {
-          assert(p.alpha >= 0.9 && p.blurPx === 0, `Panel failed reduced-transparency fallback: alpha=${p.alpha}, blur=${p.blurPx}`);
+        const glassPanels = res.panels.filter((p) => String(p.className).includes('spatial-glass'));
+        assert(glassPanels.length >= 1, 'Spatial-glass header missing under reduced transparency');
+        for (const p of glassPanels) {
+          assert(p.alpha >= 0.9 && p.blurPx === 0, `Glass panel failed reduced-transparency fallback: alpha=${p.alpha}, blur=${p.blurPx}`);
         }
+        const bb = await measureBillboardSurfaces(page);
+        assert(bb.panelCount >= 4, `Billboard surfaces missing under reduced transparency (${bb.panelCount})`);
         await page.setEmulatedMedia([]);
         page.assertNoRuntimeErrors('T2-F4-01');
       },

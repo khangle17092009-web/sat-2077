@@ -112,6 +112,10 @@ export interface MemoryShard {
   backMeaning: string; // Vietnamese meaning or Formula summary
   example?: string; // Example sentence or KaTeX formula
   synonyms?: string; // Synonyms or usage note
+  imageId?: string; // IndexedDB key in 'shard_images' store
+  imageUrl?: string; // Optional external/static image URL
+  sourceContext?: string; // Passage/question snippet where word was captured
+  aiGenerated?: boolean; // True when generated via Gemini AI
 }
 
 export type VaultCategory =
