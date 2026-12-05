@@ -1,14 +1,17 @@
-// Browser-direct Gemini REST (v1beta) client for SAT://2077 AI Flashcards & Illustrations
+// Browser-direct Gemini REST (v1beta) client for optional context-aware text
+// Illustrations and default vocabulary lookup run 100% keyless via keylessFlashcard.ts
+import type { MemoryShard } from '../types/sat';
+import {
+  generateKeylessFlashcardText,
+  generateKeylessIllustration,
+} from './keylessFlashcard';
 
 export const GEMINI_STORAGE_KEY = 'sat_2077_gemini_api_key';
 
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
 const TEST_TIMEOUT_MS = 10_000;
 const TEXT_TIMEOUT_MS = 20_000;
-const IMAGE_TIMEOUT_MS = 25_000;
 const MODEL_CACHE_TTL_MS = 5 * 60 * 1000;
-const MAX_IMAGE_WIDTH = 512;
-const MAX_IMAGE_HEIGHT = 384;
 
 export const TEXT_MODEL_FALLBACKS = [
   'gemini-3.5-flash-lite',
@@ -18,17 +21,10 @@ export const TEXT_MODEL_FALLBACKS = [
   'gemini-2.5-flash',
 ] as const;
 
-export const IMAGE_MODEL_FALLBACKS = [
-  'gemini-3.1-flash-image',
-  'gemini-3.1-flash-image-preview',
-  'gemini-2.5-flash-image',
-] as const;
-
 export interface GeminiConnectionResult {
   ok: boolean;
   message: string;
   textModel?: string;
-  imageModel?: string;
   modelCount?: number;
 }
 
@@ -36,6 +32,7 @@ export interface FlashcardTextPayload {
   backMeaning: string;
   synonyms: string;
   example: string;
+  visualQuery?: string;
 }
 
 export interface GeneratedFlashcardResult {
@@ -45,12 +42,13 @@ export interface GeneratedFlashcardResult {
   imageBlob?: Blob;
   imageMimeType?: string;
   imageError?: string;
+  usedGemini?: boolean;
+  imageSource?: 'wikimedia' | 'procedural';
 }
 
 interface DiscoveredModelsCache {
   fetchedAt: number;
   textModels: string[];
-  imageModels: string[];
   modelCount: number;
 }
 
@@ -67,10 +65,6 @@ interface GeminiGenerateContentResponse {
     content?: {
       parts?: Array<{
         text?: string;
-        inlineData?: {
-          mimeType?: string;
-          data?: string;
-        };
       }>;
     };
   }>;
@@ -158,7 +152,6 @@ function normalizeModelName(rawName: string): string {
 
 function classifyDiscoveredModels(data: GeminiModelListResponse): {
   textModels: string[];
-  imageModels: string[];
   modelCount: number;
 } {
   const generateModels = (data.models ?? [])
@@ -177,18 +170,8 @@ function classifyDiscoveredModels(data: GeminiModelListResponse): {
   );
   const textModels = [...preferredText, ...extraFlashText];
 
-  const preferredImage = IMAGE_MODEL_FALLBACKS.filter((m) => availableSet.has(m));
-  const extraImage = generateModels.filter(
-    (m) =>
-      /image/i.test(m) &&
-      !/embedding|aqa/i.test(m) &&
-      !preferredImage.includes(m as (typeof IMAGE_MODEL_FALLBACKS)[number])
-  );
-  const imageModels = [...preferredImage, ...extraImage];
-
   return {
     textModels: textModels.length > 0 ? textModels : [...TEXT_MODEL_FALLBACKS],
-    imageModels: imageModels.length > 0 ? imageModels : [...IMAGE_MODEL_FALLBACKS],
     modelCount: generateModels.length,
   };
 }
@@ -224,7 +207,6 @@ async function discoverModels(
   const entry: DiscoveredModelsCache = {
     fetchedAt: Date.now(),
     textModels: classified.textModels,
-    imageModels: classified.imageModels,
     modelCount: classified.modelCount,
   };
   modelCache.set(key, entry);
@@ -253,7 +235,6 @@ export async function testGeminiConnection(apiKey?: string): Promise<GeminiConne
       ok: true,
       message: `Connected (${discovered.modelCount} models available).`,
       textModel: discovered.textModels[0],
-      imageModel: discovered.imageModels[0],
       modelCount: discovered.modelCount,
     };
   } catch (err) {
@@ -298,6 +279,7 @@ export function parseFlashcardJson(rawText: string): FlashcardTextPayload {
     backMeaning?: unknown;
     synonyms?: unknown;
     example?: unknown;
+    visualQuery?: unknown;
   };
 
   if (typeof parsed.backMeaning !== 'string' || !parsed.backMeaning.trim()) {
@@ -315,11 +297,13 @@ export function parseFlashcardJson(rawText: string): FlashcardTextPayload {
   }
 
   const example = typeof parsed.example === 'string' ? parsed.example.trim() : '';
+  const visualQuery = typeof parsed.visualQuery === 'string' ? parsed.visualQuery.trim() : undefined;
 
   return {
     backMeaning: parsed.backMeaning.trim(),
     synonyms,
     example,
+    visualQuery: visualQuery || undefined,
   };
 }
 
@@ -337,43 +321,20 @@ function buildTextFlashcardPrompt(word: string, sourceContext?: string): string 
     '- "backMeaning": concise, natural Vietnamese meaning tailored specifically to the context above, prefixed with part of speech like "(v.)", "(adj.)", "(n.)", "(adv.)", or "(phrase)".',
     '- "synonyms": 2 to 4 SAT-relevant English synonyms or a short memory tip in a single concise string.',
     '- "example": 1 clear academic SAT-style English example sentence using the target word in the same sense as the context.',
+    '- "visualQuery": 2 to 4 concrete English nouns describing a tangible photo/scene representing the concept (e.g. "hourglass sand" for ephemeral).',
   ].join('\n\n');
 }
 
-function buildImageFlashcardPrompt(
-  word: string,
-  backMeaning: string,
-  sourceContext?: string
-): string {
-  const trimmedContext = sourceContext?.trim().slice(0, 260);
-  return [
-    `Create a clean, memorable, editorial illustration representing the vocabulary concept "${word.trim()}" (${backMeaning}).`,
-    trimmedContext ? `Visual scene inspiration from study context: "${trimmedContext}".` : '',
-    'Style: crisp modern digital illustration, atmospheric lighting, clear central visual metaphor, NO text, NO letters, NO words, NO watermarks.',
-  ]
-    .filter(Boolean)
-    .join(' ');
-}
-
-async function resolveModelCandidates(key: string): Promise<{
-  textModels: string[];
-  imageModels: string[];
-}> {
+async function resolveTextModelCandidates(key: string): Promise<string[]> {
   try {
     const discovered = await discoverModels(key, false);
-    return {
-      textModels: discovered.textModels,
-      imageModels: discovered.imageModels,
-    };
+    return discovered.textModels;
   } catch (err) {
     const status = (err as { status?: number } | null)?.status;
     if (status === 401 || status === 403) {
       throw new Error('Invalid or unauthorized Gemini API key.');
     }
-    return {
-      textModels: [...TEXT_MODEL_FALLBACKS],
-      imageModels: [...IMAGE_MODEL_FALLBACKS],
-    };
+    return [...TEXT_MODEL_FALLBACKS];
   }
 }
 
@@ -407,6 +368,7 @@ async function generateTextFlashcard(
                   backMeaning: { type: 'STRING' },
                   synonyms: { type: 'STRING' },
                   example: { type: 'STRING' },
+                  visualQuery: { type: 'STRING' },
                 },
                 required: ['backMeaning', 'synonyms', 'example'],
               },
@@ -455,177 +417,11 @@ async function generateTextFlashcard(
   throw new Error(lastError);
 }
 
-function base64ToBlob(base64Data: string, mimeType: string): Blob {
-  const binary = atob(base64Data);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i += 1) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return new Blob([bytes], { type: mimeType });
-}
-
-function canvasToBlob(
-  canvas: HTMLCanvasElement,
-  mimeType: string,
-  quality: number
-): Promise<Blob | null> {
-  return new Promise((resolve) => {
-    try {
-      canvas.toBlob((blob) => resolve(blob), mimeType, quality);
-    } catch {
-      resolve(null);
-    }
-  });
-}
-
-async function compressBase64Image(
-  base64Data: string,
-  mimeType: string
-): Promise<{ blob: Blob; mimeType: string }> {
-  const safeMime = mimeType && mimeType.startsWith('image/') ? mimeType : 'image/png';
-
-  if (typeof document === 'undefined' || typeof Image === 'undefined') {
-    const rawBlob = base64ToBlob(base64Data, safeMime);
-    return { blob: rawBlob, mimeType: safeMime };
-  }
-
-  const dataUrl = `data:${safeMime};base64,${base64Data}`;
-
-  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-    const el = new Image();
-    const timer = globalThis.setTimeout(() => {
-      reject(new Error('Image decode timeout'));
-    }, 10_000);
-    el.onload = () => {
-      globalThis.clearTimeout(timer);
-      resolve(el);
-    };
-    el.onerror = () => {
-      globalThis.clearTimeout(timer);
-      reject(new Error('Failed to decode generated image'));
-    };
-    el.src = dataUrl;
-  });
-
-  const naturalWidth = Math.max(1, img.naturalWidth || MAX_IMAGE_WIDTH);
-  const naturalHeight = Math.max(1, img.naturalHeight || MAX_IMAGE_HEIGHT);
-  const scale = Math.min(1, MAX_IMAGE_WIDTH / naturalWidth, MAX_IMAGE_HEIGHT / naturalHeight);
-  const targetWidth = Math.max(1, Math.round(naturalWidth * scale));
-  const targetHeight = Math.max(1, Math.round(naturalHeight * scale));
-
-  const canvas = document.createElement('canvas');
-  canvas.width = targetWidth;
-  canvas.height = targetHeight;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) {
-    const rawBlob = base64ToBlob(base64Data, safeMime);
-    return { blob: rawBlob, mimeType: safeMime };
-  }
-
-  ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
-
-  const webpBlob = await canvasToBlob(canvas, 'image/webp', 0.8);
-  if (webpBlob && webpBlob.size > 0 && webpBlob.type === 'image/webp') {
-    return { blob: webpBlob, mimeType: 'image/webp' };
-  }
-
-  const jpegBlob = await canvasToBlob(canvas, 'image/jpeg', 0.82);
-  if (jpegBlob && jpegBlob.size > 0) {
-    return { blob: jpegBlob, mimeType: jpegBlob.type || 'image/jpeg' };
-  }
-
-  const rawBlob = base64ToBlob(base64Data, safeMime);
-  return { blob: rawBlob, mimeType: safeMime };
-}
-
-async function generateImageIllustrationSafely(
-  word: string,
-  backMeaning: string,
-  sourceContext: string | undefined,
-  key: string,
-  candidates: string[]
-): Promise<{ imageBlob?: Blob; imageMimeType?: string; imageError?: string }> {
-  const imagePrompt = buildImageFlashcardPrompt(word, backMeaning, sourceContext);
-  let lastReason = 'No image model returned an illustration.';
-
-  for (const model of candidates) {
-    try {
-      const res = await fetchWithTimeout(
-        `${GEMINI_API_BASE}/models/${encodeURIComponent(model)}:generateContent`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': key,
-          },
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: imagePrompt }] }],
-            generationConfig: {
-              responseModalities: ['TEXT', 'IMAGE'],
-              imageConfig: { aspectRatio: '4:3' },
-            },
-          }),
-        },
-        IMAGE_TIMEOUT_MS
-      );
-
-      if (res.status === 403) {
-        lastReason = 'Image generation forbidden (403)';
-        continue;
-      }
-      if (res.status === 404 || res.status === 400) {
-        lastReason = `Image model ${model} unavailable (${res.status})`;
-        continue;
-      }
-      if (res.status === 429) {
-        lastReason = 'Image quota exceeded (429)';
-        continue;
-      }
-      if (!res.ok) {
-        lastReason = `Image HTTP ${res.status}`;
-        continue;
-      }
-
-      const data = (await res.json()) as GeminiGenerateContentResponse;
-      const firstCandidate = data.candidates?.[0];
-      if (firstCandidate?.finishReason === 'SAFETY') {
-        lastReason = 'Filtered by safety policy';
-        continue;
-      }
-
-      const imagePart = firstCandidate?.content?.parts?.find(
-        (p) => p.inlineData?.data && p.inlineData.data.length > 0
-      );
-      if (!imagePart?.inlineData?.data) {
-        lastReason = 'Model returned no image payload';
-        continue;
-      }
-
-      const compressed = await compressBase64Image(
-        imagePart.inlineData.data,
-        imagePart.inlineData.mimeType ?? 'image/png'
-      );
-      return {
-        imageBlob: compressed.blob,
-        imageMimeType: compressed.mimeType,
-      };
-    } catch (err) {
-      lastReason =
-        err instanceof DOMException && err.name === 'AbortError'
-          ? 'Image request timed out'
-          : err instanceof Error
-          ? err.message
-          : 'Image generation error';
-    }
-  }
-
-  return { imageError: lastReason };
-}
-
 export async function generateStrangeWordFlashcard(
   word: string,
   sourceContext?: string,
-  apiKey?: string
+  apiKey?: string,
+  builtInShards?: MemoryShard[]
 ): Promise<GeneratedFlashcardResult> {
   const cleanWord = word.trim();
   if (!cleanWord) {
@@ -633,18 +429,23 @@ export async function generateStrangeWordFlashcard(
   }
 
   const key = (apiKey ?? getEffectiveGeminiKey()).trim();
-  if (!key) {
-    throw new Error('Gemini API key is missing.');
+
+  let textPayload: FlashcardTextPayload;
+  let usedGemini = false;
+
+  if (key) {
+    const textModels = await resolveTextModelCandidates(key);
+    textPayload = await generateTextFlashcard(cleanWord, sourceContext, key, textModels);
+    usedGemini = true;
+  } else {
+    textPayload = await generateKeylessFlashcardText(cleanWord, sourceContext, builtInShards);
   }
 
-  const { textModels, imageModels } = await resolveModelCandidates(key);
-  const textPayload = await generateTextFlashcard(cleanWord, sourceContext, key, textModels);
-  const imageResult = await generateImageIllustrationSafely(
+  // Always generate illustrations 100% keyless (Wikimedia thumbnail -> procedural graphic)
+  const imageResult = await generateKeylessIllustration(
     cleanWord,
     textPayload.backMeaning,
-    sourceContext,
-    key,
-    imageModels
+    textPayload.visualQuery
   );
 
   return {
@@ -653,6 +454,7 @@ export async function generateStrangeWordFlashcard(
     example: textPayload.example,
     imageBlob: imageResult.imageBlob,
     imageMimeType: imageResult.imageMimeType,
-    imageError: imageResult.imageError,
+    imageSource: imageResult.imageSource,
+    usedGemini,
   };
 }

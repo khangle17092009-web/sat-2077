@@ -736,7 +736,7 @@ function getTier1Tests(mock) {
     {
       id: 'F2-T1-05',
       feature: 'R2',
-      title: 'Saving word without Gemini key shows non-blocking toast guiding to [06] VAULT',
+      title: 'Saving word without Gemini key runs 100% keyless and generates flashcard + illustration',
       async run({ page, appUrl }) {
         await page.setViewport(1440, 900, false);
         await page.resetState(appUrl);
@@ -751,9 +751,12 @@ function getTier1Tests(mock) {
         assert(sel.ok, `Selection failed: ${sel.reason}`);
         await waitForSaveShardButton(page);
         await clickSaveShardButton(page);
-        const toast = await waitForToastMatching(page, /GEMINI KEY REQUIRED|VAULT/i, 2500);
-        assert(/VAULT/i.test(toast.text), `Missing-key toast did not guide to [06] VAULT: ${toast.text}`);
-        assert(mock.getRequests().length === 0, 'Gemini API was called despite missing key');
+        const toast = await waitForToastMatching(page, /Saved Flashcard \+ illustration to Custom Shards/i, 4500);
+        assert(/Custom Shards/i.test(toast.text), `Unexpected keyless toast: ${toast.text}`);
+        assert(mock.getRequests().length === 0, 'Gemini API was called in keyless mode');
+        const ls = await getLocalStorageState(page);
+        const saved = (ls?.customShards || [])[0];
+        assert(saved && saved.backMeaning.length > 0 && saved.imageId, 'Keyless shard missing meaning or imageId');
         page.assertNoRuntimeErrors('F2-T1-05');
       },
     },
@@ -794,23 +797,17 @@ function getTier1Tests(mock) {
     {
       id: 'F3-T1-02',
       feature: 'R3',
-      title: 'Gemini API payloads send passage context, responseMimeType JSON, IMAGE modality & x-goog-api-key',
+      title: 'Gemini API payload sends passage context & x-goog-api-key with ZERO Gemini image calls',
       async run({ page }) {
         const reqs = mock.getRequests().filter((r) => r.method === 'POST');
         const textReq = reqs.find((r) => !r.isImageRequest);
         const imgReq = reqs.find((r) => r.isImageRequest);
         assert(textReq, 'Missing text :generateContent request');
-        assert(imgReq, 'Missing image :generateContent request');
+        assert(!imgReq, 'Unexpected Gemini image :generateContent request — illustrations must be 100% keyless');
         assert(textReq.headers['x-goog-api-key'] === TEST_GEMINI_KEY, 'Text request missing x-goog-api-key');
-        assert(imgReq.headers['x-goog-api-key'] === TEST_GEMINI_KEY, 'Image request missing x-goog-api-key');
         assert(
           textReq.body?.generationConfig?.responseMimeType === 'application/json',
           `Expected responseMimeType application/json, got ${textReq.body?.generationConfig?.responseMimeType}`
-        );
-        assert(
-          Array.isArray(imgReq.body?.generationConfig?.responseModalities) &&
-            imgReq.body.generationConfig.responseModalities.includes('IMAGE'),
-          'Image request missing responseModalities IMAGE'
         );
         const promptText = JSON.stringify(textReq.body?.contents || []);
         assert(promptText.length > 40, 'Text request did not include study context');
@@ -1582,7 +1579,7 @@ function getTier2Tests(mock) {
     {
       id: 'F2-T2-03',
       feature: 'R2',
-      title: 'Whitespace-padded key trims cleanly and clearing key immediately restores missing-key toast guard',
+      title: 'Whitespace-padded key trims cleanly and clearing key immediately restores keyless saving',
       async run({ page }) {
         await page.setViewport(1440, 900, false);
         await configureGeminiKeyViaVault(page, `  ${TEST_GEMINI_KEY}  `);
@@ -1590,9 +1587,11 @@ function getTier2Tests(mock) {
         assert(trimmed === TEST_GEMINI_KEY, `Expected trimmed key, got "${trimmed}"`);
         await clickVaultGeminiButton(page, /CLEAR KEY|^CLEAR$/i);
         await sleep(100);
+        mock.clearRequests();
         await navigateRoute(page, 'DRILL_BANK');
         await triggerQuickWord(page, 'mitigate');
-        await waitForToastMatching(page, /GEMINI KEY REQUIRED|VAULT/i, 2500);
+        await waitForToastMatching(page, /Saved Flashcard \+ illustration to Custom Shards/i, 4500);
+        assert(mock.getRequests().length === 0, 'Gemini API was called after CLEAR KEY');
         page.assertNoRuntimeErrors('F2-T2-03');
       },
     },
@@ -1653,7 +1652,7 @@ function getTier2Tests(mock) {
     {
       id: 'F3-T2-02',
       feature: 'R3',
-      title: 'Gemini 429 on image endpoint gracefully saves text-only shard without failing word save',
+      title: 'External 429 on Wikimedia illustration falls back to procedural IDB illustration automatically',
       async run({ page }) {
         await page.setViewport(1440, 900, false);
         mock.clearRequests();
@@ -1665,12 +1664,13 @@ function getTier2Tests(mock) {
             async () => {
               const ls = await getLocalStorageState(page);
               const hit = (ls?.customShards || []).find((s) => s.front === 'tenacious');
-              return hit && hit.backMeaning.length > 0 ? hit : null;
+              return hit && hit.backMeaning.length > 0 && hit.imageId ? hit : null;
             },
-            { timeoutMs: 6000, intervalMs: 80, label: 'text-only tenacious shard persisted' }
+            { timeoutMs: 6000, intervalMs: 80, label: 'procedural fallback tenacious shard persisted' }
           );
         });
-        assert(saved && !saved.imageId, 'Text-only fallback shard not saved cleanly');
+        assert(saved && saved.imageId, 'Procedural fallback illustration was not saved cleanly');
+        assert(!mock.getRequests().some((r) => r.isImageRequest), 'Unexpected Gemini image call');
         mock.setMode({ imageStatus: 200 });
         page.assertNoRuntimeErrors('F3-T2-02');
       },

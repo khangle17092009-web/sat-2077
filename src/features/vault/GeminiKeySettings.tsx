@@ -112,8 +112,8 @@ export function GeminiKeySettings() {
       <Sparkles className="h-3.5 w-3.5" /> ENV FALLBACK ACTIVE
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#FCEE09]/45 bg-[#FCEE09]/12 px-2.5 py-1 font-mono text-[11px] font-bold text-[#FCEE09]">
-      <KeyRound className="h-3.5 w-3.5" /> KEY NOT SET
+    <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#00F0FF]/45 bg-[#00F0FF]/12 px-2.5 py-1 font-mono text-[11px] font-bold text-[#00F0FF]">
+      <Sparkles className="h-3.5 w-3.5" /> KEYLESS MODE ACTIVE
     </span>
   );
 
@@ -121,15 +121,17 @@ export function GeminiKeySettings() {
     <CyberPanel
       accent="yellow"
       title="GEMINI AI // NEURAL KEY"
-      subtitle="Personal Gemini API Key for AI Flashcards & Illustrations"
+      subtitle="Optional Gemini Key for Context-Aware Text • Illustrations Are 100% Keyless"
       rightSlot={statusBadge}
     >
       <form onSubmit={handleSaveKey} className="space-y-4 p-4 sm:p-5">
         <div className="spatial-subcard rounded-xl p-3.5 text-xs leading-relaxed text-[#CBD5E1]">
-          Your API key is stored only in your browser&apos;s{' '}
-          <code className="font-mono text-[#00F0FF]">localStorage</code> and is never exported in
-          backups or synced to Supabase. AI flashcard illustrations are compressed and stored locally
-          in IndexedDB.
+          Strange-word flashcards and visual illustrations work out-of-the-box with{' '}
+          <strong className="text-[#00F0FF]">zero API key</strong> (using the 1,300-word SAT bank,
+          free dictionary lookup, and keyless Wikimedia/procedural illustrations stored in IndexedDB).
+          Adding a Gemini key in <code className="font-mono text-[#00F0FF]">localStorage</code> is
+          optional for deeper passage-context definitions (text only; Gemini image models are never
+          called).
         </div>
 
         <div className="space-y-2">
@@ -237,19 +239,11 @@ export function GeminiKeySettings() {
             )}
             <div className="min-w-0 flex-1 space-y-1">
               <div className="font-semibold">{testResult.message}</div>
-              {testResult.ok && (testResult.textModel || testResult.imageModel) && (
+              {testResult.ok && testResult.textModel && (
                 <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-[#CBD5E1]">
-                  {testResult.textModel && (
-                    <span>
-                      Text model: <strong className="text-[#00F0FF]">{testResult.textModel}</strong>
-                    </span>
-                  )}
-                  {testResult.imageModel && (
-                    <span>
-                      Image model:{' '}
-                      <strong className="text-[#FCEE09]">{testResult.imageModel}</strong>
-                    </span>
-                  )}
+                  <span>
+                    Text model: <strong className="text-[#00F0FF]">{testResult.textModel}</strong>
+                  </span>
                 </div>
               )}
             </div>

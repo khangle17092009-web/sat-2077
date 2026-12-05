@@ -282,6 +282,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const hydratedOpIdRef = useRef<number | null>(null);
   const customShardsRef = useRef(state.customShards);
   customShardsRef.current = state.customShards;
+  const shardsRef = useRef<MemoryShard[]>([]);
   const pendingWordsRef = useRef<Set<string>>(new Set());
   const toastsRef = useRef<ToastItem[]>([]);
   toastsRef.current = toasts;
@@ -437,6 +438,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const math = mathFormulasRaw as MemoryShard[];
     return [...vocab, ...math, ...state.customShards];
   }, [state.customShards]);
+  shardsRef.current = shards;
 
   const validShardIds = useMemo(() => new Set(shards.map((s) => s.id)), [shards]);
 
@@ -1018,23 +1020,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const cleanWord = word.trim();
       if (!cleanWord) return;
 
-      if (!hasGeminiKey()) {
-        sfx.error();
-        pushToast(
-          'GEMINI KEY REQUIRED',
-          'Open [06] VAULT -> Settings to add your personal Gemini API key.',
-          'yellow'
-        );
-        return;
-      }
-
       const dedupKey = cleanWord.toLowerCase();
       if (pendingWordsRef.current.has(dedupKey)) return;
       pendingWordsRef.current.add(dedupKey);
 
+      const useGeminiText = hasGeminiKey();
+
       try {
-        pushToast('Generating AI Flashcard...', `Analyzing "${cleanWord}" in study context`, 'cyan');
-        const generated = await generateStrangeWordFlashcard(cleanWord, sourceContext);
+        pushToast(
+          useGeminiText ? 'Generating AI Flashcard...' : 'Generating Flashcard...',
+          `Analyzing "${cleanWord}" + creating illustration`,
+          'cyan'
+        );
+        const generated = await generateStrangeWordFlashcard(
+          cleanWord,
+          sourceContext,
+          undefined,
+          shardsRef.current
+        );
 
         let imageId: string | undefined;
         let imageErr = generated.imageError;
@@ -1068,21 +1071,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           synonyms: generated.synonyms || undefined,
           sourceContext: sourceContext?.trim() || undefined,
           imageId,
-          aiGenerated: true,
+          aiGenerated: Boolean(generated.usedGemini),
         };
 
         addCustomShard(newShard);
         sfx.lockIn();
-        pushToast(
-          imageId
+        const savedTitle = generated.usedGemini
+          ? imageId
             ? 'Saved AI Flashcard + illustration to Custom Shards'
-            : 'Saved AI Flashcard to Custom Shards',
+            : 'Saved AI Flashcard to Custom Shards'
+          : imageId
+          ? 'Saved Flashcard + illustration to Custom Shards'
+          : 'Saved Flashcard to Custom Shards';
+        pushToast(
+          savedTitle,
           !imageId && imageErr ? `${cleanWord} saved (image unavailable: ${imageErr})` : cleanWord,
           'green'
         );
       } catch (err) {
         sfx.error();
-        const errMsg = err instanceof Error ? err.message : 'Unable to generate AI flashcard.';
+        const errMsg = err instanceof Error ? err.message : 'Unable to generate flashcard.';
         pushToast('AI Flashcard Failed', errMsg, 'crimson');
       } finally {
         pendingWordsRef.current.delete(dedupKey);

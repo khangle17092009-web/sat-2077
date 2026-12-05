@@ -178,8 +178,11 @@ describe('src/lib/gemini.ts (live TS module contract tests)', async () => {
     return;
   }
 
+  transpileTsToMjs(path.join(REPO_ROOT, 'src', 'lib', 'keylessFlashcard.ts'), 'keylessFlashcard.mjs');
   const geminiUrl = transpileTsToMjs(geminiSourcePath, 'gemini.mjs', (src) =>
-    src.replace(/import\.meta\.env/g, '(globalThis.__SAT_TEST_ENV__ || {})')
+    src
+      .replace(/import\.meta\.env/g, '(globalThis.__SAT_TEST_ENV__ || {})')
+      .replace(/from\s+['"]\.\/keylessFlashcard['"]/g, "from './keylessFlashcard.mjs'")
   );
 
   const prevStorage = globalThis.localStorage;
@@ -279,7 +282,79 @@ describe('src/lib/gemini.ts (live TS module contract tests)', async () => {
     assert.match(errRes.message, /401|invalid|key|unauth/i);
   });
 
-  it('generateStrangeWordFlashcard sends JSON + IMAGE modalities, handles fenced JSON and 404 model fallback', async () => {
+  it('generateStrangeWordFlashcard runs 100% keyless without Gemini API calls and always returns an illustration Blob', async () => {
+    globalThis.localStorage.clear();
+    globalThis.__SAT_TEST_ENV__ = {};
+    const externalCalls = [];
+
+    globalThis.fetch = async (url) => {
+      const u = String(url);
+      externalCalls.push(u);
+      assert.equal(u.includes('generativelanguage.googleapis.com'), false, 'Keyless mode must never call Gemini');
+      if (u.includes('api.dictionaryapi.dev')) {
+        return new Response(
+          JSON.stringify([
+            {
+              meanings: [
+                {
+                  partOfSpeech: 'adjective',
+                  synonyms: ['transient', 'fleeting'],
+                  definitions: [
+                    {
+                      definition: 'Lasting for a very short time.',
+                      example: 'Spring cherry blossoms are ephemeral.',
+                    },
+                  ],
+                },
+              ],
+            },
+          ]),
+          { status: 200, headers: { 'content-type': 'application/json' } }
+        );
+      }
+      if (u.includes('api.mymemory.translated.net')) {
+        return new Response(
+          JSON.stringify({ responseStatus: 200, responseData: { translatedText: 'ngắn ngủi, phù du' } }),
+          { status: 200, headers: { 'content-type': 'application/json' } }
+        );
+      }
+      if (u.includes('en.wikipedia.org/w/api.php')) {
+        return new Response(
+          JSON.stringify({
+            query: {
+              pages: {
+                1: {
+                  index: 1,
+                  title: 'Hourglass',
+                  thumbnail: { source: 'https://upload.wikimedia.org/mock-hourglass.png' },
+                },
+              },
+            },
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } }
+        );
+      }
+      if (u.includes('upload.wikimedia.org/mock-hourglass.png')) {
+        return new Response(new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), {
+          status: 200,
+          headers: { 'content-type': 'image/png' },
+        });
+      }
+      return new Response('not found', { status: 404 });
+    };
+
+    const result = await gemini.generateStrangeWordFlashcard(
+      'ephemeral',
+      'Fame is often ephemeral in fast-changing cities.'
+    );
+    assert.equal(result.usedGemini, false);
+    assert.match(result.backMeaning, /ngắn ngủi|short time/i);
+    assert.match(result.synonyms, /transient/);
+    assert.ok(result.imageBlob && result.imageBlob.size > 0, 'Expected non-empty keyless illustration Blob');
+    assert.ok(externalCalls.some((u) => u.includes('wikipedia.org')));
+  });
+
+  it('generateStrangeWordFlashcard with optional Gemini key uses Gemini for text ONLY (0 Gemini image calls)', async () => {
     gemini.setStoredGeminiKey('AIzaMockKey_Fallback');
     const seen = [];
     let textCalls = 0;
@@ -287,25 +362,25 @@ describe('src/lib/gemini.ts (live TS module contract tests)', async () => {
     globalThis.fetch = async (url, init = {}) => {
       const u = String(url);
       const method = (init.method || 'GET').toUpperCase();
-      if (method === 'GET' && u.includes('/models')) {
-        return new Response(
-          JSON.stringify({
-            models: [
-              { name: 'models/gemini-3.5-flash-lite', supportedGenerationMethods: ['generateContent'] },
-              { name: 'models/gemini-2.5-flash', supportedGenerationMethods: ['generateContent'] },
-              { name: 'models/gemini-3.1-flash-image', supportedGenerationMethods: ['generateContent'] },
-            ],
-          }),
-          { status: 200, headers: { 'content-type': 'application/json' } }
-        );
-      }
+      if (u.includes('generativelanguage.googleapis.com')) {
+        if (method === 'GET' && u.includes('/models')) {
+          return new Response(
+            JSON.stringify({
+              models: [
+                { name: 'models/gemini-3.5-flash-lite', supportedGenerationMethods: ['generateContent'] },
+                { name: 'models/gemini-2.5-flash', supportedGenerationMethods: ['generateContent'] },
+              ],
+            }),
+            { status: 200, headers: { 'content-type': 'application/json' } }
+          );
+        }
 
-      const body = JSON.parse(init.body);
-      const modalities = body?.generationConfig?.responseModalities || [];
-      const isImg = modalities.includes('IMAGE');
-      seen.push({ url: u, isImg, headers: init.headers, body });
+        const body = JSON.parse(init.body);
+        const modalities = body?.generationConfig?.responseModalities || [];
+        const isImg = modalities.includes('IMAGE');
+        seen.push({ url: u, isImg, headers: init.headers, body });
+        assert.equal(isImg, false, 'Gemini image models must never be called');
 
-      if (!isImg) {
         textCalls++;
         if (textCalls === 1) {
           return new Response(JSON.stringify({ error: { code: 404, message: 'Not found' } }), {
@@ -320,7 +395,7 @@ describe('src/lib/gemini.ts (live TS module contract tests)', async () => {
                 content: {
                   parts: [
                     {
-                      text: '```json\n{"backMeaning":"(adj.) ngắn ngủi, chóng tàn","synonyms":"fleeting, transient","example":"Fame is often ephemeral."}\n```',
+                      text: '```json\n{"backMeaning":"(adj.) ngắn ngủi, chóng tàn","synonyms":"fleeting, transient","example":"Fame is often ephemeral.","visualQuery":"hourglass sand"}\n```',
                     },
                   ],
                 },
@@ -331,34 +406,20 @@ describe('src/lib/gemini.ts (live TS module contract tests)', async () => {
         );
       }
 
-      return new Response(
-        JSON.stringify({
-          candidates: [
-            {
-              content: {
-                parts: [
-                  {
-                    inlineData: {
-                      mimeType: 'image/png',
-                      data: Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]).toString('base64'),
-                    },
-                  },
-                ],
-              },
-            },
-          ],
-        }),
-        { status: 200, headers: { 'content-type': 'application/json' } }
-      );
+      // Simulate Wikipedia unavailable -> verifies offline procedural fallback Blob
+      return new Response('unavailable', { status: 404 });
     };
 
     const result = await gemini.generateStrangeWordFlashcard(
       'ephemeral',
       'Fame is often ephemeral in fast-changing cities.'
     );
+    assert.equal(result.usedGemini, true);
     assert.equal(result.backMeaning, '(adj.) ngắn ngủi, chóng tàn');
     assert.equal(result.synonyms, 'fleeting, transient');
     assert.equal(result.example, 'Fame is often ephemeral.');
+    assert.equal(result.imageSource, 'procedural');
+    assert.ok(result.imageBlob && result.imageBlob.size > 0, 'Expected procedural illustration Blob');
     assert.ok(textCalls >= 2, 'Expected 404 fallback to second text model');
     const textReq = seen.find((s) => !s.isImg);
     assert.equal(textReq.body?.generationConfig?.responseMimeType, 'application/json');
@@ -366,47 +427,8 @@ describe('src/lib/gemini.ts (live TS module contract tests)', async () => {
     assert.ok(JSON.stringify(textReq.body?.contents).includes('fast-changing cities'));
   });
 
-  it('generateStrangeWordFlashcard returns text result gracefully on 429 image error and throws on fatal text 401', async () => {
-    gemini.setStoredGeminiKey('AIzaMockKey_Quota');
-
-    globalThis.fetch = async (url, init = {}) => {
-      const u = String(url);
-      if ((init.method || 'GET').toUpperCase() === 'GET') {
-        return new Response(JSON.stringify({ models: [] }), { status: 200 });
-      }
-      const body = JSON.parse(init.body);
-      const isImg = (body?.generationConfig?.responseModalities || []).includes('IMAGE');
-      if (isImg) {
-        return new Response(JSON.stringify({ error: { code: 429, message: 'Quota exceeded' } }), {
-          status: 429,
-        });
-      }
-      return new Response(
-        JSON.stringify({
-          candidates: [
-            {
-              content: {
-                parts: [
-                  {
-                    text: JSON.stringify({
-                      backMeaning: '(v.) xoa dịu',
-                      synonyms: 'alleviate, ease',
-                      example: 'Policies help mitigate risk.',
-                    }),
-                  },
-                ],
-              },
-            },
-          ],
-        }),
-        { status: 200 }
-      );
-    };
-
-    const res = await gemini.generateStrangeWordFlashcard('mitigate', 'Policies help mitigate risk.');
-    assert.equal(res.backMeaning, '(v.) xoa dịu');
-    assert.equal(res.imageBlob, undefined);
-    assert.ok(res.imageError, 'Expected imageError populated on 429 image failure');
+  it('generateStrangeWordFlashcard throws on fatal text 401 when bad Gemini key is explicitly set', async () => {
+    gemini.setStoredGeminiKey('AIzaMockKey_Bad');
 
     globalThis.fetch = async () =>
       new Response(JSON.stringify({ error: { code: 401, message: 'Unauthorized key' } }), {

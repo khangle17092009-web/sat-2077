@@ -121,6 +121,22 @@ export async function installGeminiFetchMock(page, options = {}) {
         urlPattern: 'https://generativelanguage.googleapis.com/*',
         requestStage: 'Request',
       },
+      {
+        urlPattern: 'https://en.wikipedia.org/*',
+        requestStage: 'Request',
+      },
+      {
+        urlPattern: 'https://upload.wikimedia.org/*',
+        requestStage: 'Request',
+      },
+      {
+        urlPattern: 'https://api.dictionaryapi.dev/*',
+        requestStage: 'Request',
+      },
+      {
+        urlPattern: 'https://api.mymemory.translated.net/*',
+        requestStage: 'Request',
+      },
     ],
   });
 
@@ -132,6 +148,17 @@ export async function installGeminiFetchMock(page, options = {}) {
         { name: 'content-type', value: 'application/json; charset=utf-8' },
       ]),
       body: toBase64Json(payload),
+    });
+  };
+
+  const fulfillPng = async (requestId, base64Data) => {
+    await page.send('Fetch.fulfillRequest', {
+      requestId,
+      responseCode: 200,
+      responseHeaders: makeCorsHeaders([
+        { name: 'content-type', value: 'image/png' },
+      ]),
+      body: base64Data,
     });
   };
 
@@ -147,7 +174,7 @@ export async function installGeminiFetchMock(page, options = {}) {
 
       try {
         if (method === 'OPTIONS') {
-          if (state.recordPreflight) {
+          if (state.recordPreflight && url.includes('generativelanguage.googleapis.com')) {
             requests.push({ timestamp: Date.now(), url, method, headers, postData, body: null });
           }
           await page.send('Fetch.fulfillRequest', {
@@ -156,6 +183,66 @@ export async function installGeminiFetchMock(page, options = {}) {
             responseHeaders: makeCorsHeaders(),
             body: '',
           });
+          return;
+        }
+
+        // Fast deterministic mocks for keyless endpoints so E2E never depends on external internet
+        if (url.startsWith('https://api.dictionaryapi.dev/')) {
+          const wordPart = decodeURIComponent(url.split('/').pop() || 'word');
+          await fulfillJson(requestId, 200, [
+            {
+              word: wordPart,
+              meanings: [
+                {
+                  partOfSpeech: 'noun',
+                  synonyms: ['concept', 'term'],
+                  definitions: [
+                    {
+                      definition: `Academic meaning for ${wordPart}.`,
+                      example: `The passage illustrates ${wordPart} clearly.`,
+                    },
+                  ],
+                },
+              ],
+            },
+          ]);
+          return;
+        }
+
+        if (url.startsWith('https://api.mymemory.translated.net/')) {
+          await fulfillJson(requestId, 200, {
+            responseStatus: 200,
+            responseData: { translatedText: 'nghĩa tiếng Việt từ điển miễn phí' },
+          });
+          return;
+        }
+
+        if (url.startsWith('https://en.wikipedia.org/')) {
+          if (state.imageStatus !== 200) {
+            await fulfillJson(requestId, state.imageStatus, { error: 'mocked unavailable' });
+            return;
+          }
+          await fulfillJson(requestId, 200, {
+            query: {
+              pages: {
+                1: {
+                  index: 1,
+                  title: 'Concept',
+                  thumbnail: { source: 'https://upload.wikimedia.org/mock-sat-thumb.png' },
+                },
+              },
+            },
+          });
+          return;
+        }
+
+        if (url.startsWith('https://upload.wikimedia.org/')) {
+          if (state.imageDelayMs > 0) await sleep(state.imageDelayMs);
+          if (state.imageStatus !== 200) {
+            await fulfillJson(requestId, state.imageStatus, { error: 'mocked image failure' });
+            return;
+          }
+          await fulfillPng(requestId, tinyPngBase64);
           return;
         }
 
