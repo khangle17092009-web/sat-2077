@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
+  ArrowLeft,
   ArrowRight,
   CheckCircle2,
   Eye,
@@ -9,49 +10,55 @@ import {
   Plus,
   RotateCcw,
   Sparkles,
+  Star,
+  Volume2,
   XCircle,
 } from 'lucide-react';
 import { useApp } from '../../../store/AppContext';
 import { sfx } from '../../../lib/sfx';
+import { speakEnglishTerm } from '../../../lib/studySetUtils';
 import { SPRING_BOUNCE, SPRING_UI } from '../../../lib/motion';
 import { CyberPanel } from '../../../components/ui/CyberPanel';
 import { CyberButton } from '../../../components/ui/CyberButton';
 import { MathText } from '../../../components/ui/MathText';
-import type { MemoryShard } from '../../../types/sat';
+import type { StudyTerm } from '../../../types/sat';
 import { ShardImage } from '../ShardImage';
 import {
   buildWriteHint,
   deduplicateRecallResults,
+  getTermDefinitionText,
   gradeWrittenAnswer,
   KATEX_SAFE_WRAPPER,
   maskWordInExample,
-  selectSessionShards,
-  type RecallModeCommonProps,
+  normalizeCompare,
+  selectSessionTerms,
+  type StudyModeCommonProps,
   type WriteGradeResult,
 } from './recallUtils';
 
 interface WriteOutcome {
-  shard: MemoryShard;
+  term: StudyTerm;
   userAnswer: string;
   grade: WriteGradeResult;
   overridden: boolean;
 }
 
 export function WriteMode({
-  tier,
+  studySet,
   scope,
   sessionSize,
   pool,
-  tierShards,
+  allSetTerms,
   onExit,
   onSwitchScopeAll,
-  onOpenCreateCustom,
-  onSwitchTier,
-}: RecallModeCommonProps) {
+  onOpenAddTerm,
+  onToggleStar,
+  onSpeakTerm,
+}: StudyModeCommonProps) {
   const { state, recordRecallResult } = useApp();
   const prefersReduced = useReducedMotion() ?? false;
 
-  const [roundShards, setRoundShards] = useState<MemoryShard[]>([]);
+  const [roundTerms, setRoundTerms] = useState<StudyTerm[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [inputValue, setInputValue] = useState('');
   const [showHint, setShowHint] = useState(false);
@@ -65,15 +72,26 @@ export function WriteMode({
   srsSnapshotRef.current = state.srsMap;
   const lastSeedMetaRef = useRef<{ key: string; len: number } | null>(null);
 
+  const speakTerm = useCallback(
+    (termText: string) => {
+      if (onSpeakTerm) {
+        onSpeakTerm(termText);
+      } else {
+        speakEnglishTerm(termText);
+      }
+    },
+    [onSpeakTerm]
+  );
+
   const startRound = useCallback(
-    (seedShards?: MemoryShard[]) => {
+    (seedTerms?: StudyTerm[]) => {
       const chosen =
-        seedShards && seedShards.length > 0
-          ? [...seedShards]
-          : selectSessionShards(pool, srsSnapshotRef.current, sessionSize);
+        seedTerms && seedTerms.length > 0
+          ? [...seedTerms]
+          : selectSessionTerms(pool, srsSnapshotRef.current, sessionSize);
 
       submittedRef.current = false;
-      setRoundShards(chosen);
+      setRoundTerms(chosen);
       setCurrentIndex(0);
       setInputValue('');
       setShowHint(false);
@@ -85,28 +103,31 @@ export function WriteMode({
   );
 
   useEffect(() => {
-    const key = `${tier}::${scope}::${sessionSize}`;
+    const key = `${studySet.id}::${scope}::${sessionSize}`;
     const prev = lastSeedMetaRef.current;
     const shouldReseed =
       !prev ||
       prev.key !== key ||
       (prev.len === 0 && pool.length > 0) ||
-      (tier === 'CUSTOM' && !submittedRef.current && prev.len !== pool.length);
+      (!submittedRef.current && prev.len !== pool.length);
 
     lastSeedMetaRef.current = { key, len: pool.length };
     if (shouldReseed) {
       startRound();
     }
-  }, [tier, scope, sessionSize, pool.length, startRound]);
+  }, [studySet.id, scope, sessionSize, pool.length, startRound]);
 
-  const currentShard = roundShards[currentIndex] ?? null;
-  const currentOutcome = currentShard ? outcomes[currentShard.id] ?? null : null;
+  const currentTerm = roundTerms[currentIndex] ?? null;
+  const liveCurrentTerm = currentTerm
+    ? allSetTerms.find((t) => t.id === currentTerm.id) ?? currentTerm
+    : null;
+  const currentOutcome = currentTerm ? outcomes[currentTerm.id] ?? null : null;
 
   useEffect(() => {
-    if (!completed && currentShard && !currentOutcome) {
+    if (!completed && currentTerm && !currentOutcome) {
       inputRef.current?.focus();
     }
-  }, [completed, currentShard, currentOutcome]);
+  }, [completed, currentTerm, currentOutcome]);
 
   const finishRound = useCallback(
     (finalOutcomes: Record<string, WriteOutcome>) => {
@@ -116,7 +137,7 @@ export function WriteMode({
 
       const uniqueResults = deduplicateRecallResults(
         Object.values(finalOutcomes).map((item) => ({
-          shardId: item.shard.id,
+          termId: item.term.id,
           correct: item.grade.correct || item.overridden,
         }))
       );
@@ -132,16 +153,16 @@ export function WriteMode({
 
   const handleSubmitAnswer = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!currentShard || currentOutcome || !inputValue.trim()) return;
+    if (!currentTerm || currentOutcome || !inputValue.trim()) return;
 
-    const grade = gradeWrittenAnswer(inputValue, currentShard);
+    const grade = gradeWrittenAnswer(inputValue, currentTerm);
     if (grade.correct) sfx.correct();
     else sfx.error();
 
     setOutcomes((prev) => ({
       ...prev,
-      [currentShard.id]: {
-        shard: currentShard,
+      [currentTerm.id]: {
+        term: currentTerm,
         userAnswer: inputValue.trim(),
         grade,
         overridden: false,
@@ -150,18 +171,18 @@ export function WriteMode({
   };
 
   const handleDontKnow = () => {
-    if (!currentShard || currentOutcome) return;
+    if (!currentTerm || currentOutcome) return;
     sfx.error();
     setOutcomes((prev) => ({
       ...prev,
-      [currentShard.id]: {
-        shard: currentShard,
+      [currentTerm.id]: {
+        term: currentTerm,
         userAnswer: '',
         grade: {
           correct: false,
           status: 'WRONG',
-          distance: currentShard.front.length,
-          acceptedTarget: currentShard.front,
+          distance: currentTerm.term.length,
+          acceptedTarget: currentTerm.term,
         },
         overridden: false,
       },
@@ -169,13 +190,18 @@ export function WriteMode({
   };
 
   const handleOverrideCorrect = () => {
-    if (!currentShard || !currentOutcome || currentOutcome.grade.correct || currentOutcome.overridden) {
+    if (
+      !currentTerm ||
+      !currentOutcome ||
+      currentOutcome.grade.correct ||
+      currentOutcome.overridden
+    ) {
       return;
     }
     sfx.correct();
     setOutcomes((prev) => ({
       ...prev,
-      [currentShard.id]: {
+      [currentTerm.id]: {
         ...currentOutcome,
         overridden: true,
       },
@@ -185,14 +211,14 @@ export function WriteMode({
   const handleNext = useCallback(() => {
     if (!currentOutcome) return;
     sfx.click();
-    if (currentIndex + 1 >= roundShards.length) {
+    if (currentIndex + 1 >= roundTerms.length) {
       finishRound(outcomes);
       return;
     }
     setCurrentIndex((i) => i + 1);
     setInputValue('');
     setShowHint(false);
-  }, [currentOutcome, currentIndex, roundShards.length, finishRound, outcomes]);
+  }, [currentOutcome, currentIndex, roundTerms.length, finishRound, outcomes]);
 
   useEffect(() => {
     if (completed || !currentOutcome) return;
@@ -214,46 +240,32 @@ export function WriteMode({
   }, [completed, currentOutcome, handleNext]);
 
   if (pool.length === 0) {
+    const isStarredEmpty = scope === 'STARRED' && allSetTerms.length > 0;
     return (
       <CyberPanel accent="yellow" title="WRITE // ACTIVE PRODUCTION" className="mx-auto max-w-3xl">
         <div className="space-y-4 p-6 text-center sm:p-8">
           <Keyboard className="mx-auto h-10 w-10 text-[#FCEE09]" />
           <h2 className="hud-display text-xl font-bold text-white">
-            {tier === 'CUSTOM' && tierShards.length === 0
-              ? 'NO CUSTOM SHARDS MOUNTED'
-              : scope === 'DUE'
-              ? `0 DUE SHARDS IN ${tier}`
-              : `NO SHARDS AVAILABLE IN ${tier}`}
+            {isStarredEmpty ? '0 STARRED TERMS IN THIS SET' : 'NO TERMS IN THIS SET YET'}
           </h2>
           <p className="mx-auto max-w-md text-sm text-[#CBD5E1]">
-            {tier === 'CUSTOM' && tierShards.length === 0
-              ? 'Create custom vocabulary or formula cards first, or switch decks to practice Write Mode.'
-              : scope === 'DUE'
-              ? 'Your SM-2 queue is caught up. Switch to Study All cards or pick another tier.'
-              : 'Choose another deck to start typing active recall responses.'}
+            {isStarredEmpty
+              ? `No starred terms in "${studySet.title}". Study all terms in this set or star terms first.`
+              : `Add vocabulary or formula terms to "${studySet.title}" to start Write Mode.`}
           </p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
-            {tier === 'CUSTOM' && tierShards.length === 0 && onOpenCreateCustom && (
-              <CyberButton variant="primary" className="min-h-[44px]" onClick={onOpenCreateCustom}>
-                <Plus className="h-4 w-4" /> CREATE CUSTOM SHARD
-              </CyberButton>
-            )}
-            {scope === 'DUE' && tierShards.length > 0 && onSwitchScopeAll && (
+            {isStarredEmpty && onSwitchScopeAll && (
               <CyberButton variant="primary" className="min-h-[44px]" onClick={onSwitchScopeAll}>
-                <Sparkles className="h-4 w-4" /> STUDY ALL ({tierShards.length})
+                <Sparkles className="h-4 w-4" /> STUDY ALL TERMS ({allSetTerms.length})
               </CyberButton>
             )}
-            {onSwitchTier && (
-              <CyberButton
-                variant="cyan"
-                className="min-h-[44px]"
-                onClick={() => onSwitchTier('FOUNDATION')}
-              >
-                SWITCH TO FOUNDATION
+            {!isStarredEmpty && onOpenAddTerm && (
+              <CyberButton variant="primary" className="min-h-[44px]" onClick={onOpenAddTerm}>
+                <Plus className="h-4 w-4" /> + ADD TERM
               </CyberButton>
             )}
             <CyberButton variant="ghost" className="min-h-[44px]" onClick={onExit}>
-              BACK TO DECKS
+              <ArrowLeft className="h-4 w-4" /> BACK TO STUDY SET
             </CyberButton>
           </div>
         </div>
@@ -262,14 +274,14 @@ export function WriteMode({
   }
 
   if (completed) {
-    const orderedOutcomes = roundShards.map((s) => outcomes[s.id]).filter(Boolean);
+    const orderedOutcomes = roundTerms.map((t) => outcomes[t.id]).filter(Boolean);
     const totalCount = orderedOutcomes.length;
     const correctCount = orderedOutcomes.filter(
       (o) => o.grade.correct || o.overridden
     ).length;
-    const missedShards = orderedOutcomes
+    const missedTerms = orderedOutcomes
       .filter((o) => !o.grade.correct && !o.overridden)
-      .map((o) => o.shard);
+      .map((o) => o.term);
     const accuracy = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
 
     return (
@@ -287,11 +299,11 @@ export function WriteMode({
                 PRODUCTION ROUND COMPLETE
               </h2>
               <p className="mt-1 text-sm text-[#CBD5E1]">
-                Results synced to SM-2 memory and Recall Telemetry.
+                Results from &ldquo;{studySet.title}&rdquo; synced to your Recall Telemetry.
               </p>
             </div>
 
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
               <div className="spatial-subcard rounded-xl p-3.5 text-center">
                 <div className="font-mono text-[11px] text-[#CBD5E1]">SCORE</div>
                 <div className="mt-1 font-mono text-xl font-bold tabular-nums text-[#00FF9F]">
@@ -312,12 +324,12 @@ export function WriteMode({
               </div>
             </div>
 
-            <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
+            <div className="max-h-[300px] space-y-2 overflow-y-auto pr-1">
               {orderedOutcomes.map((item) => {
                 const ok = item.grade.correct || item.overridden;
                 return (
                   <div
-                    key={item.shard.id}
+                    key={item.term.id}
                     className={`rounded-xl border p-3 ${
                       ok
                         ? 'border-[#00FF9F]/40 bg-[#00FF9F]/[0.07]'
@@ -325,9 +337,19 @@ export function WriteMode({
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono text-sm font-bold text-[#FCEE09]">
-                        {item.shard.front}
-                      </span>
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="min-w-0 break-words [overflow-wrap:anywhere] font-mono text-sm font-bold text-[#FCEE09]">
+                          {item.term.term}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => speakTerm(item.term.term)}
+                          aria-label={`Pronounce ${item.term.term}`}
+                          className="touch-manipulation inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-lg border border-white/15 bg-white/[0.05] text-[#00F0FF] transition-colors hover:border-[#00F0FF]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]"
+                        >
+                          <Volume2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                       <span
                         className={`inline-flex items-center gap-1 font-mono text-xs ${
                           ok ? 'text-[#00FF9F]' : 'text-[#FF6B8B]'
@@ -347,10 +369,15 @@ export function WriteMode({
                           : 'MISSED'}
                       </span>
                     </div>
-                    <div className="mt-1 text-xs text-[#CBD5E1]">
-                      <MathText text={item.shard.backMeaning} className={KATEX_SAFE_WRAPPER} />
+                    <div className="mt-1 break-words [overflow-wrap:anywhere] text-xs text-[#CBD5E1]">
+                      <MathText
+                        text={getTermDefinitionText(item.term)}
+                        className={`${KATEX_SAFE_WRAPPER} break-words [overflow-wrap:anywhere]`}
+                      />
                       {!ok && item.userAnswer && (
-                        <span className="ml-2 text-[#FF6B8B]">(Typed: {item.userAnswer})</span>
+                        <span className="ml-2 break-words [overflow-wrap:anywhere] text-[#FF6B8B]">
+                          (Typed: {item.userAnswer})
+                        </span>
                       )}
                     </div>
                   </div>
@@ -359,20 +386,20 @@ export function WriteMode({
             </div>
 
             <div className="flex flex-wrap justify-center gap-3">
-              {missedShards.length > 0 && (
+              {missedTerms.length > 0 && (
                 <CyberButton
                   variant="primary"
                   className="min-h-[44px]"
-                  onClick={() => startRound(missedShards)}
+                  onClick={() => startRound(missedTerms)}
                 >
-                  <RotateCcw className="h-4 w-4" /> RETRY MISSED ({missedShards.length})
+                  <RotateCcw className="h-4 w-4" /> RETRY MISSED ({missedTerms.length})
                 </CyberButton>
               )}
               <CyberButton variant="cyan" className="min-h-[44px]" onClick={() => startRound()}>
                 <Sparkles className="h-4 w-4" /> NEW ROUND
               </CyberButton>
               <CyberButton variant="ghost" className="min-h-[44px]" onClick={onExit}>
-                BACK TO DECKS
+                <ArrowLeft className="h-4 w-4" /> BACK TO STUDY SET
               </CyberButton>
             </div>
           </div>
@@ -381,17 +408,25 @@ export function WriteMode({
     );
   }
 
-  if (!currentShard) return null;
+  if (!currentTerm || !liveCurrentTerm) return null;
 
-  const isMath = currentShard.tier === 'MATH_FORMULA';
-  const cloze = !isMath ? maskWordInExample(currentShard.front, currentShard.example) : null;
+  const isMath = Boolean(currentTerm.isMathFormula);
+  const definitionText = getTermDefinitionText(currentTerm);
+  const distinctPlainEnglish =
+    currentTerm.plainEnglish?.trim() &&
+    normalizeCompare(currentTerm.plainEnglish) !== normalizeCompare(definitionText)
+      ? currentTerm.plainEnglish.trim()
+      : undefined;
+  const cloze = !isMath ? maskWordInExample(currentTerm.term, currentTerm.example) : null;
   const maskedSourceContext =
-    !isMath && !cloze && currentShard.sourceContext
-      ? maskWordInExample(currentShard.front, currentShard.sourceContext)
+    !isMath && !cloze && currentTerm.sourceContext
+      ? maskWordInExample(currentTerm.term, currentTerm.sourceContext)
       : null;
-  const hintData = buildWriteHint(currentShard);
+  const hintData = buildWriteHint(currentTerm);
   const progressPct =
-    roundShards.length > 0 ? Math.round(((currentIndex + (currentOutcome ? 1 : 0)) / roundShards.length) * 100) : 0;
+    roundTerms.length > 0
+      ? Math.round(((currentIndex + (currentOutcome ? 1 : 0)) / roundTerms.length) * 100)
+      : 0;
 
   const isEffectiveCorrect =
     currentOutcome !== null && (currentOutcome.grade.correct || currentOutcome.overridden);
@@ -403,12 +438,13 @@ export function WriteMode({
         title="WRITE // ACTIVE PRODUCTION"
         subtitle={
           isMath
-            ? `${tier} • Identify the formula concept name from its equation`
-            : `${tier} • Type the exact shard from meaning & context`
+            ? `${studySet.title} • Identify the formula concept name from its equation`
+            : `${studySet.title} • Type the exact term from meaning & context`
         }
+        className="[&>header>div>div+div]:whitespace-normal [&>header>div>div+div]:overflow-visible [&>header>div>div+div]:[text-overflow:clip] [&>header>div>div+div]:break-words sm:[&>header>div>div+div]:whitespace-nowrap sm:[&>header>div>div+div]:overflow-hidden sm:[&>header>div>div+div]:text-ellipsis"
         rightSlot={
           <span className="rounded-lg border border-white/15 bg-white/[0.06] px-2.5 py-1 font-mono text-xs tabular-nums text-[#F8FAFC]">
-            {currentIndex + 1} / {roundShards.length}
+            {currentIndex + 1} / {roundTerms.length}
           </span>
         }
       >
@@ -425,37 +461,95 @@ export function WriteMode({
 
           <AnimatePresence mode="wait">
             <motion.div
-              key={currentShard.id}
+              key={currentTerm.id}
               initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -4, transition: { duration: 0.09 } }}
+              exit={
+                prefersReduced
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: -4, transition: { duration: 0.09 } }
+              }
               transition={prefersReduced ? { duration: 0.1 } : SPRING_UI}
               className="space-y-4"
             >
               {/* Prompt Card */}
-              <div className="spatial-subcard rounded-xl p-4 sm:p-5 space-y-3">
+              <div className="spatial-subcard space-y-3 rounded-xl p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-mono text-[11px] uppercase tracking-wider text-[#FCEE09]">
-                    {isMath ? 'TYPE FORMULA CONCEPT TITLE' : 'TYPE MATCHING WORD / TERM'}
+                    {isMath ? 'TYPE FORMULA CONCEPT TITLE' : 'TYPE MATCHING TERM'}
                   </span>
-                  <span className="rounded-md border border-white/15 px-2 py-0.5 font-mono text-[10px] text-[#CBD5E1]">
-                    {currentShard.tier}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => speakTerm(currentTerm.term)}
+                      aria-label={
+                        currentOutcome
+                          ? `Pronounce ${currentTerm.term}`
+                          : 'Pronounce target term'
+                      }
+                      className="touch-manipulation inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl border border-white/15 bg-white/[0.05] text-[#00F0FF] transition-colors hover:border-[#00F0FF]/60 hover:bg-[#00F0FF]/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]"
+                    >
+                      <Volume2 className="h-4 w-4" />
+                    </button>
+                    {onToggleStar && (
+                      <button
+                        type="button"
+                        aria-pressed={Boolean(liveCurrentTerm.starred)}
+                        aria-label={
+                          liveCurrentTerm.starred ? 'Unstar term' : 'Star term'
+                        }
+                        onClick={() => onToggleStar(liveCurrentTerm.id)}
+                        className={`touch-manipulation inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF] ${
+                          liveCurrentTerm.starred
+                            ? 'border-[#FCEE09]/60 bg-[#FCEE09]/15 text-[#FCEE09]'
+                            : 'border-white/15 bg-white/[0.05] text-[#CBD5E1] hover:border-[#FCEE09]/50 hover:text-[#FCEE09]'
+                        }`}
+                      >
+                        <Star
+                          className={`h-4 w-4 ${liveCurrentTerm.starred ? 'fill-current' : ''}`}
+                        />
+                      </button>
+                    )}
+                  </div>
                 </div>
 
-                {isMath && currentShard.example ? (
+                {isMath && currentTerm.example ? (
                   <div className="space-y-2">
-                    <div className={`rounded-xl border border-white/10 bg-black/30 px-4 py-3 ${KATEX_SAFE_WRAPPER}`}>
-                      <MathText text={currentShard.example} />
+                    <div
+                      className={`rounded-xl border border-white/10 bg-black/30 px-4 py-3 ${KATEX_SAFE_WRAPPER}`}
+                    >
+                      <MathText text={currentTerm.example} />
                     </div>
-                    <p className="text-sm font-medium text-[#F8FAFC]">{currentShard.backMeaning}</p>
+                    <p className="break-words [overflow-wrap:anywhere] text-sm font-medium text-[#F8FAFC]">
+                      {definitionText}
+                    </p>
+                    {distinctPlainEnglish && (
+                      <p className="break-words [overflow-wrap:anywhere] text-xs text-[#CBD5E1]">
+                        <span className="font-mono text-[#00F0FF]">Plain English: </span>
+                        {distinctPlainEnglish}
+                      </p>
+                    )}
                   </div>
                 ) : (
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
                     <div className="min-w-0 flex-1 space-y-2">
-                      <div className="text-lg font-bold text-white sm:text-xl">
-                        <MathText text={currentShard.backMeaning} className={KATEX_SAFE_WRAPPER} />
+                      <div className="break-words [overflow-wrap:anywhere] text-lg font-bold text-white sm:text-xl">
+                        <MathText
+                          text={definitionText}
+                          className={`${KATEX_SAFE_WRAPPER} break-words [overflow-wrap:anywhere]`}
+                        />
                       </div>
+                      {distinctPlainEnglish && (
+                        <div className="break-words [overflow-wrap:anywhere] text-sm text-[#CBD5E1]">
+                          <span className="font-mono text-[11px] uppercase text-[#00F0FF]">
+                            Plain English:{' '}
+                          </span>
+                          <MathText
+                            text={distinctPlainEnglish}
+                            className={`${KATEX_SAFE_WRAPPER} break-words [overflow-wrap:anywhere]`}
+                          />
+                        </div>
+                      )}
                       {cloze && (
                         <div className="rounded-lg border-l-2 border-[#00F0FF]/60 bg-white/[0.04] px-3 py-2 text-sm text-[#CBD5E1]">
                           <MathText text={cloze.masked} className={KATEX_SAFE_WRAPPER} />
@@ -463,14 +557,17 @@ export function WriteMode({
                       )}
                       {maskedSourceContext && (
                         <div className="rounded-lg border-l-2 border-[#FF2A85]/60 bg-white/[0.04] px-3 py-2 text-xs italic text-[#CBD5E1]">
-                          <MathText text={maskedSourceContext.masked} className={KATEX_SAFE_WRAPPER} />
+                          <MathText
+                            text={maskedSourceContext.masked}
+                            className={KATEX_SAFE_WRAPPER}
+                          />
                         </div>
                       )}
                     </div>
-                    {(currentShard.imageId || currentShard.imageUrl) && (
+                    {(currentTerm.imageId || currentTerm.imageUrl) && (
                       <ShardImage
-                        imageId={currentShard.imageId}
-                        imageUrl={currentShard.imageUrl}
+                        imageId={currentTerm.imageId}
+                        imageUrl={currentTerm.imageUrl}
                         alt="Visual recall cue"
                         variant="inline"
                       />
@@ -481,17 +578,21 @@ export function WriteMode({
                 {showHint && (
                   <div className="space-y-1.5 rounded-xl border border-[#00F0FF]/35 bg-[#00F0FF]/[0.08] p-3 text-xs">
                     <div className="font-mono text-[#00F0FF]">
-                      LETTER MASK: <span className="font-bold text-white">{hintData.letterMask}</span>
+                      LETTER MASK:{' '}
+                      <span className="font-bold text-white">{hintData.letterMask}</span>
                     </div>
                     {hintData.synonyms && (
-                      <div className="font-mono text-[#CBD5E1]">
-                        <span className="text-[#FCEE09]">SYNONYMS / NOTE: </span>
+                      <div className="break-words [overflow-wrap:anywhere] font-mono text-[#CBD5E1]">
+                        <span className="text-[#FCEE09]">SYNONYMS: </span>
                         {hintData.synonyms}
                       </div>
                     )}
                     {!cloze && hintData.maskedExample && (
                       <div className="text-[#CBD5E1]">
-                        <MathText text={hintData.maskedExample} className={KATEX_SAFE_WRAPPER} />
+                        <MathText
+                          text={hintData.maskedExample}
+                          className={KATEX_SAFE_WRAPPER}
+                        />
                       </div>
                     )}
                   </div>
@@ -520,9 +621,9 @@ export function WriteMode({
                       placeholder={
                         isMath
                           ? 'e.g. Quadratic Formula, Discriminant...'
-                          : 'Type the SAT term and press Enter...'
+                          : 'Type the term and press Enter...'
                       }
-                      className="min-h-[44px] w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-base text-[#F8FAFC] placeholder-[#CBD5E1]/55 focus:border-[#FCEE09] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF] sm:text-sm"
+                      className="min-h-[44px] w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-base text-[#F8FAFC] placeholder-[#94A3B8] focus:border-[#FCEE09] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF] sm:text-sm"
                     />
                   </div>
 
@@ -586,39 +687,41 @@ export function WriteMode({
                     </div>
 
                     <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                      <div className="spatial-subcard rounded-lg px-3 py-2">
+                      <div className="spatial-subcard min-w-0 rounded-lg px-3 py-2">
                         <div className="font-mono text-[10px] text-[#CBD5E1]">YOUR INPUT</div>
-                        <div className="mt-0.5 font-mono text-sm text-white">
+                        <div className="mt-0.5 break-words [overflow-wrap:anywhere] font-mono text-sm text-white">
                           {currentOutcome.userAnswer || '(Skipped)'}
                         </div>
                       </div>
-                      <div className="spatial-subcard rounded-lg px-3 py-2">
-                        <div className="font-mono text-[10px] text-[#00FF9F]">EXPECTED SHARD</div>
-                        <div className="mt-0.5 font-mono text-sm font-bold text-[#FCEE09]">
-                          {currentShard.front}
+                      <div className="spatial-subcard min-w-0 rounded-lg px-3 py-2">
+                        <div className="font-mono text-[10px] text-[#00FF9F]">EXPECTED TERM</div>
+                        <div className="mt-0.5 break-words [overflow-wrap:anywhere] font-mono text-sm font-bold text-[#FCEE09]">
+                          {currentTerm.term}
                         </div>
                       </div>
                     </div>
 
-                    {currentShard.example && !isMath && (
-                      <div className={`mt-3 rounded-lg bg-black/25 px-3 py-2 text-xs text-[#CBD5E1] ${KATEX_SAFE_WRAPPER}`}>
-                        <MathText text={currentShard.example} />
+                    {currentTerm.example && !isMath && (
+                      <div
+                        className={`mt-3 rounded-lg bg-black/25 px-3 py-2 text-xs text-[#CBD5E1] ${KATEX_SAFE_WRAPPER} break-words [overflow-wrap:anywhere]`}
+                      >
+                        <MathText text={currentTerm.example} />
                       </div>
                     )}
 
-                    {currentShard.sourceContext && currentShard.sourceContext.trim().length > 0 && (
-                      <div className="mt-2.5 rounded-lg border-l-2 border-l-[#FF2A85] bg-black/20 px-3 py-2 text-xs text-[#CBD5E1]">
+                    {currentTerm.sourceContext && currentTerm.sourceContext.trim().length > 0 && (
+                      <div className="mt-2.5 break-words [overflow-wrap:anywhere] rounded-lg border-l-2 border-l-[#FF2A85] bg-black/20 px-3 py-2 text-xs text-[#CBD5E1]">
                         <span className="mr-1.5 font-mono text-[10px] uppercase text-[#FF5FA3]">
                           STUDY CONTEXT:
                         </span>
-                        <span className="italic">&ldquo;{currentShard.sourceContext}&rdquo;</span>
+                        <span className="italic">&ldquo;{currentTerm.sourceContext}&rdquo;</span>
                       </div>
                     )}
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2.5">
                     <CyberButton variant="cyan" className="min-h-[44px]" onClick={handleNext}>
-                      {currentIndex + 1 >= roundShards.length ? 'VIEW SUMMARY' : 'NEXT SHARD'}{' '}
+                      {currentIndex + 1 >= roundTerms.length ? 'VIEW SUMMARY' : 'NEXT TERM'}{' '}
                       <ArrowRight className="h-4 w-4" />
                     </CyberButton>
                     {!isEffectiveCorrect && (

@@ -4,6 +4,7 @@ import {
   launchActiveRecallMode,
   loadFixtures,
   navigateRoute,
+  openStudySetDetail,
   openVaultBackdropSettings,
   sleep,
 } from './probes.mjs';
@@ -13,8 +14,26 @@ import {
  */
 export async function applyCustomUrlWallpaper(page, url) {
   await openVaultBackdropSettings(page);
+  // Dismiss active bottom-right toasts and wait for exit animation so they cannot intercept the APPLY URL pointer click
+  await page.evalJs(`(() => {
+    for (const btn of document.querySelectorAll('[aria-live] button[aria-label="Dismiss notification"]')) {
+      btn.click();
+    }
+  })()`);
+  await page.waitFor(
+    async () => {
+      const rem = await page.evalJs(`document.querySelectorAll('[aria-live] button[aria-label="Dismiss notification"]').length`);
+      return rem === 0 ? true : null;
+    },
+    { timeoutMs: 1200, label: 'Toast notifications dismissed' }
+  ).catch(() => {});
   const urlSel = 'main input[type="url"], main input[placeholder*="http" i], main input[placeholder*="url" i]';
   await page.fillSelector(urlSel, url, { timeoutMs: 1800 });
+  await page.evalJs(`(() => {
+    const btn = [...document.querySelectorAll('main button')].find((b) => /APPLY URL/i.test(b.innerText || ''));
+    btn?.scrollIntoView({ block: 'center', behavior: 'instant' });
+  })()`);
+  await sleep(80);
   await page.clickByText(/APPLY URL/i, {
     containerSelector: 'main',
     tag: 'button',
@@ -31,7 +50,7 @@ export async function uploadCustomFileWallpaper(page, filePath) {
   await page.uploadFile('main input[type="file"][accept*="image"]', filePath, {
     timeoutMs: 1800,
   });
-  await sleep(350);
+  await sleep(450);
 }
 
 /**
@@ -51,18 +70,136 @@ export async function resetBackdropToProcedural(page) {
 }
 
 /**
- * Finds shard match from known fixtures + optional custom shards.
+ * Builds a lookup index from StudyTerm items (no built-in cards exist).
  */
-export function buildShardLookup(customShards = []) {
-  const { vocab1300, mathFormulas } = loadFixtures();
-  const all = [...vocab1300, ...mathFormulas, ...customShards];
-  const byFront = new Map();
-  const byBack = new Map();
-  for (const s of all) {
-    byFront.set(s.front.trim().toLowerCase(), s);
-    byBack.set(s.backMeaning.trim().toLowerCase(), s);
+export function buildTermLookup(terms = []) {
+  const byTerm = new Map();
+  const byDef = new Map();
+  for (const t of terms) {
+    const termText = (t.term || '').trim();
+    const defText = (t.definition || t.plainEnglish || '').trim();
+    if (termText) byTerm.set(termText.toLowerCase(), t);
+    if (defText) byDef.set(defText.toLowerCase(), t);
   }
-  return { all, byFront, byBack };
+  return { all: terms, byTerm, byDef };
+}
+
+export async function getStudySetTermsFromStorage(page, setTitle = 'Saved From Practice') {
+  const ls = await getLocalStorageState(page);
+  const sets = ls?.studySets || [];
+  const target =
+    sets.find((s) => s.title.toLowerCase() === setTitle.toLowerCase()) ||
+    sets.find((s) => s.id === setTitle) ||
+    sets[0];
+  return target?.terms || [];
+}
+
+/**
+ * Creates a new custom Study Set via the [05] STUDY SETS Library UI.
+ */
+export async function createStudySetViaUi(page, title, description = '') {
+  await page.clickByText(/STUDY SETS|SETS/i, {
+    containerSelector: 'nav[aria-label="Primary game menu"]',
+    tag: 'button',
+    timeoutMs: 8000,
+  });
+  await page.waitFor(
+    () => page.evalJs(`/STUDY SETS/i.test(document.querySelector('main h1')?.innerText || '')`),
+    { timeoutMs: 4000, label: 'Study Sets Library mounted' }
+  );
+  await page.clickByText(/\+\s*CREATE SET/i, { containerSelector: 'main', tag: 'button', timeoutMs: 2000 });
+  await page.fillSelector('#new-study-set-title', title, { timeoutMs: 2000 });
+  if (description) {
+    await page.fillSelector('#new-study-set-desc', description, { timeoutMs: 2000 });
+  }
+  await page.clickByText(/^CREATE SET$/i, { containerSelector: 'main', tag: 'button', timeoutMs: 2000 });
+  await sleep(160);
+}
+
+/**
+ * Bulk-imports Quizlet-style terms into a Study Set via UI.
+ */
+export async function bulkImportTermsViaUi(
+  page,
+  setTitle,
+  rawText,
+  { format = 'AUTO', includeImages = false } = {}
+) {
+  await openStudySetDetail(page, setTitle);
+  await page.clickByText(/BULK IMPORT/i, { containerSelector: 'main', tag: 'button', timeoutMs: 2000 });
+  await page.waitFor(
+    () => page.evalJs(`Boolean(document.querySelector('textarea[aria-label="Bulk import study terms"]'))`),
+    { timeoutMs: 2000, label: 'Bulk Import panel mounted' }
+  );
+
+  if (format !== 'AUTO') {
+    await page.clickByText(new RegExp(`^${format}`, 'i'), {
+      containerSelector: 'main',
+      tag: 'button',
+      timeoutMs: 1800,
+    });
+  }
+
+  await page.evalFn((wantImg) => {
+    const cb = [...document.querySelectorAll('main input[type="checkbox"]')].find((el) =>
+      /Generate illustrations/i.test(el.closest('label')?.innerText || '')
+    );
+    if (cb && cb.checked !== wantImg) {
+      cb.click();
+    }
+  }, includeImages);
+
+  await page.fillSelector('textarea[aria-label="Bulk import study terms"]', rawText, { timeoutMs: 2000 });
+  await sleep(100);
+
+  await page.clickByText(/^IMPORT \d+ TERMS?$/i, {
+    containerSelector: 'main',
+    tag: 'button',
+    timeoutMs: 2000,
+  });
+
+  await page.waitFor(
+    () => page.evalJs(`!document.querySelector('textarea[aria-label="Bulk import study terms"]')`),
+    { timeoutMs: 12000, label: 'Bulk Import completed' }
+  );
+  await sleep(180);
+}
+
+/**
+ * Adds a single term into a Study Set via UI (leaving definition blank triggers auto-enrichment).
+ */
+export async function addTermViaUi(
+  page,
+  setTitle,
+  { term, definition = '', plainEnglish = '', synonyms = '', example = '', includeImage = true } = {}
+) {
+  await openStudySetDetail(page, setTitle);
+  await page.clickByText(/\+\s*ADD TERM/i, { containerSelector: 'main', tag: 'button', timeoutMs: 2000 });
+  await page.waitFor(
+    () => page.evalJs(`Boolean(document.querySelector('#add-term-word'))`),
+    { timeoutMs: 2000, label: 'Add Term form mounted' }
+  );
+  await page.fillSelector('#add-term-word', term, { timeoutMs: 2000 });
+  if (definition) await page.fillSelector('#add-term-definition', definition, { timeoutMs: 1800 });
+  if (plainEnglish) await page.fillSelector('#add-term-plain-english', plainEnglish, { timeoutMs: 1800 });
+  if (synonyms) await page.fillSelector('#add-term-synonyms', synonyms, { timeoutMs: 1800 });
+  if (example) await page.fillSelector('#add-term-example', example, { timeoutMs: 1800 });
+
+  await page.evalFn((wantImg) => {
+    const cb = [...document.querySelectorAll('main input[type="checkbox"]')].find((el) =>
+      /Generate illustration/i.test(el.closest('label')?.innerText || '')
+    );
+    if (cb && cb.checked !== wantImg) {
+      cb.click();
+    }
+  }, includeImage);
+
+  await page.clickByText(/^SAVE TERM$/i, { containerSelector: 'main', tag: 'button', timeoutMs: 2000 });
+  await page.waitFor(
+    () => page.evalJs(`!document.querySelector('#add-term-word')`),
+    { timeoutMs: 10000, label: 'Add Term saved and closed' }
+  );
+  await sleep(160);
 }
 
 /**
@@ -138,41 +275,54 @@ export async function answerCurrentDrillQuestion(page, { wantCorrect = true } = 
 }
 
 /**
- * Runs through a full Active Recall Learn session (`T1-F7-02`, `T2-F7-03`, etc.)
+ * Runs through a full Quizlet Learn session on a Study Set (MCQ + 1-term inline WRITE fallback).
  */
-export async function playLearnSession(page, { tier = 'FOUNDATION', missFirst = false, customShards = [] } = {}) {
-  await launchActiveRecallMode(page, 'LEARN', tier);
-  const { all } = buildShardLookup(customShards);
+export async function playLearnSession(
+  page,
+  { setTitle = 'Saved From Practice', scope, missFirst = false, terms } = {}
+) {
+  await launchActiveRecallMode(page, 'LEARN', setTitle, { scope });
+  const resolvedTerms = terms || (await getStudySetTermsFromStorage(page, setTitle));
+  const { all } = buildTermLookup(resolvedTerms);
 
   let steps = 0;
   let sawFeedback = false;
   let sawSummary = false;
 
-  while (steps < 20) {
+  while (steps < 24) {
     steps++;
     const state = await page.evalJs(`(() => {
       const main = document.querySelector('main');
       const txt = (main?.innerText || '').trim();
       const hasRetry = /RETRY MISSED/i.test(txt);
-      const hasSummary = /(SESSION COMPLETE|ROUND COMPLETE|ACCURACY|SCORE|SUMMARY|MASTERED|XP EARNED)/i.test(txt) &&
-        !document.querySelectorAll('main button[data-recall-choice]').length;
+      const hasSummary = /(MASTERY COMPLETE|ROUND COMPLETE|1ST-PASS ACC|XP GAINED)/i.test(txt) &&
+        !document.querySelectorAll('main button[data-recall-choice]').length &&
+        !document.querySelector('#learn-write-input');
       const btns = [...document.querySelectorAll('main button')].filter((b) => {
         const r = b.getBoundingClientRect();
         return r.width > 40 && r.height > 20 && !b.disabled;
       });
       const nextBtn = btns.find((b) => /^(NEXT|CONTINUE)\\b/i.test((b.innerText || '').trim()));
-      const flaggedChoices = [...document.querySelectorAll('main button[data-recall-choice]')].filter((b) => {
+      const writeInp = document.querySelector('#learn-write-input');
+      const choiceBtns = [...document.querySelectorAll('main button[data-recall-choice]')].filter((b) => {
         const r = b.getBoundingClientRect();
         return r.width > 40 && r.height > 20 && !b.disabled;
       });
-      const choiceBtns = flaggedChoices.length > 0
-        ? flaggedChoices
-        : btns.filter((b) => {
-            const t = (b.innerText || '').trim();
-            return !/^(BACK|EXIT|DECKS|FLASHCARDS|LEARN|MATCH|WRITE|TEST|ALL|DUE|10|20|RETRY|NEXT|CONTINUE|ADD CUSTOM|LAUNCH)/i.test(t) &&
-                   !/^(FOUNDATION|INTERMEDIATE|ADVANCED|MATH_FORMULA|CUSTOM)$/i.test(t);
-          });
-      return { txt, hasRetry, hasSummary, hasNext: Boolean(nextBtn), choiceTexts: choiceBtns.map((b) => (b.innerText || '').trim()) };
+      const promptCard = [...document.querySelectorAll('main .spatial-subcard')].find((el) =>
+        Boolean(el.querySelector('button[aria-label^="Pronounce" i]'))
+      );
+      const promptBlockText = (promptCard?.innerText || '').trim();
+      const promptTitleText = (document.querySelector('main h2')?.innerText || '').trim();
+      return {
+        txt,
+        promptBlockText,
+        promptTitleText,
+        hasRetry,
+        hasSummary,
+        hasNext: Boolean(nextBtn),
+        hasWriteInput: Boolean(writeInp),
+        choiceTexts: choiceBtns.map((b) => (b.innerText || '').trim()),
+      };
     })()`);
 
     if (state.hasSummary || state.hasRetry) {
@@ -182,7 +332,32 @@ export async function playLearnSession(page, { tier = 'FOUNDATION', missFirst = 
 
     if (state.hasNext) {
       await page.clickByText(/^(NEXT|CONTINUE)\b/i, { containerSelector: 'main', timeoutMs: 1800 });
-      await sleep(100);
+      await sleep(110);
+      continue;
+    }
+
+    if (state.hasWriteInput) {
+      const item = all.find(
+        (t) =>
+          (t.definition && state.promptBlockText.includes(t.definition)) ||
+          (t.plainEnglish && state.promptBlockText.includes(t.plainEnglish))
+      ) || all[0];
+      const wantWrong = missFirst && steps === 1;
+      const answer = wantWrong ? 'wrong_answer_xyz' : (item?.term || 'ephemeral');
+      await page.fillSelector('#learn-write-input', answer, { timeoutMs: 1800 });
+      await page.clickByText(/CHECK ANSWER/i, { containerSelector: 'main', timeoutMs: 1800 });
+      await sleep(140);
+      const fb = await page.evalJs(`(() => {
+        const txt = document.querySelector('main')?.innerText || '';
+        return /(TERM MASTERED|MISSED|RE-QUEUED|LOCKED IN|CLOSE SPELLING)/i.test(txt);
+      })()`);
+      if (fb) sawFeedback = true;
+      await page.evalJs(`(() => {
+        const btns = [...document.querySelectorAll('main button')];
+        const n = btns.find((b) => /^(NEXT|CONTINUE)\\b/i.test((b.innerText || '').trim()) && !b.disabled);
+        if (n) n.click();
+      })()`);
+      await sleep(220);
       continue;
     }
 
@@ -191,15 +366,19 @@ export async function playLearnSession(page, { tier = 'FOUNDATION', missFirst = 
       continue;
     }
 
-    // Match visible prompt to shard
-    const shard = all.find(
-      (s) => state.txt.includes(s.front) || state.txt.includes(s.backMeaning)
-    );
+    // Match visible prompt ONLY against promptTitleText / promptBlockText (never the choice buttons!)
+    const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const item =
+      all.find((t) => new RegExp(`\\b${escapeRe(t.term)}\\b`, 'i').test(state.promptTitleText)) ||
+      all.find((t) => t.definition && state.promptBlockText.includes(t.definition)) ||
+      all.find((t) => new RegExp(`\\b${escapeRe(t.term)}\\b`, 'i').test(state.promptBlockText));
     let chosenText = state.choiceTexts[0];
-    if (shard) {
+    if (item) {
       const wantWrong = missFirst && steps === 1;
       const matchChoice = state.choiceTexts.find((ct) =>
-        ct.includes(shard.backMeaning) || ct.includes(shard.front)
+        (item.definition && ct.includes(item.definition)) ||
+        (item.example && ct.includes(item.example)) ||
+        ct.includes(item.term)
       );
       if (wantWrong) {
         chosenText = state.choiceTexts.find((ct) => ct !== matchChoice) || state.choiceTexts[0];
@@ -209,7 +388,7 @@ export async function playLearnSession(page, { tier = 'FOUNDATION', missFirst = 
     }
 
     await page.evalFn((targetTxt) => {
-      const btns = [...document.querySelectorAll('main button')];
+      const btns = [...document.querySelectorAll('main button[data-recall-choice]')];
       const b = btns.find((el) => (el.innerText || '').trim() === targetTxt);
       if (!b) throw new Error(`Learn choice button not found: ${targetTxt}`);
       b.click();
@@ -218,85 +397,88 @@ export async function playLearnSession(page, { tier = 'FOUNDATION', missFirst = 
 
     const fb = await page.evalJs(`(() => {
       const txt = document.querySelector('main')?.innerText || '';
-      return /(SHARD MASTERED|MISSED|LOCKED IN|RE-QUEUED|CORRECT|INCORRECT|WRONG|NICE|XP)/i.test(txt);
+      return /(TERM MASTERED|MISSED|LOCKED IN|RE-QUEUED|CORRECT|INCORRECT|CLOSE SPELLING)/i.test(txt);
     })()`);
     if (fb) sawFeedback = true;
 
-    // Click Next if manual advance exists
     await page.evalJs(`(() => {
       const btns = [...document.querySelectorAll('main button')];
       const n = btns.find((b) => /^(NEXT|CONTINUE)\\b/i.test((b.innerText || '').trim()) && !b.disabled);
       if (n) n.click();
     })()`);
-    await sleep(280);
+    await sleep(220);
   }
 
   return { steps, sawFeedback, sawSummary };
 }
 
 /**
- * Completes a Match Mode board by pairing front & backMeaning tiles (`T1-F7-03`, `T4-02`).
+ * Completes a Match Mode board by pairing StudyTerm term & definition tiles.
  */
-export async function playMatchSession(page, { tier = 'FOUNDATION', customShards = [] } = {}) {
-  await launchActiveRecallMode(page, 'MATCH', tier);
-  const { all } = buildShardLookup(customShards);
+export async function playMatchSession(
+  page,
+  { setTitle = 'Saved From Practice', scope, terms } = {}
+) {
+  await launchActiveRecallMode(page, 'MATCH', setTitle, { scope });
+  const resolvedTerms = terms || (await getStudySetTermsFromStorage(page, setTitle));
+  const { all } = buildTermLookup(resolvedTerms);
 
   const initialText = await page.evalJs(`document.querySelector('main')?.innerText || ''`);
-  await sleep(350);
+  await sleep(300);
   const laterText = await page.evalJs(`document.querySelector('main')?.innerText || ''`);
 
-  // Extract tile buttons (grid items)
   const tiles = await page.evalJs(`(() => {
-    const flagged = [...document.querySelectorAll('main button[data-match-tile]')];
-    const pool = flagged.length ? flagged : [...document.querySelectorAll('main button')];
-    const btns = pool.filter((b) => {
+    return [...document.querySelectorAll('main button[data-match-tile]')].filter((b) => {
       const r = b.getBoundingClientRect();
-      if (r.width <= 0 || r.height <= 0 || b.disabled) return false;
-      const t = (b.innerText || '').trim();
-      return !/^(BACK|EXIT|DECKS|FLASHCARDS|LEARN|MATCH|WRITE|TEST|ALL|DUE|10|20|PLAY AGAIN|RESET|RESTART|START)/i.test(t);
+      return r.width > 0 && r.height > 0 && !b.disabled;
+    }).map((b, i) => {
+      const raw = (b.innerText || '').replace(/\\s+/g, ' ').trim();
+      const side = raw.startsWith('TERM ') ? 'LEFT' : raw.startsWith('MEANING ') ? 'RIGHT' : 'UNKNOWN';
+      const body = raw.replace(/^(TERM|MEANING)\\s+/i, '').trim();
+      return { idx: i, side, raw, body };
     });
-    return btns.map((b, i) => ({ idx: i, text: (b.innerText || '').replace(/\\s+/g, ' ').trim() }));
   })()`);
 
   assert(tiles.length >= 4, `Expected at least 4 Match tiles, got ${tiles.length}`);
 
-  // Pair tiles using fixture lookup
   const used = new Set();
   for (let i = 0; i < tiles.length; i++) {
     if (used.has(i)) continue;
     const tA = tiles[i];
-    const shard = all.find(
-      (s) => tA.text === s.front || tA.text === s.backMeaning || tA.text.includes(s.front) || tA.text.includes(s.backMeaning)
-    );
-    if (!shard) continue;
+    if (tA.side !== 'LEFT') continue;
+
+    const matchedTerm = all.find((t) => tA.body === t.term || tA.body.includes(t.term));
+    if (!matchedTerm) continue;
+
+    const rightVal =
+      matchedTerm.isMathFormula && matchedTerm.example?.trim()
+        ? matchedTerm.example.trim()
+        : matchedTerm.definition.trim() || matchedTerm.plainEnglish?.trim() || '';
+
     const partnerIdx = tiles.findIndex((tB, j) => {
-      if (j === i || used.has(j)) return false;
-      return (
-        (tA.text.includes(shard.front) && tB.text.includes(shard.backMeaning)) ||
-        (tA.text.includes(shard.backMeaning) && tB.text.includes(shard.front))
-      );
+      if (j === i || used.has(j) || tB.side !== 'RIGHT') return false;
+      return tB.body === rightVal || (rightVal && tB.body.includes(rightVal));
     });
+
     if (partnerIdx >= 0) {
       used.add(i);
       used.add(partnerIdx);
-      await page.evalFn((txtA) => {
-        const btns = [...document.querySelectorAll('main button')].filter((b) => {
-          const r = b.getBoundingClientRect();
-          return r.width > 0 && r.height > 0 && !b.disabled;
-        });
-        const a = btns.find((b) => (b.innerText || '').replace(/\s+/g, ' ').trim() === txtA);
+      await page.evalFn((rawA) => {
+        const btns = [...document.querySelectorAll('main button[data-match-tile]')].filter(
+          (b) => b.getBoundingClientRect().width > 0 && !b.disabled
+        );
+        const a = btns.find((b) => (b.innerText || '').replace(/\s+/g, ' ').trim() === rawA);
         if (a) a.click();
-      }, tA.text);
+      }, tA.raw);
       await sleep(35);
-      await page.evalFn((txtB) => {
-        const btns = [...document.querySelectorAll('main button')].filter((b) => {
-          const r = b.getBoundingClientRect();
-          return r.width > 0 && r.height > 0 && !b.disabled;
-        });
-        const b = btns.find((el) => (el.innerText || '').replace(/\s+/g, ' ').trim() === txtB);
+      await page.evalFn((rawB) => {
+        const btns = [...document.querySelectorAll('main button[data-match-tile]')].filter(
+          (b) => b.getBoundingClientRect().width > 0 && !b.disabled
+        );
+        const b = btns.find((el) => (el.innerText || '').replace(/\s+/g, ' ').trim() === rawB);
         if (b) b.click();
-      }, tiles[partnerIdx].text);
-      await sleep(160);
+      }, tiles[partnerIdx].raw);
+      await sleep(140);
     }
   }
 

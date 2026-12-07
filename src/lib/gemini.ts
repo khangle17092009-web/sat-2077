@@ -1,6 +1,5 @@
 // Browser-direct Gemini REST (v1beta) client for optional context-aware text
 // Illustrations and default vocabulary lookup run 100% keyless via keylessFlashcard.ts
-import type { MemoryShard } from '../types/sat';
 import {
   generateKeylessFlashcardText,
   generateKeylessIllustration,
@@ -30,6 +29,7 @@ export interface GeminiConnectionResult {
 
 export interface FlashcardTextPayload {
   backMeaning: string;
+  plainEnglish?: string;
   synonyms: string;
   example: string;
   visualQuery?: string;
@@ -37,6 +37,7 @@ export interface FlashcardTextPayload {
 
 export interface GeneratedFlashcardResult {
   backMeaning: string;
+  plainEnglish?: string;
   synonyms: string;
   example: string;
   imageBlob?: Blob;
@@ -277,13 +278,14 @@ export function parseFlashcardJson(rawText: string): FlashcardTextPayload {
 
   const parsed = JSON.parse(cleaned) as {
     backMeaning?: unknown;
+    plainEnglish?: unknown;
     synonyms?: unknown;
     example?: unknown;
     visualQuery?: unknown;
   };
 
   if (typeof parsed.backMeaning !== 'string' || !parsed.backMeaning.trim()) {
-    throw new Error('Missing Vietnamese meaning in Gemini flashcard JSON.');
+    throw new Error('Missing Vietnamese meaning in Gemini response JSON.');
   }
 
   let synonyms = '';
@@ -296,11 +298,14 @@ export function parseFlashcardJson(rawText: string): FlashcardTextPayload {
     synonyms = parsed.synonyms.trim();
   }
 
+  const plainEnglish =
+    typeof parsed.plainEnglish === 'string' ? parsed.plainEnglish.trim() || undefined : undefined;
   const example = typeof parsed.example === 'string' ? parsed.example.trim() : '';
   const visualQuery = typeof parsed.visualQuery === 'string' ? parsed.visualQuery.trim() : undefined;
 
   return {
     backMeaning: parsed.backMeaning.trim(),
+    plainEnglish,
     synonyms,
     example,
     visualQuery: visualQuery || undefined,
@@ -314,12 +319,13 @@ function buildTextFlashcardPrompt(word: string, sourceContext?: string): string 
     : 'No surrounding sentence context was provided; focus on the primary academic Digital SAT sense.';
 
   return [
-    'You are a Digital SAT verbal tutor helping a Vietnamese high school student build vocabulary flashcards.',
+    'You are a Digital SAT verbal tutor helping a Vietnamese high school student build study terms.',
     `Target word or phrase: "${word.trim()}"`,
     contextBlock,
     'Return ONLY a JSON object with keys:',
     '- "backMeaning": concise, natural Vietnamese meaning tailored specifically to the context above, prefixed with part of speech like "(v.)", "(adj.)", "(n.)", "(adv.)", or "(phrase)".',
-    '- "synonyms": 2 to 4 SAT-relevant English synonyms or a short memory tip in a single concise string.',
+    '- "plainEnglish": 1 short, easy-to-understand plain English explanation (under 15 words) using simple everyday words.',
+    '- "synonyms": 2 to 4 simpler, everyday English synonyms in a single concise string.',
     '- "example": 1 clear academic SAT-style English example sentence using the target word in the same sense as the context.',
     '- "visualQuery": 2 to 4 concrete English nouns describing a tangible photo/scene representing the concept (e.g. "hourglass sand" for ephemeral).',
   ].join('\n\n');
@@ -345,7 +351,7 @@ async function generateTextFlashcard(
   candidates: string[]
 ): Promise<FlashcardTextPayload> {
   const prompt = buildTextFlashcardPrompt(word, sourceContext);
-  let lastError = 'Gemini could not generate the flashcard.';
+  let lastError = 'Gemini could not generate the study term.';
 
   for (const model of candidates) {
     try {
@@ -366,6 +372,7 @@ async function generateTextFlashcard(
                 type: 'OBJECT',
                 properties: {
                   backMeaning: { type: 'STRING' },
+                  plainEnglish: { type: 'STRING' },
                   synonyms: { type: 'STRING' },
                   example: { type: 'STRING' },
                   visualQuery: { type: 'STRING' },
@@ -421,7 +428,7 @@ export async function generateStrangeWordFlashcard(
   word: string,
   sourceContext?: string,
   apiKey?: string,
-  builtInShards?: MemoryShard[]
+  options?: { includeImage?: boolean }
 ): Promise<GeneratedFlashcardResult> {
   const cleanWord = word.trim();
   if (!cleanWord) {
@@ -438,7 +445,18 @@ export async function generateStrangeWordFlashcard(
     textPayload = await generateTextFlashcard(cleanWord, sourceContext, key, textModels);
     usedGemini = true;
   } else {
-    textPayload = await generateKeylessFlashcardText(cleanWord, sourceContext, builtInShards);
+    textPayload = await generateKeylessFlashcardText(cleanWord, sourceContext);
+  }
+
+  const includeImage = options?.includeImage !== false;
+  if (!includeImage) {
+    return {
+      backMeaning: textPayload.backMeaning,
+      plainEnglish: textPayload.plainEnglish,
+      synonyms: textPayload.synonyms,
+      example: textPayload.example,
+      usedGemini,
+    };
   }
 
   // Always generate illustrations 100% keyless (Wikimedia thumbnail -> procedural graphic)
@@ -450,6 +468,7 @@ export async function generateStrangeWordFlashcard(
 
   return {
     backMeaning: textPayload.backMeaning,
+    plainEnglish: textPayload.plainEnglish,
     synonyms: textPayload.synonyms,
     example: textPayload.example,
     imageBlob: imageResult.imageBlob,

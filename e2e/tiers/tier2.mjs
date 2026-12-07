@@ -18,8 +18,11 @@ import {
   sleep,
 } from '../lib/probes.mjs';
 import {
+  addTermViaUi,
   answerCurrentDrillQuestion,
   applyCustomUrlWallpaper,
+  bulkImportTermsViaUi,
+  createStudySetViaUi,
   playLearnSession,
   resetBackdropToProcedural,
   uploadCustomFileWallpaper,
@@ -305,8 +308,21 @@ export function getTier2Tests() {
         await page.setViewport(1440, 900, false);
         await applyCustomUrlWallpaper(page, assets.urls.nightcity4k);
         await uploadCustomFileWallpaper(page, assets.files.bright4k);
+        await page.waitFor(
+          async () => {
+            const cur = await probeCustomWallpaperImg(page);
+            return cur.exists && cur.src.startsWith('blob:') ? cur : null;
+          },
+          { timeoutMs: 2500, label: 'CUSTOM_FILE mounted during transition cycle' }
+        );
         await applyCustomUrlWallpaper(page, assets.urls.nightcity4k);
-        const img = await probeCustomWallpaperImg(page);
+        const img = await page.waitFor(
+          async () => {
+            const cur = await probeCustomWallpaperImg(page);
+            return cur.exists && cur.src.includes(assets.urls.nightcity4k) ? cur : null;
+          },
+          { timeoutMs: 2500, label: 'Switched back to CUSTOM_URL' }
+        );
         assert(img.exists && img.src.includes(assets.urls.nightcity4k), 'Failed switching back to CUSTOM_URL');
         await resetBackdropToProcedural(page);
         const idb = await getIdbWallpaperRecord(page);
@@ -698,18 +714,24 @@ export function getTier2Tests() {
       },
     },
 
-    // ================= F7: Active Recall Boundaries (6) =================
+    // ================= F7: Study Sets & Small-Set Active Recall Boundaries (6) =================
     {
       id: 'T2-F7-01',
       feature: 'F7',
-      title: 'Write Mode blocks/handles empty whitespace input without advancing or NaN score',
+      title: 'Write Mode blocks empty whitespace input without advancing or NaN score',
       async run({ page, appUrl }) {
         await page.setViewport(1440, 900, false);
         await page.resetState(appUrl);
-        await launchActiveRecallMode(page, 'WRITE', 'FOUNDATION');
-        await page.fillSelector('main input[type="text"], main input:not([type]), main textarea', '   ', { timeoutMs: 1800 });
+        await bulkImportTermsViaUi(
+          page,
+          'Saved From Practice',
+          'ephemeral - short-lived\nmitigate - reduce severity\nlucid - clear',
+          { format: 'AUTO', includeImages: false }
+        );
+        await launchActiveRecallMode(page, 'WRITE', 'Saved From Practice');
+        await page.fillSelector('#write-recall-input', '   ', { timeoutMs: 1800 });
         const submitDisabled = await page.evalJs(`(() => {
-          const b = [...document.querySelectorAll('main button')].find((el) => /CHECK|SUBMIT|VERIFY/i.test(el.innerText || ''));
+          const b = [...document.querySelectorAll('main button')].find((el) => /CHECK ANSWER/i.test(el.innerText || ''));
           if (!b) return false;
           if (!b.disabled) b.click();
           return b.disabled;
@@ -717,22 +739,22 @@ export function getTier2Tests() {
         await sleep(120);
         const hasNaN = await page.evalJs(`/NaN/i.test(document.querySelector('main')?.innerText || '')`);
         assert(!hasNaN, 'Write Mode produced NaN on empty submission');
-        assert(submitDisabled || await page.evalJs(`Boolean(document.querySelector('main input[type="text"], main input:not([type]), main textarea'))`), 'Empty submit corrupted Write Mode state');
+        assert(submitDisabled || await page.evalJs(`Boolean(document.querySelector('#write-recall-input'))`), 'Empty submit corrupted Write Mode state');
         page.assertNoRuntimeErrors('T2-F7-01');
       },
     },
     {
       id: 'T2-F7-02',
       feature: 'F7',
-      title: 'Write Mode grades wrong answer as incorrect and displays expected answer',
+      title: 'Write Mode grades wrong answer as incorrect and displays expected term',
       async run({ page }) {
         await page.setViewport(1440, 900, false);
-        await launchActiveRecallMode(page, 'WRITE', 'FOUNDATION');
-        await page.fillSelector('main input[type="text"], main input:not([type]), main textarea', 'wrong_xyz_999', { timeoutMs: 1800 });
-        await page.clickByText(/CHECK|SUBMIT|VERIFY/i, { containerSelector: 'main', timeoutMs: 1800 });
+        await launchActiveRecallMode(page, 'WRITE', 'Saved From Practice');
+        await page.fillSelector('#write-recall-input', 'wrong_xyz_999', { timeoutMs: 1800 });
+        await page.clickByText(/CHECK ANSWER/i, { containerSelector: 'main', timeoutMs: 1800 });
         await sleep(160);
         const txt = await page.evalJs(`document.querySelector('main')?.innerText || ''`);
-        assert(/INCORRECT|WRONG|EXPECTED|ANSWER/i.test(txt), 'Write Mode did not show incorrect feedback + expected answer');
+        assert(/INCORRECT/i.test(txt) && /EXPECTED TERM/i.test(txt), 'Write Mode did not show incorrect feedback + expected term');
         page.assertNoRuntimeErrors('T2-F7-02');
       },
     },
@@ -742,22 +764,36 @@ export function getTier2Tests() {
       title: 'Retry Missed in Learn Mode re-queues only missed subset',
       async run({ page }) {
         await page.setViewport(1440, 900, false);
-        const first = await playLearnSession(page, { tier: 'FOUNDATION', missFirst: true });
+        const first = await playLearnSession(page, { setTitle: 'Saved From Practice', missFirst: true });
         assert(first.sawSummary, 'First Learn session did not finish');
         await page.clickByText(/RETRY MISSED/i, { containerSelector: 'main', timeoutMs: 1800 });
         await sleep(150);
         const retryTxt = await page.evalJs(`document.querySelector('main')?.innerText || ''`);
-        assert(/1\s*\/\s*1|1 OF 1|RETRY|MISSED/i.test(retryTxt) || Boolean(await page.evalJs(`document.querySelectorAll('main button').length > 2`)), 'Retry Missed did not restart missed subset');
+        assert(/0\s*\/\s*1|1\s*\/\s*1|DEFINITION|CONTEXT CLOZE|WRITE/i.test(retryTxt), 'Retry Missed did not restart missed subset');
         page.assertNoRuntimeErrors('T2-F7-03');
       },
     },
     {
       id: 'T2-F7-04',
       feature: 'F7',
-      title: 'Match Mode handles mismatch and double-clicking the same tile cleanly',
+      title: 'Match Mode shows helpful prompt for < 2 terms and handles mismatch/double-click on >= 2 pairs',
       async run({ page }) {
         await page.setViewport(1440, 900, false);
-        await launchActiveRecallMode(page, 'MATCH', 'FOUNDATION');
+        await createStudySetViaUi(page, 'One Term Set', 'Boundary test for Match < 2');
+        await addTermViaUi(page, 'One Term Set', {
+          term: 'candor',
+          definition: 'honest and direct expression',
+          includeImage: false,
+        });
+        await launchActiveRecallMode(page, 'MATCH', 'One Term Set');
+        const guardTxt = await page.evalJs(`document.querySelector('main')?.innerText || ''`);
+        assert(/MATCH REQUIRES AT LEAST 2 TERMS/i.test(guardTxt), `Expected < 2 term Match prompt, got: ${guardTxt.slice(0, 200)}`);
+        await page.clickByText(/SWITCH TO WRITE MODE/i, { containerSelector: 'main', timeoutMs: 1800 });
+        await sleep(140);
+        assert(await page.evalJs(`Boolean(document.querySelector('#write-recall-input'))`), 'SWITCH TO WRITE MODE did not mount Write Mode');
+
+        // Now test double-clicking same tile on Saved From Practice (3 terms)
+        await launchActiveRecallMode(page, 'MATCH', 'Saved From Practice');
         const tiles = await page.evalJs(`(() => {
           return [...document.querySelectorAll('main button[data-match-tile]')].filter((b) => {
             const r = b.getBoundingClientRect();
@@ -765,7 +801,6 @@ export function getTier2Tests() {
           }).map((b) => (b.innerText || '').trim());
         })()`);
         assert(tiles.length >= 4, 'Not enough Match tiles');
-        // Click same tile twice -> should deselect, count remains same
         await page.evalFn((txt) => {
           const b = [...document.querySelectorAll('main button[data-match-tile]')].find((el) => (el.innerText || '').trim() === txt);
           b?.click();
@@ -780,34 +815,52 @@ export function getTier2Tests() {
     {
       id: 'T2-F7-05',
       feature: 'F7',
-      title: 'Selecting empty CUSTOM tier in Active Recall shows graceful empty prompt without crash',
+      title: 'Empty Study Set shows graceful prompt and 1-term set completes Learn (Write fallback) & Test without crash',
       async run({ page, appUrl }) {
         await page.setViewport(1440, 900, false);
         await page.resetState(appUrl);
-        await launchActiveRecallMode(page, 'LEARN', 'CUSTOM');
+        await launchActiveRecallMode(page, 'LEARN', 'Saved From Practice');
         await sleep(150);
-        const ok = await page.evalJs(`/NO CUSTOM|EMPTY|0 SHARDS|ADD CUSTOM|NO SHARDS/i.test(document.querySelector('main')?.innerText || '')`);
-        assert(ok, 'Empty CUSTOM tier did not show graceful empty state');
+        const ok = await page.evalJs(`/NO TERMS IN THIS SET YET/i.test(document.querySelector('main')?.innerText || '')`);
+        assert(ok, 'Empty Study Set did not show graceful empty state');
+
+        await addTermViaUi(page, 'Saved From Practice', {
+          term: 'tenacious',
+          definition: 'holding firmly without giving up',
+          includeImage: false,
+        });
+        const learn1 = await playLearnSession(page, { setTitle: 'Saved From Practice' });
+        assert(learn1.sawFeedback && learn1.sawSummary, '1-term Learn inline Write fallback did not complete');
+
+        await launchActiveRecallMode(page, 'TEST', 'Saved From Practice');
+        await page.fillSelector('main input[type="text"]', 'tenacious', { timeoutMs: 1800 });
+        await page.clickByText(/^SUBMIT TEST/i, { containerSelector: 'main', timeoutMs: 1800 });
+        await sleep(140);
+        const scoreTxt = await page.evalJs(`document.querySelector('main')?.innerText || ''`);
+        assert(/100%/.test(scoreTxt), `Expected 100% on 1-term Test Write adaptation, got: ${scoreTxt.slice(0, 200)}`);
         page.assertNoRuntimeErrors('T2-F7-05');
       },
     },
     {
       id: 'T2-F7-06',
       feature: 'F7',
-      title: 'Custom shard with LaTeX ($a^2 + b^2 = c^2$) renders KaTeX and grades in Active Recall',
+      title: 'Custom term with LaTeX ($a^2 + b^2 = c^2$) renders KaTeX and grades in Write Mode',
       async run({ page }) {
         await page.setViewport(1440, 900, false);
-        await navigateRoute(page, 'MEMORY_SHARDS');
-        await page.clickByText(/ADD CUSTOM SHARD/i, { containerSelector: 'main', timeoutMs: 2000 });
-        await page.fillSelector('#custom-shard-front', 'Pythagorean Theorem');
-        await page.fillSelector('#custom-shard-back', '$a^2 + b^2 = c^2$');
-        await page.clickByText(/SAVE SHARD/i, { containerSelector: 'main', timeoutMs: 2000 });
-        await sleep(140);
-
-        await launchActiveRecallMode(page, 'WRITE', 'CUSTOM');
+        await createStudySetViaUi(page, 'Geometry Formulas', 'Right triangles');
+        await addTermViaUi(page, 'Geometry Formulas', {
+          term: 'Pythagorean Theorem',
+          definition: '$a^2 + b^2 = c^2$',
+          includeImage: false,
+        });
+        await launchActiveRecallMode(page, 'WRITE', 'Geometry Formulas');
         await sleep(160);
-        const hasKatexOrFormula = await page.evalJs(`document.querySelectorAll('main .katex').length > 0 || (document.querySelector('main')?.innerText || '').includes('Pythagorean Theorem')`);
-        assert(hasKatexOrFormula, 'Custom LaTeX shard not rendered in CUSTOM Active Recall');
+        const hasKatex = await page.evalJs(`document.querySelectorAll('main .katex').length > 0`);
+        assert(hasKatex, 'Custom LaTeX term did not render KaTeX in Write Mode');
+        await page.fillSelector('#write-recall-input', 'Pythagorean Theorem', { timeoutMs: 1800 });
+        await page.clickByText(/CHECK ANSWER/i, { containerSelector: 'main', timeoutMs: 1800 });
+        await sleep(140);
+        assert(/EXACT MATCH/i.test(await page.evalJs(`document.querySelector('main')?.innerText || ''`)), 'KaTeX term failed to grade in Write Mode');
         page.assertNoRuntimeErrors('T2-F7-06');
       },
     },

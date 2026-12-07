@@ -1,10 +1,9 @@
-import type { MemoryShard, ShardSrsState, ShardTier } from '../../../types/sat';
+import type { ShardSrsState, StudySet, StudyTerm } from '../../../types/sat';
 import { isShardDue } from '../../../lib/srs';
 
-export type RecallModeId = 'FLASHCARDS' | 'LEARN' | 'MATCH' | 'WRITE' | 'TEST';
-export type DeckFilterTier = 'ALL' | ShardTier;
-export type DeckScope = 'ALL' | 'DUE';
-export type SessionSizeOption = '10' | '20' | 'DUE_FIRST';
+export type StudyModeId = 'LEARN' | 'MATCH' | 'WRITE' | 'TEST';
+export type StudyScope = 'ALL' | 'STARRED';
+export type SessionSizeOption = '10' | '20' | 'ALL';
 export type TestQuestionType = 'MCQ' | 'TRUE_FALSE' | 'WRITE';
 
 export interface McqOption {
@@ -25,17 +24,18 @@ export interface WriteGradeResult {
 }
 
 export interface LearnPrompt {
-  kind: 'CLOZE_MCQ' | 'DEFINITION_MCQ';
+  kind: 'CLOZE_MCQ' | 'DEFINITION_MCQ' | 'WRITE';
   promptTitle: string;
   promptSubtitle?: string;
   maskedExample?: string;
+  formulaDisplay?: string;
   options: McqOption[];
   correctOptionId: string;
 }
 
 export interface TestQuestionItem {
   id: string;
-  shard: MemoryShard;
+  term: StudyTerm;
   type: TestQuestionType;
   promptTitle: string;
   promptSubtext?: string;
@@ -45,17 +45,18 @@ export interface TestQuestionItem {
   correctDisplay: string;
 }
 
-export interface RecallModeCommonProps {
-  tier: DeckFilterTier;
-  scope: DeckScope;
+export interface StudyModeCommonProps {
+  studySet: StudySet;
+  scope: StudyScope;
   sessionSize: SessionSizeOption;
-  pool: MemoryShard[];
-  tierShards: MemoryShard[];
-  allShards: MemoryShard[];
+  pool: StudyTerm[];
+  allSetTerms: StudyTerm[];
   onExit: () => void;
+  onSwitchMode?: (mode: StudyModeId) => void;
   onSwitchScopeAll?: () => void;
-  onOpenCreateCustom?: () => void;
-  onSwitchTier?: (tier: DeckFilterTier) => void;
+  onOpenAddTerm?: () => void;
+  onToggleStar?: (termId: string) => void;
+  onSpeakTerm?: (term: string) => void;
 }
 
 export const KATEX_SAFE_WRAPPER =
@@ -80,12 +81,17 @@ export function normalizeCompare(input: string): string {
 
 export function normalizeRecallAnswer(input: string, stripPunctuation = false): string {
   let out = input
+    .normalize('NFD')
+    .replace(/(\p{L})[\u0300-\u036f]+/gu, '$1')
+    .normalize('NFC')
     .trim()
     .toLowerCase()
     .replace(/[\u2018\u2019']/g, "'")
     .replace(/[-_]+/g, ' ');
   if (stripPunctuation) {
-    out = out.replace(/&/g, ' and ').replace(/[^a-z0-9\s']/g, ' ');
+    out = out
+      .replace(/&/g, ' and ')
+      .replace(/[^\p{L}\p{N}\p{Sm}πθΔΣΩαβγμ°\s']/gu, ' ');
   }
   return out.replace(/\s+/g, ' ').trim();
 }
@@ -122,8 +128,8 @@ export function levenshteinDistance(a: string, b: string): number {
  * KaTeX-safe, regex-escaped, stem-aware cloze masker.
  * Skips `$...$` and `$$...$$` math spans so LaTeX is never corrupted.
  */
-export function maskWordInExample(front: string, example?: string): ClozeResult | null {
-  const target = front.trim();
+export function maskWordInExample(termText: string, example?: string): ClozeResult | null {
+  const target = termText.trim();
   if (!target || !example || !example.trim()) return null;
 
   const segments = example.split(/(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$)/g);
@@ -148,10 +154,18 @@ export function maskWordInExample(front: string, example?: string): ClozeResult 
 
   // Stem fallback for inflected single-word vocab (e.g., illustrate -> illustrates, vary -> varied)
   if (!/\s/.test(target) && target.length >= 4) {
-    const stem = target.length >= 5 ? target.slice(0, -1) : target.endsWith('y') || target.endsWith('e') ? target.slice(0, -1) : target;
+    const stem =
+      target.length >= 5
+        ? target.slice(0, -1)
+        : target.endsWith('y') || target.endsWith('e')
+        ? target.slice(0, -1)
+        : target;
     const minMatchLen = Math.max(4, target.length - 1);
     const escapedStem = escapeRegExp(stem);
-    const stemRegex = new RegExp(`(^|[^a-zA-Z0-9])(${escapedStem}[a-zA-Z]*)(?=$|[^a-zA-Z0-9])`, 'gi');
+    const stemRegex = new RegExp(
+      `(^|[^a-zA-Z0-9])(${escapedStem}[a-zA-Z]*)(?=$|[^a-zA-Z0-9])`,
+      'gi'
+    );
 
     const stemSegments = segments.map((seg) => {
       if (!seg || seg.startsWith('$')) return seg;
@@ -171,23 +185,23 @@ export function maskWordInExample(front: string, example?: string): ClozeResult 
   return null;
 }
 
-export function prioritizeShards(
-  pool: MemoryShard[],
+export function prioritizeTerms(
+  pool: StudyTerm[],
   srsMap: Record<string, ShardSrsState>,
   limit?: number
-): MemoryShard[] {
+): StudyTerm[] {
   const now = Date.now();
   const seen = new Set<string>();
-  const due: MemoryShard[] = [];
-  const later: MemoryShard[] = [];
+  const due: StudyTerm[] = [];
+  const later: StudyTerm[] = [];
 
-  for (const shard of pool) {
-    if (seen.has(shard.id)) continue;
-    seen.add(shard.id);
-    if (isShardDue(srsMap[shard.id], now)) {
-      due.push(shard);
+  for (const item of pool) {
+    if (seen.has(item.id)) continue;
+    seen.add(item.id);
+    if (isShardDue(srsMap[item.id], now)) {
+      due.push(item);
     } else {
-      later.push(shard);
+      later.push(item);
     }
   }
 
@@ -211,164 +225,176 @@ export function prioritizeShards(
   return typeof limit === 'number' ? ordered.slice(0, Math.max(0, limit)) : ordered;
 }
 
-export function selectSessionShards(
-  pool: MemoryShard[],
+export function selectSessionTerms(
+  pool: StudyTerm[],
   srsMap: Record<string, ShardSrsState>,
   sessionSize: SessionSizeOption
-): MemoryShard[] {
+): StudyTerm[] {
   if (pool.length === 0) return [];
-  const now = Date.now();
-
-  if (sessionSize === 'DUE_FIRST') {
-    const dueOnly = pool.filter((s) => isShardDue(srsMap[s.id], now));
-    if (dueOnly.length > 0) {
-      return shuffleArray(prioritizeShards(dueOnly, srsMap, 20));
-    }
-    return shuffleArray(prioritizeShards(pool, srsMap, 15));
+  if (sessionSize === 'ALL') {
+    return shuffleArray(prioritizeTerms(pool, srsMap));
   }
-
   const targetCount = sessionSize === '20' ? 20 : 10;
-  return shuffleArray(prioritizeShards(pool, srsMap, targetCount));
+  return shuffleArray(prioritizeTerms(pool, srsMap, targetCount));
+}
+
+export function getTermDefinitionText(item: StudyTerm): string {
+  return item.definition.trim() || item.plainEnglish?.trim() || '';
 }
 
 function getFieldText(
-  shard: MemoryShard,
-  field: 'backMeaning' | 'front' | 'example'
+  item: StudyTerm,
+  field: 'definition' | 'term' | 'example'
 ): string {
-  if (field === 'front') return shard.front;
-  if (field === 'example') return shard.example?.trim() || shard.backMeaning;
-  return shard.backMeaning;
+  if (field === 'term') return item.term.trim();
+  if (field === 'example') return item.example?.trim() || getTermDefinitionText(item);
+  return getTermDefinitionText(item);
 }
 
-export function getMatchRightText(shard: MemoryShard): string {
-  if (shard.tier === 'MATH_FORMULA' && shard.example?.trim()) {
-    return shard.example.trim();
+export function getMatchRightText(item: StudyTerm): string {
+  if (item.isMathFormula && item.example?.trim()) {
+    return item.example.trim();
   }
-  return shard.backMeaning;
+  return getTermDefinitionText(item);
 }
 
 export function pickDistractors(
-  target: MemoryShard,
-  primaryPool: MemoryShard[],
-  fallbackPool: MemoryShard[],
+  target: StudyTerm,
+  pool: StudyTerm[],
   count: number,
-  field: 'backMeaning' | 'front' | 'example' = 'backMeaning'
-): MemoryShard[] {
-  const picked: MemoryShard[] = [];
+  field: 'definition' | 'term' | 'example' = 'definition'
+): StudyTerm[] {
+  const picked: StudyTerm[] = [];
   const seenIds = new Set<string>([target.id]);
-  const seenValues = new Set<string>([normalizeCompare(getFieldText(target, field))]);
+  const targetNorm = normalizeCompare(getFieldText(target, field));
+  const seenValues = new Set<string>(targetNorm ? [targetNorm] : []);
 
-  const tryAddFrom = (candidates: MemoryShard[]) => {
-    for (const candidate of shuffleArray(candidates)) {
-      if (picked.length >= count) break;
-      if (seenIds.has(candidate.id)) continue;
-      const value = getFieldText(candidate, field);
-      const norm = normalizeCompare(value);
-      if (!norm || seenValues.has(norm)) continue;
-      seenIds.add(candidate.id);
-      seenValues.add(norm);
-      picked.push(candidate);
-    }
-  };
-
-  tryAddFrom(primaryPool);
-
-  if (picked.length < count) {
-    const isMath = target.tier === 'MATH_FORMULA';
-    const sameCategoryFallback = fallbackPool.filter((s) =>
-      isMath ? s.tier === 'MATH_FORMULA' : s.tier !== 'MATH_FORMULA'
-    );
-    tryAddFrom(sameCategoryFallback);
-  }
-
-  if (picked.length < count) {
-    tryAddFrom(fallbackPool);
+  for (const candidate of shuffleArray(pool)) {
+    if (picked.length >= count) break;
+    if (seenIds.has(candidate.id)) continue;
+    const value = getFieldText(candidate, field);
+    const norm = normalizeCompare(value);
+    if (!norm || seenValues.has(norm)) continue;
+    seenIds.add(candidate.id);
+    seenValues.add(norm);
+    picked.push(candidate);
   }
 
   return picked;
 }
 
 export function buildLearnPrompt(
-  shard: MemoryShard,
-  primaryPool: MemoryShard[],
-  fallbackPool: MemoryShard[],
-  preferCloze: boolean
+  target: StudyTerm,
+  pool: StudyTerm[],
+  preferCloze = false
 ): LearnPrompt {
+  const definitionText = getTermDefinitionText(target);
+  const distinctPlainEnglish =
+    target.plainEnglish?.trim() &&
+    normalizeCompare(target.plainEnglish) !== normalizeCompare(definitionText)
+      ? target.plainEnglish.trim()
+      : undefined;
+
   const cloze =
-    preferCloze && shard.tier !== 'MATH_FORMULA'
-      ? maskWordInExample(shard.front, shard.example)
+    preferCloze && !target.isMathFormula
+      ? maskWordInExample(target.term, target.example)
       : null;
 
   if (cloze) {
-    const distractors = pickDistractors(shard, primaryPool, fallbackPool, 3, 'front');
-    const options = shuffleArray([
-      { id: shard.id, label: shard.front },
-      ...distractors.map((d) => ({ id: d.id, label: d.front })),
-    ]);
+    const distractors = pickDistractors(target, pool, 3, 'term');
+    if (distractors.length >= 1) {
+      const options = shuffleArray([
+        { id: target.id, label: target.term },
+        ...distractors.map((d) => ({ id: d.id, label: d.term })),
+      ]);
 
-    return {
-      kind: 'CLOZE_MCQ',
-      promptTitle: 'Complete the context sentence with the matching shard',
-      promptSubtitle: shard.backMeaning,
-      maskedExample: cloze.masked,
-      options,
-      correctOptionId: shard.id,
-    };
+      return {
+        kind: 'CLOZE_MCQ',
+        promptTitle: 'Complete the context sentence with the matching term',
+        promptSubtitle: definitionText || undefined,
+        maskedExample: cloze.masked,
+        options,
+        correctOptionId: target.id,
+      };
+    }
   }
 
-  const useFormulaDisplay = shard.tier === 'MATH_FORMULA' && Boolean(shard.example?.trim());
-  const optionField = useFormulaDisplay ? 'example' : 'backMeaning';
-  const distractors = pickDistractors(shard, primaryPool, fallbackPool, 3, optionField);
+  const useFormulaDisplay = Boolean(target.isMathFormula && target.example?.trim());
+  const optionField: 'example' | 'definition' = useFormulaDisplay ? 'example' : 'definition';
+  const targetOptionLabel = getFieldText(target, optionField);
 
-  const options = shuffleArray([
-    { id: shard.id, label: getFieldText(shard, optionField) },
-    ...distractors.map((d) => ({ id: d.id, label: getFieldText(d, optionField) })),
-  ]);
+  if (targetOptionLabel) {
+    const distractors = pickDistractors(target, pool, 3, optionField);
+    if (distractors.length >= 1) {
+      const options = shuffleArray([
+        { id: target.id, label: targetOptionLabel },
+        ...distractors.map((d) => ({ id: d.id, label: getFieldText(d, optionField) })),
+      ]);
+
+      return {
+        kind: 'DEFINITION_MCQ',
+        promptTitle: target.term,
+        promptSubtitle: useFormulaDisplay
+          ? definitionText || undefined
+          : distinctPlainEnglish,
+        options,
+        correctOptionId: target.id,
+      };
+    }
+  }
+
+  // Fallback to inline WRITE prompt when pool has < 2 distinct options (1 term or duplicate definitions)
+  const fallbackCloze = !target.isMathFormula
+    ? maskWordInExample(target.term, target.example) ??
+      (target.sourceContext ? maskWordInExample(target.term, target.sourceContext) : null)
+    : null;
 
   return {
-    kind: 'DEFINITION_MCQ',
-    promptTitle: shard.front,
-    promptSubtitle: useFormulaDisplay ? shard.backMeaning : undefined,
-    options,
-    correctOptionId: shard.id,
+    kind: 'WRITE',
+    promptTitle: definitionText || (fallbackCloze ? 'Complete the context sentence' : target.term),
+    promptSubtitle: distinctPlainEnglish,
+    maskedExample: fallbackCloze?.masked,
+    formulaDisplay: target.isMathFormula ? target.example?.trim() || undefined : undefined,
+    options: [],
+    correctOptionId: target.id,
   };
 }
 
 export function buildMatchPairs(
-  primaryPool: MemoryShard[],
+  pool: StudyTerm[],
   srsMap: Record<string, ShardSrsState>,
   maxPairs = 6
-): MemoryShard[] {
+): StudyTerm[] {
   const now = Date.now();
-  const dueBucket = shuffleArray(primaryPool.filter((s) => isShardDue(srsMap[s.id], now)));
-  const laterBucket = shuffleArray(primaryPool.filter((s) => !isShardDue(srsMap[s.id], now)));
+  const dueBucket = shuffleArray(pool.filter((item) => isShardDue(srsMap[item.id], now)));
+  const laterBucket = shuffleArray(pool.filter((item) => !isShardDue(srsMap[item.id], now)));
   const candidates = [...dueBucket, ...laterBucket];
 
-  const selected: MemoryShard[] = [];
+  const selected: StudyTerm[] = [];
   const seenIds = new Set<string>();
-  const seenFronts = new Set<string>();
+  const seenTerms = new Set<string>();
   const seenRights = new Set<string>();
 
-  for (const shard of candidates) {
+  for (const item of candidates) {
     if (selected.length >= maxPairs) break;
-    if (seenIds.has(shard.id)) continue;
+    if (seenIds.has(item.id)) continue;
 
-    const normFront = normalizeCompare(shard.front);
-    const normRight = normalizeCompare(getMatchRightText(shard));
-    if (!normFront || !normRight) continue;
-    if (seenFronts.has(normFront) || seenRights.has(normRight)) continue;
+    const normTerm = normalizeCompare(item.term);
+    const normRight = normalizeCompare(getMatchRightText(item));
+    if (!normTerm || !normRight) continue;
+    if (seenTerms.has(normTerm) || seenRights.has(normRight)) continue;
 
-    seenIds.add(shard.id);
-    seenFronts.add(normFront);
+    seenIds.add(item.id);
+    seenTerms.add(normTerm);
     seenRights.add(normRight);
-    selected.push(shard);
+    selected.push(item);
   }
 
   return selected;
 }
 
-function getAcceptedTargets(shard: MemoryShard): string[] {
-  const raw = shard.front.trim();
+function getAcceptedTargets(item: StudyTerm): string[] {
+  const raw = item.term.trim();
   if (!raw) return [];
 
   const targets = [raw];
@@ -377,7 +403,7 @@ function getAcceptedTargets(shard: MemoryShard): string[] {
     targets.push(noParens);
   }
 
-  if (shard.tier === 'MATH_FORMULA') {
+  if (item.isMathFormula) {
     const insideParens = raw.match(/\(([^)]+)\)/g);
     if (insideParens) {
       for (const group of insideParens) {
@@ -400,20 +426,20 @@ function getAcceptedTargets(shard: MemoryShard): string[] {
   return Array.from(new Set(targets));
 }
 
-export function gradeWrittenAnswer(userInput: string, shard: MemoryShard): WriteGradeResult {
-  const isMath = shard.tier === 'MATH_FORMULA';
+export function gradeWrittenAnswer(userInput: string, item: StudyTerm): WriteGradeResult {
+  const isMath = Boolean(item.isMathFormula);
   const normUser = normalizeRecallAnswer(userInput, isMath);
 
   if (!normUser) {
     return {
       correct: false,
       status: 'WRONG',
-      distance: shard.front.length,
-      acceptedTarget: shard.front,
+      distance: item.term.length,
+      acceptedTarget: item.term,
     };
   }
 
-  const candidates = getAcceptedTargets(shard);
+  const candidates = getAcceptedTargets(item);
   let bestDistance = Number.MAX_SAFE_INTEGER;
 
   for (const candidate of candidates) {
@@ -425,7 +451,7 @@ export function gradeWrittenAnswer(userInput: string, shard: MemoryShard): Write
         correct: true,
         status: 'EXACT',
         distance: 0,
-        acceptedTarget: shard.front,
+        acceptedTarget: item.term,
       };
     }
 
@@ -437,7 +463,7 @@ export function gradeWrittenAnswer(userInput: string, shard: MemoryShard): Write
         correct: true,
         status: 'NEAR_MATCH',
         distance: dist,
-        acceptedTarget: shard.front,
+        acceptedTarget: item.term,
       };
     }
   }
@@ -446,19 +472,18 @@ export function gradeWrittenAnswer(userInput: string, shard: MemoryShard): Write
     correct: false,
     status: 'WRONG',
     distance: bestDistance,
-    acceptedTarget: shard.front,
+    acceptedTarget: item.term,
   };
 }
 
-export function buildWriteHint(shard: MemoryShard): {
+export function buildWriteHint(item: StudyTerm): {
   letterMask: string;
   synonyms?: string;
   maskedExample?: string;
 } {
-  const displayTarget =
-    shard.tier === 'MATH_FORMULA'
-      ? shard.front.replace(/\([^)]*\)/g, '').trim() || shard.front
-      : shard.front.trim();
+  const displayTarget = item.isMathFormula
+    ? item.term.replace(/\([^)]*\)/g, '').trim() || item.term
+    : item.term.trim();
 
   const words = displayTarget.split(/\s+/);
   const maskedWords = words.map((word) => {
@@ -474,18 +499,17 @@ export function buildWriteHint(shard: MemoryShard): {
   const charCount = displayTarget.replace(/\s+/g, '').length;
   const letterMask = `${maskedWords.join('   ')} (${charCount})`;
 
-  const synonyms = shard.synonyms && shard.synonyms.trim().length > 0 ? shard.synonyms.trim() : undefined;
-  const maskedExample =
-    shard.tier !== 'MATH_FORMULA'
-      ? maskWordInExample(shard.front, shard.example)?.masked
-      : undefined;
+  const synonyms =
+    item.synonyms && item.synonyms.trim().length > 0 ? item.synonyms.trim() : undefined;
+  const maskedExample = !item.isMathFormula
+    ? maskWordInExample(item.term, item.example)?.masked
+    : undefined;
 
   return { letterMask, synonyms, maskedExample };
 }
 
 export function buildTestQuestions(
-  pool: MemoryShard[],
-  fallbackPool: MemoryShard[],
+  pool: StudyTerm[],
   count: number,
   enabledTypes: TestQuestionType[]
 ): TestQuestionItem[] {
@@ -497,88 +521,103 @@ export function buildTestQuestions(
     selected.map((_, idx) => safeTypes[idx % safeTypes.length])
   );
 
-  return selected.map((shard, idx) => {
-    const chosenType =
-      shard.tier === 'MATH_FORMULA' && assignedTypes[idx] === 'WRITE'
+  return selected.map((term, idx) => {
+    const isMath = Boolean(term.isMathFormula && term.example?.trim());
+    const field: 'example' | 'definition' = isMath ? 'example' : 'definition';
+    const targetAnswerDisplay = getFieldText(term, field) || term.term;
+    const definitionText = getTermDefinitionText(term);
+
+    let chosenType: TestQuestionType =
+      term.isMathFormula && assignedTypes[idx] === 'WRITE'
         ? safeTypes.includes('MCQ')
           ? 'MCQ'
-          : 'TRUE_FALSE'
+          : safeTypes.includes('TRUE_FALSE')
+          ? 'TRUE_FALSE'
+          : 'WRITE'
         : assignedTypes[idx];
 
-    const isMath = shard.tier === 'MATH_FORMULA' && Boolean(shard.example?.trim());
+    if (chosenType === 'MCQ') {
+      const distractors = pickDistractors(term, pool, 3, field);
+      const options = getFieldText(term, field)
+        ? shuffleArray([
+            { id: term.id, label: getFieldText(term, field) },
+            ...distractors.map((d) => ({ id: d.id, label: getFieldText(d, field) })),
+          ])
+        : [];
+
+      if (options.length >= 2) {
+        return {
+          id: `test-${idx}-${term.id}`,
+          term,
+          type: 'MCQ',
+          promptTitle: term.term,
+          promptSubtext: isMath ? definitionText || undefined : undefined,
+          options,
+          correctValue: term.id,
+          correctDisplay: targetAnswerDisplay,
+        };
+      }
+
+      // Fewer than 2 distinct MCQ options in this set -> adapt cleanly
+      chosenType = term.isMathFormula ? 'TRUE_FALSE' : 'WRITE';
+    }
 
     if (chosenType === 'TRUE_FALSE') {
       const makeTrue = Math.random() >= 0.48;
-      const field = isMath ? 'example' : 'backMeaning';
-      const distractors = makeTrue
-        ? []
-        : pickDistractors(shard, pool, fallbackPool, 1, field);
-
+      const distractors = makeTrue ? [] : pickDistractors(term, pool, 1, field);
       const actuallyTrue = makeTrue || distractors.length === 0;
       const statement = actuallyTrue
-        ? getFieldText(shard, field)
-        : getFieldText(distractors[0], field);
+        ? targetAnswerDisplay
+        : getFieldText(distractors[0], field) || targetAnswerDisplay;
 
       return {
-        id: `test-${idx}-${shard.id}`,
-        shard,
+        id: `test-${idx}-${term.id}`,
+        term,
         type: 'TRUE_FALSE',
-        promptTitle: shard.front,
-        promptSubtext: isMath && actuallyTrue ? shard.backMeaning : undefined,
+        promptTitle: term.term,
+        promptSubtext: isMath && actuallyTrue ? definitionText || undefined : undefined,
         tfStatement: statement,
         options: [
-          { id: 'TRUE', label: 'TRUE — Matches shard' },
+          { id: 'TRUE', label: 'TRUE — Matches term' },
           { id: 'FALSE', label: 'FALSE — Mismatch' },
         ],
         correctValue: actuallyTrue ? 'TRUE' : 'FALSE',
-        correctDisplay: getFieldText(shard, field),
+        correctDisplay: targetAnswerDisplay,
       };
     }
 
-    if (chosenType === 'WRITE') {
-      const cloze = maskWordInExample(shard.front, shard.example);
-      return {
-        id: `test-${idx}-${shard.id}`,
-        shard,
-        type: 'WRITE',
-        promptTitle: shard.backMeaning,
-        promptSubtext: cloze?.masked,
-        correctValue: shard.front,
-        correctDisplay: shard.front,
-      };
-    }
-
-    // MCQ
-    const field = isMath ? 'example' : 'backMeaning';
-    const distractors = pickDistractors(shard, pool, fallbackPool, 3, field);
-    const options = shuffleArray([
-      { id: shard.id, label: getFieldText(shard, field) },
-      ...distractors.map((d) => ({ id: d.id, label: getFieldText(d, field) })),
-    ]);
+    // WRITE
+    const cloze = !term.isMathFormula ? maskWordInExample(term.term, term.example) : null;
+    const distinctPlain =
+      term.plainEnglish?.trim() &&
+      normalizeCompare(term.plainEnglish) !== normalizeCompare(definitionText)
+        ? term.plainEnglish.trim()
+        : undefined;
 
     return {
-      id: `test-${idx}-${shard.id}`,
-      shard,
-      type: 'MCQ',
-      promptTitle: shard.front,
-      promptSubtext: isMath ? shard.backMeaning : undefined,
-      options,
-      correctValue: shard.id,
-      correctDisplay: getFieldText(shard, field),
+      id: `test-${idx}-${term.id}`,
+      term,
+      type: 'WRITE',
+      promptTitle: definitionText || term.term,
+      promptSubtext: isMath
+        ? term.example?.trim()
+        : cloze?.masked ?? distinctPlain,
+      correctValue: term.term,
+      correctDisplay: term.term,
     };
   });
 }
 
 export function deduplicateRecallResults(
-  results: Array<{ shardId: string; correct: boolean }>
-): Array<{ shardId: string; correct: boolean }> {
+  results: Array<{ termId: string; correct: boolean }>
+): Array<{ termId: string; correct: boolean }> {
   const map = new Map<string, boolean>();
   for (const r of results) {
-    if (!map.has(r.shardId)) {
-      map.set(r.shardId, r.correct);
+    if (!map.has(r.termId)) {
+      map.set(r.termId, r.correct);
     }
   }
-  return Array.from(map.entries()).map(([shardId, correct]) => ({ shardId, correct }));
+  return Array.from(map.entries()).map(([termId, correct]) => ({ termId, correct }));
 }
 
 export function formatMatchMs(ms: number): string {

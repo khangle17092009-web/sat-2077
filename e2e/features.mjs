@@ -9,6 +9,7 @@ import {
 } from './lib/server.mjs';
 import {
   assert,
+  assertNoStaleStudyWording,
   getFxState,
   getLocalStorageState,
   getNavGeometry,
@@ -17,12 +18,20 @@ import {
   measureKatexContrast,
   measureSpatialGlassPanels,
   navigateRoute,
+  openStudySetDetail,
   openVaultBackdropSettings,
   ROUTE_ORDER,
   setFxState,
   sleep,
 } from './lib/probes.mjs';
-import { answerCurrentDrillQuestion } from './lib/workflows.mjs';
+import {
+  addTermViaUi,
+  answerCurrentDrillQuestion,
+  bulkImportTermsViaUi,
+  createStudySetViaUi,
+  playLearnSession,
+  playMatchSession,
+} from './lib/workflows.mjs';
 import {
   assertPointHitsMain,
   captureViewScreenshots,
@@ -147,13 +156,13 @@ async function clearGeminiKeyFast(page) {
   await page.evalJs(`localStorage.removeItem('sat_2077_gemini_api_key')`);
 }
 
-async function waitForSaveShardButton(page) {
+async function waitForSaveTermButton(page) {
   return page.waitFor(
     () =>
       page.evalJs(`(() => {
         const btn = [...document.querySelectorAll('button')].find((b) => {
           const r = b.getBoundingClientRect();
-          return r.width > 0 && r.height > 0 && /SAVE SHARD/i.test((b.innerText || '').trim());
+          return r.width > 0 && r.height > 0 && /SAVE TERM/i.test((b.innerText || '').trim());
         });
         if (!btn) return null;
         const r = btn.getBoundingClientRect();
@@ -165,21 +174,31 @@ async function waitForSaveShardButton(page) {
           height: Math.round(r.height),
         };
       })()`),
-    { timeoutMs: 2000, intervalMs: 40, label: '+ SAVE SHARD floating trigger' }
+    { timeoutMs: 2000, intervalMs: 40, label: '+ SAVE TERM floating trigger' }
   );
 }
 
-async function clickSaveShardButton(page) {
+async function clickSaveTermButton(page) {
   const clicked = await page.evalJs(`(() => {
     const btn = [...document.querySelectorAll('button')].find((b) => {
       const r = b.getBoundingClientRect();
-      return r.width > 0 && r.height > 0 && /SAVE SHARD/i.test((b.innerText || '').trim());
+      return r.width > 0 && r.height > 0 && /SAVE TERM/i.test((b.innerText || '').trim());
     });
     if (!btn) return false;
     btn.click();
     return true;
   })()`);
-  assert(clicked, '+ SAVE SHARD button not clickable');
+  assert(clicked, '+ SAVE TERM button not clickable');
+}
+
+async function getSavedTermsFromLs(page, setTitle) {
+  const ls = await getLocalStorageState(page);
+  const sets = ls?.studySets || [];
+  if (setTitle) {
+    const target = sets.find((s) => s.title.toLowerCase() === setTitle.toLowerCase());
+    return target?.terms || [];
+  }
+  return sets.flatMap((s) => s.terms || []);
 }
 
 async function triggerQuickWord(page, word) {
@@ -351,19 +370,11 @@ async function getDrillQuestionSnapshot(page) {
   })()`);
 }
 
-async function openCustomShardsList(page) {
-  await navigateRoute(page, 'MEMORY_SHARDS');
-  await page.evalJs(`(() => {
-    const sel = document.querySelector('select[aria-label="Browse tier"]');
-    if (sel) {
-      sel.value = 'CUSTOM';
-      sel.dispatchEvent(new Event('change', { bubbles: true }));
-    }
-  })()`);
-  await sleep(160);
+async function openStudySetTermList(page, setTitle = 'Saved From Practice') {
+  await openStudySetDetail(page, setTitle);
 }
 
-async function collectCustomShardRenderInfo(page, word) {
+async function collectStudyTermRenderInfo(page, word) {
   return page.evalFn((targetWord) => {
     const main = document.querySelector('main');
     const imgs = [...(main?.querySelectorAll('img') || [])].map((img) => ({
@@ -462,7 +473,7 @@ function getTier1Tests(mock) {
     {
       id: 'F1-T1-01',
       feature: 'R1',
-      title: 'ExamRunner passage text selection displays floating + SAVE SHARD button',
+      title: 'ExamRunner passage text selection displays floating + SAVE TERM button',
       async run({ page, appUrl }) {
         await page.setViewport(1440, 900, false);
         await page.resetState(appUrl);
@@ -476,15 +487,15 @@ function getTier1Tests(mock) {
           { minChars: 5, maxChars: 14 }
         );
         assert(sel.ok, `Passage selection failed: ${sel.reason}`);
-        const btn = await waitForSaveShardButton(page);
-        assert(btn.width > 60 && btn.height >= 28, `Unexpected + SAVE SHARD size: ${JSON.stringify(btn)}`);
+        const btn = await waitForSaveTermButton(page);
+        assert(btn.width > 60 && btn.height >= 28, `Unexpected + SAVE TERM size: ${JSON.stringify(btn)}`);
         page.assertNoRuntimeErrors('F1-T1-01');
       },
     },
     {
       id: 'F1-T1-02',
       feature: 'R1',
-      title: 'ExamRunner prompt & choice selection (and <1024px PASSAGE/STIMULUS toggle) show + SAVE SHARD',
+      title: 'ExamRunner prompt & choice selection (and <1024px PASSAGE/STIMULUS toggle) show + SAVE TERM',
       async run({ page }) {
         await page.setViewport(768, 1024, true);
         await ensureExamPassageVisible(page);
@@ -497,7 +508,7 @@ function getTier1Tests(mock) {
           { minChars: 5, maxChars: 14 }
         );
         assert(pSel.ok, `768px ExamRunner passage selection failed: ${pSel.reason}`);
-        await waitForSaveShardButton(page);
+        await waitForSaveTermButton(page);
         await page.clickByText(/QUESTION\s*#/i, { timeoutMs: 1800 });
         await sleep(120);
         const qSel = await selectTextInElement(
@@ -509,7 +520,7 @@ function getTier1Tests(mock) {
           { minChars: 4, maxChars: 14 }
         );
         assert(qSel.ok, `ExamRunner prompt selection failed: ${qSel.reason}`);
-        await waitForSaveShardButton(page);
+        await waitForSaveTermButton(page);
 
         const taggedChoice = await page.evalJs(`(() => {
           const sec = document.querySelector('section[aria-label="Question and answer options"]');
@@ -537,7 +548,7 @@ function getTier1Tests(mock) {
     {
       id: 'F1-T1-03',
       feature: 'R1',
-      title: 'DrillBank passage, prompt, and choice selection surface + SAVE SHARD',
+      title: 'DrillBank passage, prompt, and choice selection surface + SAVE TERM',
       async run({ page, appUrl }) {
         await page.setViewport(1440, 900, false);
         await page.resetState(appUrl);
@@ -548,7 +559,7 @@ function getTier1Tests(mock) {
           { minChars: 5, maxChars: 14 }
         );
         assert(passSel.ok, `DrillBank passage selection failed: ${passSel.reason}`);
-        await waitForSaveShardButton(page);
+        await waitForSaveTermButton(page);
 
         const promptSel = await selectTextInElement(
           page,
@@ -564,7 +575,7 @@ function getTier1Tests(mock) {
           promptSel.elementText !== passSel.elementText,
           'DrillBank prompt selection re-selected passage instead of prompt'
         );
-        await waitForSaveShardButton(page);
+        await waitForSaveTermButton(page);
 
         const taggedChoice = await page.evalJs(`(() => {
           const btn = [...document.querySelectorAll('main button')].find((b) => {
@@ -582,7 +593,7 @@ function getTier1Tests(mock) {
           maxChars: 14,
         });
         assert(choiceSel.ok, `DrillBank choice selection failed: ${choiceSel.reason}`);
-        await waitForSaveShardButton(page);
+        await waitForSaveTermButton(page);
         await page.evalJs(`window.getSelection()?.removeAllRanges()`);
         page.assertNoRuntimeErrors('F1-T1-03');
       },
@@ -590,7 +601,7 @@ function getTier1Tests(mock) {
     {
       id: 'F1-T1-04',
       feature: 'R1',
-      title: 'GlitchLog card and drill mode selection surface + SAVE SHARD',
+      title: 'GlitchLog card and drill mode selection surface + SAVE TERM',
       async run({ page }) {
         await page.setViewport(1440, 900, false);
         await seedGlitchEntryViaDrill(page, 1);
@@ -601,7 +612,7 @@ function getTier1Tests(mock) {
           { minChars: 5, maxChars: 14 }
         );
         assert(cardSel.ok, `GlitchLog card selection failed: ${cardSel.reason}`);
-        await waitForSaveShardButton(page);
+        await waitForSaveTermButton(page);
 
         await page.clickByText(/DRILL MISTAKES/i, { containerSelector: 'main', timeoutMs: 1800 });
         await sleep(160);
@@ -611,7 +622,7 @@ function getTier1Tests(mock) {
           { minChars: 4, maxChars: 14 }
         );
         assert(drillSel.ok, `GlitchLog drill selection failed: ${drillSel.reason}`);
-        await waitForSaveShardButton(page);
+        await waitForSaveTermButton(page);
         page.assertNoRuntimeErrors('F1-T1-04');
       },
     },
@@ -626,7 +637,7 @@ function getTier1Tests(mock) {
         mock.clearRequests();
         await navigateRoute(page, 'DRILL_BANK');
         await triggerQuickWord(page, 'ephemeral');
-        await waitForToastMatching(page, /Saved AI Flashcard/i, 4500);
+        await waitForToastMatching(page, /Saved AI Term/i, 4500);
 
         await page.setViewport(768, 1024, true);
         await navigateRoute(page, 'GLITCH_LOG');
@@ -736,7 +747,7 @@ function getTier1Tests(mock) {
     {
       id: 'F2-T1-05',
       feature: 'R2',
-      title: 'Saving word without Gemini key runs 100% keyless and generates flashcard + illustration',
+      title: 'Saving word without Gemini key runs 100% keyless and generates Study Term + plainEnglish + synonyms + illustration',
       async run({ page, appUrl }) {
         await page.setViewport(1440, 900, false);
         await page.resetState(appUrl);
@@ -749,19 +760,20 @@ function getTier1Tests(mock) {
           'main .max-w-prose',
         ]);
         assert(sel.ok, `Selection failed: ${sel.reason}`);
-        await waitForSaveShardButton(page);
-        await clickSaveShardButton(page);
-        const toast = await waitForToastMatching(page, /Saved Flashcard \+ illustration to Custom Shards/i, 4500);
-        assert(/Custom Shards/i.test(toast.text), `Unexpected keyless toast: ${toast.text}`);
+        await waitForSaveTermButton(page);
+        await clickSaveTermButton(page);
+        const toast = await waitForToastMatching(page, /Saved Term \+ illustration to Study Set/i, 4500);
+        assert(/Saved From Practice/i.test(toast.text), `Unexpected keyless toast: ${toast.text}`);
         assert(mock.getRequests().length === 0, 'Gemini API was called in keyless mode');
-        const ls = await getLocalStorageState(page);
-        const saved = (ls?.customShards || [])[0];
-        assert(saved && saved.backMeaning.length > 0 && saved.imageId, 'Keyless shard missing meaning or imageId');
+        const terms = await getSavedTermsFromLs(page, 'Saved From Practice');
+        const saved = terms[0];
+        assert(saved && saved.definition.length > 0 && saved.imageId, 'Keyless term missing definition or imageId');
+        assert(Boolean(saved.plainEnglish || saved.synonyms), 'Keyless term missing plainEnglish or simpler synonyms');
         page.assertNoRuntimeErrors('F2-T1-05');
       },
     },
 
-    // --- R3: Background AI Flashcard & IDB Illustration + Shards Rendering (5) ---
+    // --- R3: Background AI Study Term & IDB Illustration + Study Sets Rendering (5) ---
     {
       id: 'F3-T1-01',
       feature: 'R3',
@@ -780,16 +792,16 @@ function getTier1Tests(mock) {
           'main .max-w-prose',
         ]);
         assert(sel.ok, `Selection failed: ${sel.reason}`);
-        await waitForSaveShardButton(page);
-        await clickSaveShardButton(page);
+        await waitForSaveTermButton(page);
+        await clickSaveTermButton(page);
 
-        await waitForToastMatching(page, /Generating AI Flashcard/i, 2000);
+        await waitForToastMatching(page, /Generating AI Study Term/i, 2000);
         // Verify no modal dialog blocked the study view
         const hasBlockingModal = await page.evalJs(`Boolean(document.querySelector('[role="dialog"]:not([aria-label*="Calculator" i])'))`);
-        assert(!hasBlockingModal, 'Unexpected blocking modal opened during AI flashcard generation');
+        assert(!hasBlockingModal, 'Unexpected blocking modal opened during AI term generation');
 
-        const doneToast = await waitForToastMatching(page, /Saved AI Flashcard \+ illustration to Custom Shards/i, 4500);
-        assert(/Custom Shards/i.test(doneToast.text), `Unexpected completion toast: ${doneToast.text}`);
+        const doneToast = await waitForToastMatching(page, /Saved AI Term \+ illustration to Study Set/i, 4500);
+        assert(/Saved From Practice/i.test(doneToast.text), `Unexpected completion toast: ${doneToast.text}`);
         mock.setMode({ textDelayMs: 0, imageDelayMs: 0 });
         page.assertNoRuntimeErrors('F3-T1-01');
       },
@@ -817,94 +829,78 @@ function getTier1Tests(mock) {
     {
       id: 'F3-T1-03',
       feature: 'R3',
-      title: 'Saved AI shard renders in [05] SHARDS Custom Shards list with IDB-backed <img>',
+      title: 'Saved AI term renders in [05] STUDY SETS Detail View with Plain English, Synonyms & IDB-backed <img>',
       async run({ page }) {
         await page.setViewport(1440, 900, false);
-        const ls = await getLocalStorageState(page);
-        const aiShard = (ls?.customShards || []).find((s) => s.aiGenerated || s.imageId);
-        assert(aiShard, 'AI-generated custom shard missing from sat_2077_state_v1');
-        assert(aiShard.tier === 'CUSTOM', `Expected CUSTOM tier, got ${aiShard.tier}`);
-        assert(aiShard.imageId, 'AI shard missing imageId reference');
+        const terms = await getSavedTermsFromLs(page, 'Saved From Practice');
+        const aiTerm = terms.find((t) => t.aiGenerated || t.imageId);
+        assert(aiTerm, 'AI-generated study term missing from sat_2077_state_v1');
+        assert(aiTerm.imageId, 'AI term missing imageId reference');
 
-        const idb = await probeIdbShardImage(page, aiShard.imageId);
+        const idb = await probeIdbShardImage(page, aiTerm.imageId);
         assert(idb.exists && idb.size > 0, `IDB shard_images record missing or empty: ${JSON.stringify(idb)}`);
 
-        await openCustomShardsList(page);
+        await openStudySetTermList(page, 'Saved From Practice');
         const render = await page.waitFor(
           async () => {
-            const info = await collectCustomShardRenderInfo(page, aiShard.front);
+            const info = await collectStudyTermRenderInfo(page, aiTerm.term);
             return info.hasWord && info.loadedImgCount > 0 ? info : null;
           },
-          { timeoutMs: 3000, label: 'Custom Shards list <img> loaded' }
+          { timeoutMs: 3000, label: 'Study Set Detail <img> loaded' }
         );
-        assert(render.loadedImgCount > 0, 'AI shard image did not load in Custom Shards list');
+        assert(render.loadedImgCount > 0, 'AI term image did not load in Study Set Detail view');
+        const detailText = await page.evalJs(`document.querySelector('main')?.innerText || ''`);
+        assert(/Plain English:|Synonyms:/i.test(detailText), 'Plain English / Synonyms missing in Study Set Detail view');
         page.assertNoRuntimeErrors('F3-T1-03');
       },
     },
     {
       id: 'F3-T1-04',
       feature: 'R3',
-      title: 'AI shard + illustration render cleanly in Flashcards (front/back flip) & Active Recall Learn',
+      title: 'AI term + illustration render cleanly in Write Mode & 1-term Learn Mode (with zero Flashcards)',
       async run({ page }) {
         await page.setViewport(1440, 900, false);
-        const ls = await getLocalStorageState(page);
-        const aiShard = (ls?.customShards || []).find((s) => s.imageId);
-        assert(aiShard, 'Missing AI shard for Flashcards/Learn test');
+        const terms = await getSavedTermsFromLs(page, 'Saved From Practice');
+        const aiTerm = terms.find((t) => t.imageId);
+        assert(aiTerm, 'Missing AI term for Write/Learn test');
 
-        await navigateRoute(page, 'MEMORY_SHARDS');
-        await page.evalFn(() => {
-          const sel = document.querySelector('#suite-deck-select');
-          if (sel) {
-            sel.value = 'CUSTOM';
-            sel.dispatchEvent(new Event('change', { bubbles: true }));
-          }
-        });
-        await sleep(80);
-        await page.clickByText(/LAUNCH FLASHCARDS/i, { containerSelector: 'main', timeoutMs: 2000 });
-        await sleep(220);
-
-        const frontText = await page.evalJs(`document.querySelector('main')?.innerText || ''`);
-        assert(new RegExp(aiShard.front, 'i').test(frontText), `Flashcard front missing "${aiShard.front}"`);
-
-        // Flip flashcard
-        await page.pressKey(' ', 'Space');
-        const backInfo = await page.waitFor(
+        await launchActiveRecallMode(page, 'WRITE', 'Saved From Practice');
+        const writeInfo = await page.waitFor(
           async () => {
-            const info = await collectCustomShardRenderInfo(page, aiShard.backMeaning.slice(0, 12));
+            const info = await collectStudyTermRenderInfo(page, aiTerm.definition.slice(0, 12));
             return info.loadedImgCount > 0 ? info : null;
           },
-          { timeoutMs: 3500, label: 'Flashcard back AI illustration <img> loaded' }
+          { timeoutMs: 3500, label: 'Write Mode AI illustration <img> loaded' }
         );
-        assert(backInfo.loadedImgCount > 0, 'Flashcard back missing loaded AI illustration <img>');
+        assert(writeInfo.loadedImgCount > 0, 'Write Mode missing loaded AI illustration <img>');
 
-        // Launch Learn mode on CUSTOM tier
-        await launchActiveRecallMode(page, 'LEARN', 'CUSTOM');
-        const learnText = await page.evalJs(`document.querySelector('main')?.innerText || ''`);
-        assert(learnText.length > 30, 'Active Recall Learn mode failed to render for CUSTOM tier');
+        // Launch Learn mode on 1-term set (inline Write fallback)
+        await launchActiveRecallMode(page, 'LEARN', 'Saved From Practice');
+        const hasWriteInput = await page.evalJs(`Boolean(document.querySelector('#learn-write-input'))`);
+        assert(hasWriteInput, '1-term Learn Mode did not activate inline Write fallback');
         page.assertNoRuntimeErrors('F3-T1-04');
       },
     },
     {
       id: 'F3-T1-05',
       feature: 'R3',
-      title: 'AI shard + IDB image persist across reload while all 1,324 built-in shards stay intact',
+      title: 'AI term + IDB image persist across reload with 0 built-in terms',
       async run({ page }) {
         await page.setViewport(1440, 900, false);
         await page.reload();
-        const ls = await getLocalStorageState(page);
-        const aiShard = (ls?.customShards || []).find((s) => s.imageId);
-        assert(aiShard, 'AI shard lost after reload');
-        await openCustomShardsList(page);
+        const terms = await getSavedTermsFromLs(page, 'Saved From Practice');
+        const aiTerm = terms.find((t) => t.imageId);
+        assert(aiTerm, 'AI term lost after reload');
+        assert(terms.length === 1, `Expected only 1 user-saved term (0 built-in), got ${terms.length}`);
+        await openStudySetTermList(page, 'Saved From Practice');
         const info = await page.waitFor(
           async () => {
-            const cur = await collectCustomShardRenderInfo(page, aiShard.front);
+            const cur = await collectStudyTermRenderInfo(page, aiTerm.term);
             return cur.hasWord && cur.loadedImgCount > 0 ? cur : null;
           },
-          { timeoutMs: 3000, label: 'AI shard image persisted after reload' }
+          { timeoutMs: 3000, label: 'AI term image persisted after reload' }
         );
-        assert(info.loadedImgCount > 0, 'AI shard image failed to hydrate from IDB after reload');
-        const h1Text = await page.evalJs(`document.querySelector('main h1')?.innerText || ''`);
-        assert(/1,32[5-9]|1,3[3-9]\d/.test(h1Text), `Expected 1,324 + custom shards count in heading, got "${h1Text}"`);
+        assert(info.loadedImgCount > 0, 'AI term image failed to hydrate from IDB after reload');
         page.assertNoRuntimeErrors('F3-T1-05');
       },
     },
@@ -1329,6 +1325,7 @@ function getTier1Tests(mock) {
         });
       },
     },
+    // --- R6 Boundaries & Study Sets Features ---
     {
       id: 'F6-T1-05',
       feature: 'R6',
@@ -1347,6 +1344,189 @@ function getTier1Tests(mock) {
         page.assertNoRuntimeErrors('F6-T1-05');
       },
     },
+    {
+      id: 'F7-T1-01',
+      feature: 'R2',
+      title: 'Study Sets CRUD (+ CREATE SET, EDIT SET rename/desc, TARGET switch, DELETE SET) & + QUICK WORD target select',
+      async run({ page, appUrl }) {
+        await page.setViewport(1440, 900, false);
+        await page.resetState(appUrl);
+        await createStudySetViaUi(page, 'Verbal High Yield', 'Top SAT verbs and tone words');
+        await openStudySetDetail(page, 'Verbal High Yield');
+        await page.clickByText(/EDIT SET/i, { containerSelector: 'main', tag: 'button', timeoutMs: 1800 });
+        await page.fillSelector('#detail-edit-set-title', 'Verbal Master Deck');
+        await page.fillSelector('#detail-edit-set-desc', 'Updated SAT verbal list');
+        await page.clickByText(/^SAVE SET$/i, { containerSelector: 'main', tag: 'button', timeoutMs: 1800 });
+        await sleep(140);
+        await page.clickByText(/SET AS PRACTICE TARGET/i, { containerSelector: 'main', tag: 'button', timeoutMs: 1800 });
+        await sleep(140);
+
+        await navigateRoute(page, 'DRILL_BANK');
+        await triggerQuickWord(page, 'mitigate');
+        await waitForToastMatching(page, /Saved Term \+ illustration to Study Set/i, 4500);
+        const targetTerms = await getSavedTermsFromLs(page, 'Verbal Master Deck');
+        assert(targetTerms.some((t) => t.term === 'mitigate'), '+ QUICK WORD did not save to selected target Study Set');
+
+        // Delete custom set and verify activeStudySetId resets cleanly to Saved From Practice
+        await openStudySetDetail(page, 'Verbal Master Deck');
+        await page.clickByText(/DELETE SET/i, { containerSelector: 'main', tag: 'button', timeoutMs: 1800 });
+        await sleep(160);
+        const lsAfter = await getLocalStorageState(page);
+        assert(lsAfter.studySets.length === 1 && lsAfter.activeStudySetId === 'set-saved-from-practice', 'Deleting custom set did not restore default activeStudySetId');
+        page.assertNoRuntimeErrors('F7-T1-01');
+      },
+    },
+    {
+      id: 'F7-T1-02',
+      feature: 'R2',
+      title: 'Single-term Add (word-only auto-enrichment), Edit, and Delete work cleanly in Study Set Detail',
+      async run({ page, appUrl }) {
+        await page.setViewport(1440, 900, false);
+        await page.resetState(appUrl);
+        await addTermViaUi(page, 'Saved From Practice', { term: 'ephemeral', includeImage: true });
+
+        let terms = await getSavedTermsFromLs(page, 'Saved From Practice');
+        assert(terms.length === 1 && terms[0].term === 'ephemeral', 'Word-only single add failed');
+        assert(terms[0].definition.length > 0 && Boolean(terms[0].plainEnglish) && Boolean(terms[0].synonyms), 'Word-only auto-enrichment missing plainEnglish/synonyms/definition');
+        assert(Boolean(terms[0].imageId), 'Word-only single add missing IDB imageId');
+
+        // Inline Edit
+        await page.clickSelector('button[aria-label="Edit ephemeral"]', { timeoutMs: 1800 });
+        await page.fillSelector('input[aria-label="Edit plain English"]', 'Short-lived and temporary');
+        await page.clickByText(/^SAVE$/i, { containerSelector: 'main', tag: 'button', timeoutMs: 1800 });
+        await sleep(140);
+        terms = await getSavedTermsFromLs(page, 'Saved From Practice');
+        assert(terms[0].plainEnglish === 'Short-lived and temporary', 'Inline term edit did not persist');
+
+        // Delete term
+        await page.clickSelector('button[aria-label="Delete ephemeral"]', { timeoutMs: 1800 });
+        await sleep(140);
+        terms = await getSavedTermsFromLs(page, 'Saved From Practice');
+        assert(terms.length === 0, 'Term deletion did not remove term');
+        page.assertNoRuntimeErrors('F7-T1-02');
+      },
+    },
+    {
+      id: 'F7-T1-03',
+      feature: 'R2',
+      title: 'Quizlet Bulk Import (-, Tab, comma, and hyphenated word-only) shows preview & auto-enriches word-only rows',
+      async run({ page, appUrl }) {
+        await page.setViewport(1440, 900, false);
+        await page.resetState(appUrl);
+        await openStudySetDetail(page, 'Saved From Practice');
+        await page.clickByText(/BULK IMPORT/i, { containerSelector: 'main', tag: 'button', timeoutMs: 1800 });
+        const payload = [
+          'ephemeral - lasting a short time',
+          'mitigate\tmake less severe',
+          'lucid, clear and easy to understand',
+          'high-stakes',
+          'bolster',
+        ].join('\n');
+        await page.fillSelector('textarea[aria-label="Bulk import study terms"]', payload, { timeoutMs: 1800 });
+        await sleep(100);
+        const previewTxt = await page.evalJs(`document.querySelector('main')?.innerText || ''`);
+        assert(/5 terms ready/i.test(previewTxt) && /2 word-only auto-enrich/i.test(previewTxt), `Unexpected bulk preview: ${previewTxt.slice(0, 300)}`);
+
+        await page.clickByText(/^IMPORT 5 TERMS$/i, { containerSelector: 'main', tag: 'button', timeoutMs: 1800 });
+        await page.waitFor(
+          () => page.evalJs(`!document.querySelector('textarea[aria-label="Bulk import study terms"]')`),
+          { timeoutMs: 10000, label: 'Bulk import 5 terms completed' }
+        );
+        const terms = await getSavedTermsFromLs(page, 'Saved From Practice');
+        assert(terms.length === 5, `Expected 5 imported terms, got ${terms.length}`);
+        const highStakes = terms.find((t) => t.term === 'high-stakes');
+        assert(highStakes && highStakes.definition.length > 0, 'Hyphenated word-only row "high-stakes" was not enriched cleanly');
+        page.assertNoRuntimeErrors('F7-T1-03');
+      },
+    },
+    {
+      id: 'F7-T1-04',
+      feature: 'R3',
+      title: 'Star toggle, ALL TERMS vs STARRED ONLY filter, and Audio Pronunciation (with graceful fallback)',
+      async run({ page }) {
+        await page.setViewport(1440, 900, false);
+        await openStudySetDetail(page, 'Saved From Practice');
+
+        // Star 1 term ('ephemeral') and verify ★ STARRED ONLY (1) scopes list & study modes
+        await page.clickSelector('button[aria-label="Star ephemeral"]', { timeoutMs: 1800 });
+        await sleep(100);
+        await page.clickByText(/STARRED ONLY/i, { containerSelector: 'main', tag: 'button', timeoutMs: 1800 });
+        await sleep(120);
+        const scopedTxt = await page.evalJs(`document.querySelector('main')?.innerText || ''`);
+        assert(/TERMS IN THIS SET \(1\)/i.test(scopedTxt), `Expected 1 starred term in scope, got: ${scopedTxt.slice(0, 260)}`);
+
+        // Audio pronunciation button triggers speak() when available, and shows non-blocking toast if missing
+        await page.evalJs(`(() => {
+          window.__e2eSpoken = [];
+          window.__origSpeech = window.speechSynthesis;
+          Object.defineProperty(window, 'speechSynthesis', {
+            configurable: true,
+            value: {
+              cancel() {},
+              getVoices() { return []; },
+              speak(u) { window.__e2eSpoken.push(u.text); },
+            },
+          });
+        })()`);
+        await page.clickSelector('button[aria-label="Pronounce ephemeral"]', { timeoutMs: 1800 });
+        const spoken = await page.evalJs(`window.__e2eSpoken || []`);
+        assert(spoken.includes('ephemeral'), `speechSynthesis.speak did not receive "ephemeral": ${JSON.stringify(spoken)}`);
+
+        // Graceful fallback when speechSynthesis is unavailable
+        await page.evalJs(`(() => {
+          Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: undefined });
+        })()`);
+        await page.clickSelector('button[aria-label="Pronounce ephemeral"]', { timeoutMs: 1800 });
+        await waitForToastMatching(page, /Audio Unavailable/i, 2500);
+        await page.evalJs(`(() => {
+          Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: window.__origSpeech });
+        })()`);
+        page.assertNoRuntimeErrors('F7-T1-04');
+      },
+    },
+    {
+      id: 'F7-T1-05',
+      feature: 'R4',
+      title: 'Small-set 2-pair Match partial board completes and records bestMatchMsByTier[set.id]',
+      async run({ page, appUrl }) {
+        await page.setViewport(1440, 900, false);
+        await page.resetState(appUrl);
+        await createStudySetViaUi(page, 'Two Pair Set');
+        await bulkImportTermsViaUi(
+          page,
+          'Two Pair Set',
+          'ephemeral - lasting a short time\nmitigate - make less severe',
+          { format: 'AUTO', includeImages: false }
+        );
+        const matchRes = await playMatchSession(page, { setTitle: 'Two Pair Set' });
+        assert(
+          /PARTIAL BOARD \(2\/6 PAIRS\)/i.test(matchRes.initialText),
+          `Expected PARTIAL BOARD (2/6 PAIRS), got: ${matchRes.initialText.slice(0, 260)}`
+        );
+        assert(matchRes.pairsMatched === 2, `Expected 2 matched pairs, got ${matchRes.pairsMatched}`);
+        assert(
+          /GRID CLEARED/i.test(matchRes.endText),
+          `Match completion summary did not render: ${matchRes.endText.slice(0, 260)}`
+        );
+
+        const ls = await getLocalStorageState(page);
+        const twoSet = (ls?.studySets || []).find((s) => s.title === 'Two Pair Set');
+        assert(twoSet, 'Two Pair Set missing in localStorage');
+        const bestMs = ls?.profile?.recallStats?.bestMatchMsByTier?.[twoSet.id];
+        assert(
+          typeof bestMs === 'number' && bestMs > 0,
+          `Expected positive bestMatchMsByTier[${twoSet.id}], got ${bestMs}`
+        );
+
+        await page.reload();
+        const lsAfter = await getLocalStorageState(page);
+        assert(
+          lsAfter?.profile?.recallStats?.bestMatchMsByTier?.[twoSet.id] === bestMs,
+          `bestMatchMsByTier[${twoSet.id}] did not persist across reload`
+        );
+        page.assertNoRuntimeErrors('F7-T1-05');
+      },
+    },
   ];
 }
 
@@ -1360,7 +1540,7 @@ function getTier2Tests(mock) {
     {
       id: 'F1-T2-01',
       feature: 'R1',
-      title: 'Selecting text inside an MCQ choice shows + SAVE SHARD without submitting answer',
+      title: 'Selecting text inside an MCQ choice shows + SAVE TERM without submitting answer',
       async run({ page, appUrl }) {
         await page.setViewport(1440, 900, false);
         await page.resetState(appUrl);
@@ -1397,7 +1577,7 @@ function getTier2Tests(mock) {
     {
       id: 'F1-T2-02',
       feature: 'R1',
-      title: 'Single-character selection and non-study nav/header selection do NOT show + SAVE SHARD',
+      title: 'Single-character selection and non-study nav/header selection do NOT show + SAVE TERM',
       async run({ page, appUrl }) {
         await page.setViewport(1440, 900, false);
         await page.resetState(appUrl);
@@ -1414,14 +1594,14 @@ function getTier2Tests(mock) {
           `1-char study selection failed: ${JSON.stringify(sel1Char)}`
         );
         await sleep(120);
-        const btnAfter1Char = await page.evalJs(`Boolean([...document.querySelectorAll('button')].find((b) => /SAVE SHARD/i.test(b.innerText || '')))`);
-        assert(!btnAfter1Char, '+ SAVE SHARD appeared for 1-character selection');
+        const btnAfter1Char = await page.evalJs(`Boolean([...document.querySelectorAll('button')].find((b) => /SAVE TERM/i.test(b.innerText || '')))`);
+        assert(!btnAfter1Char, '+ SAVE TERM appeared for 1-character selection');
 
         // Selection inside header / nav (outside study)
         await selectTextInElement(page, 'nav[aria-label="Primary game menu"]', { minChars: 4, maxChars: 8 });
         await sleep(120);
-        const btnAfterNav = await page.evalJs(`Boolean([...document.querySelectorAll('button')].find((b) => /SAVE SHARD/i.test(b.innerText || '')))`);
-        assert(!btnAfterNav, '+ SAVE SHARD appeared for non-study navigation selection');
+        const btnAfterNav = await page.evalJs(`Boolean([...document.querySelectorAll('button')].find((b) => /SAVE TERM/i.test(b.innerText || '')))`);
+        assert(!btnAfterNav, '+ SAVE TERM appeared for non-study navigation selection');
         page.assertNoRuntimeErrors('F1-T2-02');
       },
     },
@@ -1437,8 +1617,8 @@ function getTier2Tests(mock) {
         await triggerQuickWord(page, '   ');
         await sleep(180);
         assert(mock.getRequests().length === 0, 'Whitespace + QUICK WORD triggered Gemini API');
-        const ls = await getLocalStorageState(page);
-        assert((ls?.customShards || []).length === 0, 'Whitespace + QUICK WORD created blank shard');
+        const terms = await getSavedTermsFromLs(page);
+        assert(terms.length === 0, 'Whitespace + QUICK WORD created blank study term');
         page.assertNoRuntimeErrors('F1-T2-03');
       },
     },
@@ -1455,16 +1635,17 @@ function getTier2Tests(mock) {
           imageStatus: 200,
           textPayload: {
             backMeaning: '(adj.) có tính quyết định, rủi ro cao <tag>&"quote"',
-            synonyms: 'critical, pivotal',
+            plainEnglish: 'Involving major risk or reward.',
+            synonyms: 'critical, risky',
             example: 'SAT prep involves "high-stakes" reasoning.',
           },
         });
         await navigateRoute(page, 'DRILL_BANK');
         await triggerQuickWord(page, 'high-stakes');
-        await waitForToastMatching(page, /Saved AI Flashcard/i, 4500);
-        const ls = await getLocalStorageState(page);
-        const saved = (ls?.customShards || []).find((s) => s.front === 'high-stakes');
-        assert(saved && saved.backMeaning.includes('<tag>&"quote"'), 'Special characters corrupted in saved shard');
+        await waitForToastMatching(page, /Saved AI Term/i, 4500);
+        const terms = await getSavedTermsFromLs(page, 'Saved From Practice');
+        const saved = terms.find((t) => t.term === 'high-stakes');
+        assert(saved && saved.definition.includes('<tag>&"quote"'), 'Special characters corrupted in saved study term');
         mock.setMode({ textPayload: null });
         page.assertNoRuntimeErrors('F1-T2-04');
       },
@@ -1472,7 +1653,7 @@ function getTier2Tests(mock) {
     {
       id: 'F1-T2-05',
       feature: 'R1',
-      title: 'Switching questions clears stale + SAVE SHARD floating trigger cleanly',
+      title: 'Switching questions clears stale + SAVE TERM floating trigger cleanly',
       async run({ page }) {
         await page.setViewport(1440, 900, false);
         await navigateRoute(page, 'DRILL_BANK');
@@ -1482,14 +1663,14 @@ function getTier2Tests(mock) {
           'main .max-w-prose',
         ]);
         assert(sel.ok, `Selection failed before NEXT TARGET: ${sel.reason}`);
-        await waitForSaveShardButton(page);
+        await waitForSaveTermButton(page);
         await page.clickByText(/NEXT TARGET/i, { containerSelector: 'main', timeoutMs: 1500 });
         await sleep(160);
         const staleBtn = await page.evalJs(`Boolean([...document.querySelectorAll('button')].find((b) => {
           const r = b.getBoundingClientRect();
-          return r.width > 0 && r.height > 0 && /SAVE SHARD/i.test(b.innerText || '');
+          return r.width > 0 && r.height > 0 && /SAVE TERM/i.test(b.innerText || '');
         }))`);
-        assert(!staleBtn, 'Stale + SAVE SHARD button remained visible after NEXT TARGET');
+        assert(!staleBtn, 'Stale + SAVE TERM button remained visible after NEXT TARGET');
         page.assertNoRuntimeErrors('F1-T2-05');
       },
     },
@@ -1543,8 +1724,8 @@ function getTier2Tests(mock) {
 
         const parsedBackup = JSON.parse(exportedJson);
         assert(
-          parsedBackup && typeof parsedBackup === 'object' && parsedBackup.profile && Array.isArray(parsedBackup.customShards),
-          'Exported backup JSON missing expected PersistedState shape (profile / customShards)'
+          parsedBackup && typeof parsedBackup === 'object' && parsedBackup.profile && Array.isArray(parsedBackup.studySets),
+          'Exported backup JSON missing expected PersistedState shape (profile / studySets)'
         );
         assert(!exportedJson.includes(TEST_GEMINI_KEY), 'EXPORT BACKUP .JSON leaked Gemini API key!');
         const ls = await getLocalStorageByteSize(page);
@@ -1590,7 +1771,7 @@ function getTier2Tests(mock) {
         mock.clearRequests();
         await navigateRoute(page, 'DRILL_BANK');
         await triggerQuickWord(page, 'mitigate');
-        await waitForToastMatching(page, /Saved Flashcard \+ illustration to Custom Shards/i, 4500);
+        await waitForToastMatching(page, /Saved Term \+ illustration to Study Set/i, 4500);
         assert(mock.getRequests().length === 0, 'Gemini API was called after CLEAR KEY');
         page.assertNoRuntimeErrors('F2-T2-03');
       },
@@ -1606,7 +1787,7 @@ function getTier2Tests(mock) {
         mock.setMode({ modelsStatus: 200, textStatus: 200, imageStatus: 200 });
         await navigateRoute(page, 'DRILL_BANK');
         await triggerQuickWord(page, 'ameliorate');
-        await waitForToastMatching(page, /Saved AI Flashcard/i, 4500);
+        await waitForToastMatching(page, /Saved AI Term/i, 4500);
         const badUrls = mock.getRequests().filter((r) => /[?&]key=/i.test(r.url) || r.url.includes(TEST_GEMINI_KEY));
         assert(badUrls.length === 0, `API key exposed in URL: ${JSON.stringify(badUrls.map((u) => u.url))}`);
         page.assertNoRuntimeErrors('F2-T2-04');
@@ -1641,7 +1822,7 @@ function getTier2Tests(mock) {
         await navigateRoute(page, 'DRILL_BANK');
         await page.withAllowedNetwork404(async () => {
           await triggerQuickWord(page, 'lucid');
-          await waitForToastMatching(page, /Saved AI Flashcard/i, 4500);
+          await waitForToastMatching(page, /Saved AI Term/i, 4500);
         });
         const textPosts = mock.getRequests().filter((r) => r.method === 'POST' && !r.isImageRequest);
         assert(textPosts.length >= 2, `Expected >= 2 text model attempts for 404 fallback, got ${textPosts.length}`);
@@ -1662,11 +1843,11 @@ function getTier2Tests(mock) {
           await triggerQuickWord(page, 'tenacious');
           return page.waitFor(
             async () => {
-              const ls = await getLocalStorageState(page);
-              const hit = (ls?.customShards || []).find((s) => s.front === 'tenacious');
-              return hit && hit.backMeaning.length > 0 && hit.imageId ? hit : null;
+              const terms = await getSavedTermsFromLs(page, 'Saved From Practice');
+              const hit = terms.find((t) => t.term === 'tenacious');
+              return hit && hit.definition.length > 0 && hit.imageId ? hit : null;
             },
-            { timeoutMs: 6000, intervalMs: 80, label: 'procedural fallback tenacious shard persisted' }
+            { timeoutMs: 6000, intervalMs: 80, label: 'procedural fallback tenacious term persisted' }
           );
         });
         assert(saved && saved.imageId, 'Procedural fallback illustration was not saved cleanly');
@@ -1687,13 +1868,13 @@ function getTier2Tests(mock) {
         await triggerQuickWord(page, 'pragmatic');
         const saved = await page.waitFor(
           async () => {
-            const ls = await getLocalStorageState(page);
-            const hit = (ls?.customShards || []).find((s) => s.front === 'pragmatic');
-            return hit && hit.backMeaning.includes('pragmatic') ? hit : null;
+            const terms = await getSavedTermsFromLs(page, 'Saved From Practice');
+            const hit = terms.find((t) => t.term === 'pragmatic');
+            return hit && hit.definition.includes('pragmatic') ? hit : null;
           },
-          { timeoutMs: 6000, intervalMs: 80, label: 'fenced pragmatic shard persisted' }
+          { timeoutMs: 6000, intervalMs: 80, label: 'fenced pragmatic term persisted' }
         );
-        assert(saved, 'Fenced JSON failed to parse into shard');
+        assert(saved, 'Fenced JSON failed to parse into study term');
         mock.setMode({ textFormat: 'raw' });
         page.assertNoRuntimeErrors('F3-T2-03');
       },
@@ -1701,18 +1882,18 @@ function getTier2Tests(mock) {
     {
       id: 'F3-T2-04',
       feature: 'R3',
-      title: 'Fatal Gemini 401/429 text failure surfaces non-blocking error toast without corrupting customShards',
+      title: 'Fatal Gemini 401/429 text failure surfaces non-blocking error toast without corrupting studySets',
       async run({ page }) {
         await page.setViewport(1440, 900, false);
-        const beforeCount = (await getLocalStorageState(page))?.customShards?.length ?? 0;
+        const beforeCount = (await getSavedTermsFromLs(page, 'Saved From Practice')).length;
         mock.setMode({ textStatus: 429, imageStatus: 429 });
         await navigateRoute(page, 'DRILL_BANK');
         await page.withAllowedNetwork404(async () => {
           await triggerQuickWord(page, 'erroneous');
-          await waitForToastMatching(page, /Failed|Quota|Error|429/i, 4500);
+          await waitForToastMatching(page, /Study Term Lookup Failed|Failed|Quota|Error|429/i, 4500);
         });
-        const afterCount = (await getLocalStorageState(page))?.customShards?.length ?? 0;
-        assert(afterCount === beforeCount, `Fatal error mutated customShards (${beforeCount} -> ${afterCount})`);
+        const afterCount = (await getSavedTermsFromLs(page, 'Saved From Practice')).length;
+        assert(afterCount === beforeCount, `Fatal error mutated studySets (${beforeCount} -> ${afterCount})`);
         mock.setMode({ textStatus: 200, imageStatus: 200 });
         page.assertNoRuntimeErrors('F3-T2-04');
       },
@@ -2044,15 +2225,18 @@ function getTier2Tests(mock) {
           /[àáảãạăắằẳẵặâấầẩẫậđèéẻẽẹêếềểễệìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữựỳýỷỹỵ]/i.test(mainText);
         assert(hasVietnameseRationale, 'ChoiceBreakdown missing Vietnamese meaning/rationale text');
 
-        await navigateRoute(page, 'MEMORY_SHARDS');
-        await launchActiveRecallMode(page, 'FLASHCARDS', 'MATH_FORMULA');
-        await sleep(160);
-        await page.pressKey(' ', 'Space');
+        await createStudySetViaUi(page, 'KaTeX Math Set', 'Algebraic formulas');
+        await addTermViaUi(page, 'KaTeX Math Set', {
+          term: 'Quadratic Formula',
+          definition: '$x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}$',
+          includeImage: false,
+        });
+        await launchActiveRecallMode(page, 'WRITE', 'KaTeX Math Set');
         await sleep(180);
         const katex = await measureKatexContrast(page);
         assert(
           katex.count > 0 && katex.minRatio >= 4.5,
-          `KaTeX formulas missing or contrast < 4.5:1 on MATH_FORMULA flashcard: ${JSON.stringify(katex)}`
+          `KaTeX formulas missing or contrast < 4.5:1 on Study Set Write mode: ${JSON.stringify(katex)}`
         );
         page.assertNoRuntimeErrors('F6-T2-03');
       },
@@ -2060,12 +2244,13 @@ function getTier2Tests(mock) {
     {
       id: 'F6-T2-04',
       feature: 'R6',
-      title: 'HUD, navigation, and new feature buttons remain 100% English across routes',
+      title: 'HUD, navigation, and Study Sets remain 100% English with zero Flashcard/Shard/SM-2 wording across routes',
       async run({ page, appUrl }) {
         await page.setViewport(1440, 900, false);
         await page.resetState(appUrl);
         for (const r of ROUTE_ORDER) {
           await navigateRoute(page, r);
+          await assertNoStaleStudyWording(page, r);
           const navAndButtons = await page.evalJs(`(() => {
             const labels = [
               ...document.querySelectorAll('nav[aria-label="Primary game menu"] button, header.spatial-glass button, main h1')
@@ -2081,7 +2266,7 @@ function getTier2Tests(mock) {
     {
       id: 'F6-T2-05',
       feature: 'R6',
-      title: 'Long custom word & Vietnamese definition wrap cleanly inside 390x844 MemoryShards card',
+      title: 'Long custom word & Vietnamese definition wrap cleanly inside 390x844 Study Set Detail card',
       async run({ page }) {
         await page.setViewport(390, 844, true);
         await seedGeminiKeyFast(page);
@@ -2090,20 +2275,496 @@ function getTier2Tests(mock) {
           imageStatus: 429,
           textPayload: {
             backMeaning: '(adj.) mang tính phân tán và không thể dự đoán trước trong các văn bản học thuật dài dòng',
-            synonyms: 'incomprehensible, labyrinthine, convoluted',
+            plainEnglish: 'Impossible to understand or follow clearly.',
+            synonyms: 'unclear, confusing, complex',
             example: 'The uncharacteristically convoluted explanation puzzled every reader in the hall.',
           },
         });
         await navigateRoute(page, 'DRILL_BANK');
         await page.withAllowedNetwork404(async () => {
           await triggerQuickWord(page, 'incomprehensibility');
-          await waitForToastMatching(page, /Saved AI Flashcard/i, 4500);
+          await waitForToastMatching(page, /Saved AI Term/i, 4500);
         });
-        await openCustomShardsList(page);
+        await openStudySetTermList(page, 'Saved From Practice');
         const overflow = await page.evalJs(`document.documentElement.scrollWidth > window.innerWidth + 1`);
-        assert(!overflow, 'Long custom shard caused horizontal overflow at 390x844');
+        assert(!overflow, 'Long custom term caused horizontal overflow at 390x844');
         mock.setMode({ textPayload: null, imageStatus: 200 });
         page.assertNoRuntimeErrors('F6-T2-05');
+      },
+    },
+
+    // --- R2/R4/R6 Study Sets Small-Set, Test SIZE Sync & Multi-Viewport UI/UX (4) ---
+    {
+      id: 'F7-T2-01',
+      feature: 'R4',
+      title: 'Small-set (2 & 3 terms) Learn & Test MCQ choice counts stay bounded (2/3 choices, never external) and complete',
+      async run({ page, appUrl }) {
+        await page.setViewport(1440, 900, false);
+        await page.resetState(appUrl);
+        await createStudySetViaUi(page, 'Scale Set');
+        await bulkImportTermsViaUi(
+          page,
+          'Scale Set',
+          'ephemeral - lasting a short time\nmitigate - make less severe',
+          { format: 'AUTO', includeImages: false }
+        );
+
+        // 2-term Learn MCQ check
+        await launchActiveRecallMode(page, 'LEARN', 'Scale Set');
+        const learn2Choices = await page.evalJs(`(() => {
+          const btns = [...document.querySelectorAll('main button[data-recall-choice]')];
+          return btns.map((b) => (b.innerText || '').trim());
+        })()`);
+        assert(
+          learn2Choices.length === 2,
+          `Expected exactly 2 MCQ choices for 2-term Learn, got ${learn2Choices.length}: ${JSON.stringify(learn2Choices)}`
+        );
+        assert(
+          learn2Choices.every((t) => /lasting a short time|make less severe|ephemeral|mitigate/i.test(t)),
+          `2-term Learn pulled external choice outside set: ${JSON.stringify(learn2Choices)}`
+        );
+        const learn2 = await playLearnSession(page, { setTitle: 'Scale Set' });
+        assert(learn2.sawSummary, '2-term Learn did not complete cleanly');
+
+        // 2-term Test MCQ-only check
+        await launchActiveRecallMode(page, 'TEST', 'Scale Set');
+        await page.evalJs(`(() => {
+          const typesLabel = [...document.querySelectorAll('main span')].find(
+            (s) => (s.innerText || '').trim() === 'TYPES:'
+          );
+          const group = typesLabel?.parentElement;
+          const tf = [...(group?.querySelectorAll('button') || [])].find((b) =>
+            /^TRUE\\/FALSE$/i.test((b.innerText || '').trim())
+          );
+          if (tf && tf.getAttribute('aria-pressed') === 'true') tf.click();
+        })()`);
+        await sleep(80);
+        await page.evalJs(`(() => {
+          const typesLabel = [...document.querySelectorAll('main span')].find(
+            (s) => (s.innerText || '').trim() === 'TYPES:'
+          );
+          const group = typesLabel?.parentElement;
+          const wr = [...(group?.querySelectorAll('button') || [])].find((b) =>
+            /^WRITE$/i.test((b.innerText || '').trim())
+          );
+          if (wr && wr.getAttribute('aria-pressed') === 'true') wr.click();
+        })()`);
+        await sleep(120);
+        const test2Stats = await page.evalJs(`(() => {
+          const forms = [...document.querySelectorAll('main form section')].filter((d) =>
+            d.querySelectorAll('button[data-test-choice]').length > 0
+          );
+          return forms.map((f) => ({
+            count: f.querySelectorAll('button[data-test-choice]').length,
+            texts: [...f.querySelectorAll('button[data-test-choice]')].map((b) => (b.innerText || '').trim()),
+          }));
+        })()`);
+        assert(test2Stats.length === 2, `Expected 2 MCQ questions in 2-term Test, got ${test2Stats.length}`);
+        for (const q of test2Stats) {
+          assert(q.count === 2, `Expected 2 MCQ choices in 2-term Test, got ${q.count}`);
+          assert(
+            q.texts.every((t) => /lasting a short time|make less severe|ephemeral|mitigate/i.test(t)),
+            `2-term Test pulled external option: ${JSON.stringify(q.texts)}`
+          );
+        }
+        await page.evalJs(`(() => {
+          const forms = [...document.querySelectorAll('main form section')].filter((d) =>
+            d.querySelectorAll('button[data-test-choice]').length > 0
+          );
+          for (const f of forms) {
+            f.querySelector('button[data-test-choice]')?.click();
+          }
+        })()`);
+        await page.clickByText(/^SUBMIT TEST/i, { containerSelector: 'main', tag: 'button', timeoutMs: 1800 });
+        await sleep(140);
+        assert(
+          /TEST SCORE/i.test(await page.evalJs(`document.querySelector('main')?.innerText || ''`)),
+          '2-term Test did not complete'
+        );
+
+        // Add 3rd term and check 3-choice scaling in Learn & Test
+        await addTermViaUi(page, 'Scale Set', {
+          term: 'lucid',
+          definition: 'clear and easy to understand',
+          includeImage: false,
+        });
+        await launchActiveRecallMode(page, 'LEARN', 'Scale Set');
+        const learn3Count = await page.evalJs(`document.querySelectorAll('main button[data-recall-choice]').length`);
+        assert(learn3Count === 3, `Expected 3 MCQ choices for 3-term Learn, got ${learn3Count}`);
+
+        await launchActiveRecallMode(page, 'TEST', 'Scale Set');
+        await page.evalJs(`(() => {
+          const typesLabel = [...document.querySelectorAll('main span')].find(
+            (s) => (s.innerText || '').trim() === 'TYPES:'
+          );
+          const group = typesLabel?.parentElement;
+          const tf = [...(group?.querySelectorAll('button') || [])].find((b) =>
+            /^TRUE\\/FALSE$/i.test((b.innerText || '').trim())
+          );
+          if (tf && tf.getAttribute('aria-pressed') === 'true') tf.click();
+        })()`);
+        await sleep(80);
+        await page.evalJs(`(() => {
+          const typesLabel = [...document.querySelectorAll('main span')].find(
+            (s) => (s.innerText || '').trim() === 'TYPES:'
+          );
+          const group = typesLabel?.parentElement;
+          const wr = [...(group?.querySelectorAll('button') || [])].find((b) =>
+            /^WRITE$/i.test((b.innerText || '').trim())
+          );
+          if (wr && wr.getAttribute('aria-pressed') === 'true') wr.click();
+        })()`);
+        await sleep(120);
+        const test3Counts = await page.evalJs(`(() => {
+          const forms = [...document.querySelectorAll('main form section')].filter((d) =>
+            d.querySelectorAll('button[data-test-choice]').length > 0
+          );
+          return forms.map((f) => f.querySelectorAll('button[data-test-choice]').length);
+        })()`);
+        assert(
+          test3Counts.length === 3 && test3Counts.every((c) => c === 3),
+          `Expected 3 MCQ questions with 3 choices each in 3-term Test, got ${JSON.stringify(test3Counts)}`
+        );
+        page.assertNoRuntimeErrors('F7-T2-01');
+      },
+    },
+    {
+      id: 'F7-T2-02',
+      feature: 'R1',
+      title: 'TestMode SIZE sync (10 / 20 / ALL) updates question count and preserves manual COUNT on star toggle',
+      async run({ page, appUrl }) {
+        await page.setViewport(1440, 900, false);
+        await page.resetState(appUrl);
+        await createStudySetViaUi(page, 'Size Sync Set');
+        const rows = Array.from({ length: 12 }, (_, i) => {
+          const n = String(i + 1).padStart(2, '0');
+          return `word${n} - meaning_${n}`;
+        }).join('\n');
+        await bulkImportTermsViaUi(page, 'Size Sync Set', rows, { format: 'AUTO', includeImages: false });
+
+        const readTestCountState = () =>
+          page.evalJs(`(() => {
+            const countLabel = [...document.querySelectorAll('main span')].find(
+              (s) => (s.innerText || '').trim() === 'COUNT:'
+            );
+            const group = countLabel?.parentElement;
+            const countBtns = group
+              ? [...group.querySelectorAll('button')].map((b) => ({
+                  label: (b.innerText || '').trim().toUpperCase(),
+                  pressed: b.getAttribute('aria-pressed'),
+                }))
+              : [];
+            const txt = document.querySelector('main')?.innerText || '';
+            const m = txt.match(/0\\s*\\/\\s*(\\d+)\\s*ANSWERED/i);
+            const qHeaders = txt.match(/Q\\d{2}\\s*\\/\\//g) || [];
+            return { countBtns, answeredDenominator: m ? Number(m[1]) : 0, qHeaderCount: qHeaders.length };
+          })()`);
+
+        // Default SESSION SIZE = 10
+        await launchActiveRecallMode(page, 'TEST', 'Size Sync Set', { sessionSize: '10' });
+        let st = await readTestCountState();
+        assert(
+          st.countBtns.find((b) => b.label === '10')?.pressed === 'true' && st.qHeaderCount === 10,
+          `SIZE=10 did not sync TestMode to 10 questions: ${JSON.stringify(st)}`
+        );
+
+        // Exit and switch SESSION SIZE = ALL
+        await page.clickByText(/BACK TO STUDY SET/i, { containerSelector: 'main', tag: 'button', timeoutMs: 1800 });
+        await sleep(120);
+        await launchActiveRecallMode(page, 'TEST', 'Size Sync Set', { sessionSize: 'ALL' });
+        st = await readTestCountState();
+        assert(
+          st.countBtns.find((b) => b.label === 'ALL')?.pressed === 'true' && st.qHeaderCount === 12,
+          `SIZE=ALL did not sync TestMode to 12 questions: ${JSON.stringify(st)}`
+        );
+
+        // Exit and switch SESSION SIZE = 20 (capped at pool length 12, COUNT: 20 active)
+        await page.clickByText(/BACK TO STUDY SET/i, { containerSelector: 'main', tag: 'button', timeoutMs: 1800 });
+        await sleep(120);
+        await launchActiveRecallMode(page, 'TEST', 'Size Sync Set', { sessionSize: '20' });
+        st = await readTestCountState();
+        assert(
+          st.countBtns.find((b) => b.label === '20')?.pressed === 'true' && st.qHeaderCount === 12,
+          `SIZE=20 did not sync TestMode to 20 (12 pool): ${JSON.stringify(st)}`
+        );
+
+        // Click manual COUNT: 5 inside COUNT: group, then star Q01 and verify COUNT stays 5
+        await page.evalJs(`(() => {
+          const countLabel = [...document.querySelectorAll('main span')].find(
+            (s) => (s.innerText || '').trim() === 'COUNT:'
+          );
+          const btn5 = [...(countLabel?.parentElement?.querySelectorAll('button') || [])].find(
+            (b) => (b.innerText || '').trim() === '5'
+          );
+          if (!btn5) throw new Error('COUNT: 5 button not found');
+          btn5.click();
+        })()`);
+        await sleep(120);
+        st = await readTestCountState();
+        assert(
+          st.countBtns.find((b) => b.label === '5')?.pressed === 'true' && st.qHeaderCount === 5,
+          `Manual COUNT: 5 failed: ${JSON.stringify(st)}`
+        );
+
+        await page.evalJs(`(() => {
+          const starBtn = document.querySelector('main button[aria-label^="Star "], main button[aria-label^="Unstar "]');
+          if (!starBtn) throw new Error('Question Star button not found in TestMode');
+          starBtn.click();
+        })()`);
+        await sleep(140);
+        st = await readTestCountState();
+        assert(
+          st.countBtns.find((b) => b.label === '5')?.pressed === 'true' && st.qHeaderCount === 5,
+          `Starring term clobbered manual COUNT: 5 selection: ${JSON.stringify(st)}`
+        );
+        page.assertNoRuntimeErrors('F7-T2-02');
+      },
+    },
+    {
+      id: 'F7-T2-03',
+      feature: 'R2',
+      title: 'Study Set Detail UX: no sparkle emoji, no duplicate Plain English, Escape panel close, Search Clear X, and edit label/id wiring',
+      async run({ page, appUrl }) {
+        await page.setViewport(1440, 900, false);
+        await page.resetState(appUrl);
+        await createStudySetViaUi(page, 'Detail UX Set');
+
+        // Verify AUTO-ENRICH has no ✨ emoji and Escape closes Add Term & Bulk Import
+        await openStudySetDetail(page, 'Detail UX Set');
+        await page.clickByText(/\+\s*ADD TERM/i, { containerSelector: 'main', tag: 'button', timeoutMs: 1800 });
+        await page.waitFor(() => page.evalJs(`Boolean(document.querySelector('#add-term-word'))`), {
+          timeoutMs: 1800,
+          label: 'Add Term open',
+        });
+        const autoEnrichTxt = await page.evalJs(`(() => {
+          const b = [...document.querySelectorAll('main button')].find((el) => /AUTO-ENRICH/i.test(el.innerText || ''));
+          return b ? b.innerText : '';
+        })()`);
+        assert(
+          /AUTO-ENRICH/i.test(autoEnrichTxt) && !autoEnrichTxt.includes('✨'),
+          `AUTO-ENRICH button still contains sparkle emoji or missing: "${autoEnrichTxt}"`
+        );
+        await page.pressKey('Escape', 'Escape');
+        await page.waitFor(
+          () => page.evalJs(`!document.querySelector('#add-term-word')`),
+          { timeoutMs: 2500, label: 'Escape closed Add Term panel' }
+        );
+
+        await page.clickByText(/BULK IMPORT/i, { containerSelector: 'main', tag: 'button', timeoutMs: 1800 });
+        await page.waitFor(
+          () => page.evalJs(`Boolean(document.querySelector('textarea[aria-label="Bulk import study terms"]'))`),
+          { timeoutMs: 1800, label: 'Bulk Import open' }
+        );
+        await page.pressKey('Escape', 'Escape');
+        await page.waitFor(
+          () => page.evalJs(`!document.querySelector('textarea[aria-label="Bulk import study terms"]')`),
+          { timeoutMs: 2500, label: 'Escape closed Bulk Import panel' }
+        );
+
+        // Duplicate Plain English suppression vs distinct Plain English display
+        await addTermViaUi(page, 'Detail UX Set', {
+          term: 'laconic',
+          definition: 'using very few words',
+          plainEnglish: 'using very few words',
+          includeImage: false,
+        });
+        await addTermViaUi(page, 'Detail UX Set', {
+          term: 'ephemeral',
+          definition: 'ngắn ngủi, chóng tàn',
+          plainEnglish: 'lasting for a short time',
+          includeImage: false,
+        });
+
+        const plainCheck = await page.evalJs(`(() => {
+          const txt = document.querySelector('main')?.innerText || '';
+          const matches = txt.match(/Plain English:/g) || [];
+          return { count: matches.length, hasDistinct: txt.includes('lasting for a short time') };
+        })()`);
+        assert(
+          plainCheck.count === 1 && plainCheck.hasDistinct,
+          `Expected 1 distinct Plain English label (duplicate suppressed), got: ${JSON.stringify(plainCheck)}`
+        );
+
+        // Search Clear X button >= 44x44
+        await page.fillSelector('input[aria-label="Search terms in this set"]', 'laconic', { timeoutMs: 1800 });
+        await sleep(120);
+        assert(
+          /TERMS IN THIS SET \(1\)/i.test(await page.evalJs(`document.querySelector('main')?.innerText || ''`)),
+          'Term search did not filter to 1 result'
+        );
+        const clearDim = await page.evalJs(`(() => {
+          const b = document.querySelector('button[aria-label="Clear term search"]');
+          if (!b) return null;
+          const r = b.getBoundingClientRect();
+          return { w: r.width, h: r.height };
+        })()`);
+        assert(
+          clearDim && clearDim.w >= 44 && clearDim.h >= 44,
+          `Clear term search button missing or < 44x44: ${JSON.stringify(clearDim)}`
+        );
+        await page.clickSelector('button[aria-label="Clear term search"]', { timeoutMs: 1800 });
+        await sleep(120);
+        assert(
+          /TERMS IN THIS SET \(2\)/i.test(await page.evalJs(`document.querySelector('main')?.innerText || ''`)),
+          'Clear term search button did not restore all 2 terms'
+        );
+
+        // Inline edit label htmlFor/id wiring + preserved aria-labels
+        await page.clickSelector('button[aria-label="Edit ephemeral"]', { timeoutMs: 1800 });
+        await sleep(120);
+        const editWiring = await page.evalJs(`(() => {
+          const ariaList = ['Edit term', 'Edit definition', 'Edit plain English', 'Edit synonyms', 'Edit example'];
+          return ariaList.map((al) => {
+            const inp = document.querySelector('input[aria-label="' + al + '"]');
+            const id = inp?.id || '';
+            const lbl = id ? document.querySelector('label[for="' + id + '"]') : null;
+            return { al, hasInput: Boolean(inp), hasId: Boolean(id), hasLabel: Boolean(lbl) };
+          });
+        })()`);
+        assert(
+          editWiring.every((x) => x.hasInput && x.hasId && x.hasLabel),
+          `Inline edit htmlFor/id wiring incomplete: ${JSON.stringify(editWiring)}`
+        );
+        page.assertNoRuntimeErrors('F7-T2-03');
+      },
+    },
+    {
+      id: 'F7-T2-04',
+      feature: 'R6',
+      title: 'Multi-viewport (390px, 768px, 1440px) Study Sets UI/UX: zero overflow, Match wrapping, >=44px targets & >=8px gap',
+      async run({ page, appUrl }) {
+        await page.setViewport(1440, 900, false);
+        await page.resetState(appUrl);
+        await createStudySetViaUi(page, 'Responsive Audit Set', 'Mobile, tablet & desktop audit');
+        await bulkImportTermsViaUi(
+          page,
+          'Responsive Audit Set',
+          [
+            'ubiquitous - present everywhere',
+            'ephemeral - short-lived',
+            'antidisestablishmentarianism - opposition to disestablishment of a state church',
+          ].join('\n'),
+          { format: 'AUTO', includeImages: false }
+        );
+        await addTermViaUi(page, 'Responsive Audit Set', {
+          term: '$a^2 + b^2 = c^2$',
+          definition: 'Pythagorean theorem for right triangles',
+          plainEnglish: 'Hypotenuse squared equals sum of squared legs',
+          includeImage: false,
+        });
+
+        const checkLayout = async (vpLabel, screenLabel, extraCheckFn) => {
+          await sleep(160);
+          await assertNoStaleStudyWording(page, `${vpLabel}:${screenLabel}`);
+          const res = await page.evalJs(`(() => {
+            const overflow = document.documentElement.scrollWidth > window.innerWidth + 1;
+            const sw = document.documentElement.scrollWidth;
+            const iw = window.innerWidth;
+            return { overflow, sw, iw };
+          })()`);
+          assert(
+            !res.overflow,
+            `Horizontal overflow on ${vpLabel} ${screenLabel}: scrollWidth=${res.sw} > innerWidth=${res.iw}`
+          );
+          if (extraCheckFn) await extraCheckFn();
+          page.assertNoRuntimeErrors(`${vpLabel}:${screenLabel}`);
+        };
+
+        for (const [w, h, mobile, vpLabel] of [
+          [390, 844, true, '390px'],
+          [768, 1024, true, '768px'],
+          [1440, 900, false, '1440px'],
+        ]) {
+          await page.setViewport(w, h, mobile);
+          page.assertNoRuntimeErrors('F7-T2-04:setup');
+          page.clearErrors();
+
+          // 1. Library + Create Set open
+          await navigateRoute(page, 'MEMORY_SHARDS');
+          await checkLayout(vpLabel, 'Library');
+          await page.clickByText(/\+\s*CREATE SET/i, { containerSelector: 'main', tag: 'button', timeoutMs: 1800 });
+          await checkLayout(vpLabel, 'Library+CreateSet');
+          await page.clickByText(/^CANCEL$/i, { containerSelector: 'main', tag: 'button', timeoutMs: 1800 });
+
+          // 2. Detail + Term Cards (check >=44px action buttons and >=8px gap) + Add Term + Bulk Import
+          await openStudySetDetail(page, 'Responsive Audit Set');
+          await checkLayout(vpLabel, 'DetailView', async () => {
+            const metrics = await page.evalJs(`(() => {
+              const pron = document.querySelector('main button[aria-label="Pronounce ubiquitous"]');
+              const bar = pron?.parentElement;
+              const btns = bar ? [...bar.querySelectorAll('button')] : [];
+              const rects = btns.map((b) => b.getBoundingClientRect());
+              const minW = rects.length ? Math.min(...rects.map((r) => r.width)) : 0;
+              const minH = rects.length ? Math.min(...rects.map((r) => r.height)) : 0;
+              let minGap = 999;
+              for (let i = 0; i < rects.length - 1; i++) {
+                const sameRow = Math.abs(rects[i].top - rects[i + 1].top) < 8;
+                if (sameRow) {
+                  minGap = Math.min(minGap, rects[i + 1].left - rects[i].right);
+                }
+              }
+              return { count: rects.length, minW, minH, minGap };
+            })()`);
+            assert(
+              metrics.count === 4 && metrics.minW >= 44 && metrics.minH >= 44 && metrics.minGap >= 7.5,
+              `Term Card action bar ergonomics failed at ${vpLabel}: ${JSON.stringify(metrics)}`
+            );
+          });
+
+          await page.clickByText(/\+\s*ADD TERM/i, { containerSelector: 'main', tag: 'button', timeoutMs: 1800 });
+          await page.waitFor(() => page.evalJs(`Boolean(document.querySelector('#add-term-word'))`), {
+            timeoutMs: 1800,
+            label: 'Add Term mounted',
+          });
+          await checkLayout(vpLabel, 'Detail+AddTerm');
+          await page.pressKey('Escape', 'Escape');
+          await page.waitFor(() => page.evalJs(`!document.querySelector('#add-term-word')`), {
+            timeoutMs: 2500,
+            label: 'Add Term closed',
+          });
+
+          await page.clickByText(/BULK IMPORT/i, { containerSelector: 'main', tag: 'button', timeoutMs: 1800 });
+          await page.fillSelector('textarea[aria-label="Bulk import study terms"]', 'laconic - brief', {
+            timeoutMs: 1800,
+          });
+          await checkLayout(vpLabel, 'Detail+BulkImport');
+          await page.pressKey('Escape', 'Escape');
+          await page.waitFor(
+            () => page.evalJs(`!document.querySelector('textarea[aria-label="Bulk import study terms"]')`),
+            { timeoutMs: 2500, label: 'Bulk Import closed' }
+          );
+
+          // 3. All 4 Active Recall modes
+          await launchActiveRecallMode(page, 'LEARN', 'Responsive Audit Set');
+          await checkLayout(vpLabel, 'Learn');
+
+          await launchActiveRecallMode(page, 'MATCH', 'Responsive Audit Set');
+          await checkLayout(vpLabel, 'Match', async () => {
+            const tileClip = await page.evalJs(`(() => {
+              const tiles = [...document.querySelectorAll('main button[data-match-tile]')];
+              const longTile = tiles.find((t) => /antidisestablishmentarianism/i.test(t.innerText || ''));
+              if (!longTile) return { found: false };
+              const p = longTile.querySelector('p') || longTile;
+              return {
+                found: true,
+                scrollW: p.scrollWidth,
+                clientW: p.clientWidth,
+                tileScrollW: longTile.scrollWidth,
+                tileClientW: longTile.clientWidth,
+              };
+            })()`);
+            assert(
+              tileClip.found && tileClip.scrollW <= tileClip.clientW + 2 && tileClip.tileScrollW <= tileClip.tileClientW + 2,
+              `Match tile clipped long word at ${vpLabel}: ${JSON.stringify(tileClip)}`
+            );
+          });
+
+          await launchActiveRecallMode(page, 'WRITE', 'Responsive Audit Set');
+          await checkLayout(vpLabel, 'Write');
+
+          await launchActiveRecallMode(page, 'TEST', 'Responsive Audit Set');
+          await checkLayout(vpLabel, 'Test');
+        }
       },
     },
   ];
@@ -2118,7 +2779,7 @@ function getTier3Tests(mock) {
     {
       id: 'F-T3-01',
       feature: 'PAIRWISE',
-      title: 'Floating Desmos open + dragged aside while answering Math question & saving term via + SAVE SHARD',
+      title: 'Floating Desmos open + dragged aside while answering Math question & saving term via + SAVE TERM',
       async run({ page, appUrl }) {
         await page.setViewport(1440, 900, false);
         await page.resetState(appUrl);
@@ -2145,20 +2806,20 @@ function getTier3Tests(mock) {
 
         const sel = await selectTextInElement(page, 'main .max-w-prose', { minChars: 4, maxChars: 12 });
         assert(sel.ok, `Math prompt selection failed: ${sel.reason}`);
-        await waitForSaveShardButton(page);
-        await clickSaveShardButton(page);
-        await waitForToastMatching(page, /Saved AI Flashcard/i, 4500);
+        await waitForSaveTermButton(page);
+        await clickSaveTermButton(page);
+        await waitForToastMatching(page, /Saved AI Term/i, 4500);
 
         await answerCurrentDrillQuestion(page, { wantCorrect: true });
         const dAfter = await probeDesmosWindow(page);
-        assert(dAfter.open, 'Desmos closed while solving Math question & saving shard');
+        assert(dAfter.open, 'Desmos closed while solving Math question & saving term');
         page.assertNoRuntimeErrors('F-T3-01');
       },
     },
     {
       id: 'F-T3-02',
       feature: 'PAIRWISE',
-      title: 'Shuffled DrillBank + + SAVE SHARD from shuffled question -> verified in [05] SHARDS Active Recall Learn',
+      title: 'Shuffled DrillBank + + SAVE TERM from shuffled question -> verified in [05] STUDY SETS Learn',
       async run({ page, appUrl }) {
         await page.setViewport(1440, 900, false);
         await page.resetState(appUrl);
@@ -2174,20 +2835,20 @@ function getTier3Tests(mock) {
           'main .max-w-prose',
         ]);
         assert(sel.ok, `Shuffled DrillBank selection failed: ${sel.reason}`);
-        await waitForSaveShardButton(page);
-        await clickSaveShardButton(page);
-        await waitForToastMatching(page, /Saved AI Flashcard/i, 4500);
+        await waitForSaveTermButton(page);
+        await clickSaveTermButton(page);
+        await waitForToastMatching(page, /Saved AI Term/i, 4500);
 
-        await launchActiveRecallMode(page, 'LEARN', 'CUSTOM');
+        await launchActiveRecallMode(page, 'LEARN', 'Saved From Practice');
         const body = await page.evalJs(`document.querySelector('main')?.innerText || ''`);
-        assert(body.length > 40, 'Active Recall Learn failed with newly saved AI shard');
+        assert(body.length > 40, 'Active Recall Learn failed with newly saved AI term');
         page.assertNoRuntimeErrors('F-T3-02');
       },
     },
     {
       id: 'F-T3-03',
       feature: 'PAIRWISE',
-      title: 'Vault Gemini key + ExamRunner + SAVE SHARD -> reload persistence + Backup JSON excludes key',
+      title: 'Vault Gemini key + ExamRunner + SAVE TERM -> reload persistence + Backup JSON excludes key',
       async run({ page, appUrl }) {
         await page.setViewport(1440, 900, false);
         await page.resetState(appUrl);
@@ -2198,17 +2859,17 @@ function getTier3Tests(mock) {
           'section[aria-label="Reading passage"] div[class*="leading-"]',
         ]);
         assert(sel.ok, `ExamRunner selection failed: ${sel.reason}`);
-        await waitForSaveShardButton(page);
-        await clickSaveShardButton(page);
-        await waitForToastMatching(page, /Saved AI Flashcard/i, 4500);
+        await waitForSaveTermButton(page);
+        await clickSaveTermButton(page);
+        await waitForToastMatching(page, /Saved AI Term/i, 4500);
 
         await page.reload();
         const lsBytes = await getLocalStorageByteSize(page);
         assert(lsBytes.hasGeminiKey && !lsBytes.geminiKeyInAppState, 'Key isolation broken after reload');
 
-        const ls = await getLocalStorageState(page);
-        const saved = (ls?.customShards || []).find((s) => s.front.toLowerCase() === sel.selectedText.toLowerCase());
-        assert(saved && saved.imageId, 'ExamRunner AI shard or imageId missing after reload');
+        const terms = await getSavedTermsFromLs(page, 'Saved From Practice');
+        const saved = terms.find((t) => t.term.toLowerCase() === sel.selectedText.toLowerCase());
+        assert(saved && saved.imageId, 'ExamRunner AI term or imageId missing after reload');
         page.assertNoRuntimeErrors('F-T3-03');
       },
     },
@@ -2223,7 +2884,7 @@ function getTier3Tests(mock) {
         await navigateRoute(page, 'DRILL_BANK');
 
         await triggerQuickWord(page, 'ubiquitous');
-        await waitForToastMatching(page, /Saved AI Flashcard/i, 4500);
+        await waitForToastMatching(page, /Saved AI Term/i, 4500);
 
         await openDesmos(page, 'main');
         await page.evalJs(`(() => {
@@ -2256,7 +2917,7 @@ function getTier3Tests(mock) {
         mock.setMode({ textStatus: 200, imageStatus: 429 });
         await page.withAllowedNetwork404(async () => {
           await triggerQuickWord(page, 'bolster');
-          await waitForToastMatching(page, /Saved AI Flashcard/i, 4500);
+          await waitForToastMatching(page, /Saved AI Term/i, 4500);
         });
         await answerCurrentDrillQuestion(page, { wantCorrect: true });
         mock.setMode({ imageStatus: 200 });
@@ -2294,7 +2955,7 @@ function getTier4Tests(mock, screenshotsDir) {
     {
       id: 'F-T4-01',
       feature: 'WORKFLOW',
-      title: 'Desktop 1440x900 full study session: Vault key -> shuffled DrillBank saves -> Shards Flashcards & Active Recall',
+      title: 'Desktop 1440x900 full study session: Vault key -> shuffled DrillBank saves -> Study Sets & Active Recall',
       async run({ page, appUrl }) {
         await page.setViewport(1440, 900, false);
         await page.resetState(appUrl);
@@ -2311,20 +2972,20 @@ function getTier4Tests(mock, screenshotsDir) {
           'main .max-w-prose',
         ]);
         assert(sel.ok, `DrillBank selection failed: ${sel.reason}`);
-        await waitForSaveShardButton(page);
-        await clickSaveShardButton(page);
-        await waitForToastMatching(page, /Saved AI Flashcard/i, 4500);
+        await waitForSaveTermButton(page);
+        await clickSaveTermButton(page);
+        await waitForToastMatching(page, /Saved AI Term/i, 4500);
 
         await answerCurrentDrillQuestion(page, { wantCorrect: true });
-        await openCustomShardsList(page);
+        await openStudySetTermList(page, 'Saved From Practice');
         const info = await page.waitFor(
           async () => {
-            const cur = await collectCustomShardRenderInfo(page, sel.selectedText);
+            const cur = await collectStudyTermRenderInfo(page, sel.selectedText);
             return cur.hasWord && cur.loadedImgCount > 0 ? cur : null;
           },
-          { timeoutMs: 3500, label: 'F-T4-01 Custom Shards AI word & image loaded' }
+          { timeoutMs: 3500, label: 'F-T4-01 Study Set AI word & image loaded' }
         );
-        assert(info.hasWord && info.loadedImgCount > 0, 'Saved AI shard + image missing in Custom Shards');
+        assert(info.hasWord && info.loadedImgCount > 0, 'Saved AI term + image missing in Study Set Detail');
         page.assertNoRuntimeErrors('F-T4-01');
       },
     },
@@ -2355,7 +3016,7 @@ function getTier4Tests(mock, screenshotsDir) {
         })()`);
         await sleep(140);
         await triggerQuickWord(page, 'asymptote');
-        await waitForToastMatching(page, /Saved AI Flashcard/i, 4500);
+        await waitForToastMatching(page, /Saved AI Term/i, 4500);
 
         await page.evalJs(`(() => {
           const btn = [...document.querySelectorAll('button')].find((b) =>
@@ -2385,9 +3046,9 @@ function getTier4Tests(mock, screenshotsDir) {
           'section[aria-label="Reading passage"] div[class*="leading-"]',
         ]);
         assert(sel.ok, `768px ExamRunner selection failed: ${sel.reason}`);
-        await waitForSaveShardButton(page);
-        await clickSaveShardButton(page);
-        await waitForToastMatching(page, /Saved AI Flashcard/i, 4500);
+        await waitForSaveTermButton(page);
+        await clickSaveTermButton(page);
+        await waitForToastMatching(page, /Saved AI Term/i, 4500);
 
         await openDesmos(page, 'main');
         const d = await probeDesmosWindow(page);
@@ -2402,14 +3063,14 @@ function getTier4Tests(mock, screenshotsDir) {
     {
       id: 'F-T4-04',
       feature: 'WORKFLOW',
-      title: 'Mobile 390x844 on-the-go session: + QUICK WORD, Desmos S/M/L, and illustrated Custom Shards',
+      title: 'Mobile 390x844 on-the-go session: + QUICK WORD, Desmos S/M/L, and illustrated Study Set Detail',
       async run({ page, appUrl }) {
         await page.setViewport(390, 844, true);
         await page.resetState(appUrl);
         await seedGeminiKeyFast(page);
         await navigateRoute(page, 'DRILL_BANK');
         await triggerQuickWord(page, 'candor');
-        await waitForToastMatching(page, /Saved AI Flashcard/i, 4500);
+        await waitForToastMatching(page, /Saved AI Term/i, 4500);
 
         await openDesmos(page, 'main');
         const d = await probeDesmosWindow(page);
@@ -2417,15 +3078,19 @@ function getTier4Tests(mock, screenshotsDir) {
         await page.pressKey('Escape', 'Escape');
         await sleep(160);
 
-        await openCustomShardsList(page);
+        await openStudySetTermList(page, 'Saved From Practice');
         const info = await page.waitFor(
           async () => {
-            const cur = await collectCustomShardRenderInfo(page, 'candor');
+            const cur = await collectStudyTermRenderInfo(page, 'candor');
             return cur.hasWord && cur.loadedImgCount > 0 ? cur : null;
           },
-          { timeoutMs: 3500, label: 'F-T4-04 Mobile Custom Shards AI word & image loaded' }
+          { timeoutMs: 3500, label: 'F-T4-04 Mobile Study Set AI word & image loaded' }
         );
-        assert(info.hasWord && info.loadedImgCount > 0, 'Mobile Custom Shards missing saved AI word/image');
+        assert(info.hasWord && info.loadedImgCount > 0, 'Mobile Study Set missing saved AI word/image');
+        const detailOverflow = await page.evalJs(`document.documentElement.scrollWidth > window.innerWidth + 1`);
+        assert(!detailOverflow, '390px horizontal overflow in Study Set Detail view');
+        await page.clickByText(/ALL STUDY SETS/i, { containerSelector: 'main', tag: 'button', timeoutMs: 1800 });
+        await sleep(160);
         await probeTypographyAndSurface(page, { viewportWidth: 390, allowTwoRowNav: true, label: '390-workflow' });
         page.assertNoRuntimeErrors('F-T4-04');
       },
@@ -2433,13 +3098,13 @@ function getTier4Tests(mock, screenshotsDir) {
     {
       id: 'F-T4-05',
       feature: 'AUDIT_SHOTS',
-      title: 'Capture multi-viewport visual audit screenshots (Study, Vault, Shards, Desmos) at 1440/768/390px',
+      title: 'Capture multi-viewport visual audit screenshots (Study, Vault, Study Sets, Desmos) at 1440/768/390px',
       async run({ page, appUrl }) {
         await page.resetState(appUrl);
         await seedGeminiKeyFast(page);
         await navigateRoute(page, 'DRILL_BANK');
         await triggerQuickWord(page, 'lucidity');
-        await waitForToastMatching(page, /Saved AI Flashcard/i, 4500);
+        await waitForToastMatching(page, /Saved AI Term/i, 4500);
 
         const viewports = [
           { label: '1440x900', w: 1440, h: 900, mobile: false },
@@ -2459,16 +3124,16 @@ function getTier4Tests(mock, screenshotsDir) {
               },
             },
             {
-              name: 'shards-custom',
-              scrollSelector: 'select[aria-label="Browse tier"]',
+              name: 'study-set-detail',
+              scrollSelector: 'h2',
               async prepare() {
-                await openCustomShardsList(page);
+                await openStudySetTermList(page, 'Saved From Practice');
                 await page.waitFor(
                   async () => {
-                    const info = await collectCustomShardRenderInfo(page, 'lucidity');
+                    const info = await collectStudyTermRenderInfo(page, 'lucidity');
                     return info.hasWord && info.loadedImgCount > 0 ? info : null;
                   },
-                  { timeoutMs: 3500, label: 'shards-custom AI image loaded for audit screenshot' }
+                  { timeoutMs: 3500, label: 'study-set-detail AI image loaded for audit screenshot' }
                 );
               },
             },

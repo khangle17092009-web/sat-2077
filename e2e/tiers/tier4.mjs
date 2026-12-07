@@ -18,7 +18,9 @@ import {
 import {
   answerCurrentDrillQuestion,
   applyCustomUrlWallpaper,
+  bulkImportTermsViaUi,
   completeDailyHardBreachExam,
+  createStudySetViaUi,
   playLearnSession,
   playMatchSession,
   resetBackdropToProcedural,
@@ -30,7 +32,7 @@ export function getTier4Tests() {
     {
       id: 'T4-01',
       feature: 'Journey',
-      title: 'Full Desktop 1440x900 Study Loop: Command Deck -> Shards (SM-2 + Learn) -> Drill (Math KaTeX) -> Glitch Log -> Command Deck',
+      title: 'Full Desktop 1440x900 Study Loop: Command Deck -> Study Sets (Create + Bulk Import + Learn) -> Drill (Math KaTeX) -> Glitch Log -> Command Deck',
       async run({ page, appUrl }) {
         await page.setViewport(1440, 900, false);
         await page.resetState(appUrl);
@@ -44,13 +46,15 @@ export function getTier4Tests() {
         await page.fillSelector('input[aria-label="Operator codename"]', 'LUCY-77');
         await page.clickByText(/^SAVE$/i, { containerSelector: 'main', timeoutMs: 1500 });
 
-        // 2. Shards: SM-2 flip + Active Recall Learn round
-        await navigateRoute(page, 'MEMORY_SHARDS');
-        await page.clickByText(/SM-2 FLIP|STUDY DUE/i, { containerSelector: 'main', timeoutMs: 2000 });
-        await page.clickByText(/REVEAL MEMORY SHARD/i, { containerSelector: 'main', timeoutMs: 2000 });
-        await page.clickByText(/4:\s*EASY/i, { containerSelector: 'main', timeoutMs: 2000 });
-        await page.clickByText(/DECKS/i, { containerSelector: 'main', timeoutMs: 2000 });
-        await playLearnSession(page, { tier: 'FOUNDATION' });
+        // 2. Study Sets: create set, bulk import terms, complete Quizlet Learn round
+        await createStudySetViaUi(page, 'SAT Core Vocab', 'Journey set');
+        await bulkImportTermsViaUi(
+          page,
+          'SAT Core Vocab',
+          'ephemeral - short-lived\nmitigate - reduce severity\nlucid - clear and easy',
+          { format: 'AUTO', includeImages: false }
+        );
+        await playLearnSession(page, { setTitle: 'SAT Core Vocab' });
 
         // 3. Drill: Focus Mode active + MATH filter + 1 right + 1 wrong
         await navigateRoute(page, 'DRILL_BANK');
@@ -87,15 +91,21 @@ export function getTier4Tests() {
     {
       id: 'T4-02',
       feature: 'Journey',
-      title: 'iPad Portrait 768x1024 Commute Session: FX OFF -> Shards Match + Write -> Drill Focus -> Reload persistence',
+      title: 'iPad Portrait 768x1024 Commute Session: FX OFF -> Study Sets Match + Write -> Drill Focus -> Reload persistence',
       async run({ page, appUrl }) {
         await page.setViewport(768, 1024, true);
         await page.resetState(appUrl);
         await setFxState(page, false);
-        await playMatchSession(page, { tier: 'FOUNDATION' });
-        await launchActiveRecallMode(page, 'WRITE', 'FOUNDATION');
-        await page.fillSelector('main input[type="text"], main input:not([type]), main textarea', 'species', { timeoutMs: 1800 });
-        await page.clickByText(/CHECK|SUBMIT|VERIFY/i, { containerSelector: 'main', timeoutMs: 1800 });
+        await bulkImportTermsViaUi(
+          page,
+          'Saved From Practice',
+          'ephemeral - short-lived\nmitigate - make less severe\npragmatic - practical',
+          { format: 'AUTO', includeImages: false }
+        );
+        await playMatchSession(page, { setTitle: 'Saved From Practice' });
+        await launchActiveRecallMode(page, 'WRITE', 'Saved From Practice');
+        await page.fillSelector('#write-recall-input', 'ephemeral', { timeoutMs: 1800 });
+        await page.clickByText(/CHECK ANSWER/i, { containerSelector: 'main', timeoutMs: 1800 });
 
         await navigateRoute(page, 'DRILL_BANK');
         await sleep(550);
@@ -182,7 +192,7 @@ export function getTier4Tests() {
     {
       id: 'T4-05',
       feature: 'Journey',
-      title: 'Custom Content Ingestion (CSV Shards + Manual Question) -> Active Recall Test -> Drill -> Reload persistence',
+      title: 'Custom Content Ingestion (CSV Study Terms + Manual Question) -> Active Recall Test -> Drill -> Reload persistence',
       async run({ page, appUrl }) {
         await page.setViewport(1440, 900, false);
         await page.resetState(appUrl);
@@ -193,10 +203,10 @@ export function getTier4Tests() {
           { timeoutMs: 2000, label: 'INGEST tab mounted' }
         );
 
-        // Import 3 CSV shards
+        // Import 3 CSV study terms into Saved From Practice
         await page.evalJs(`(() => {
           const sel = document.querySelector('select[aria-label="Import target type"]');
-          sel.value = 'SHARDS';
+          sel.value = 'TERMS';
           sel.dispatchEvent(new Event('change', { bubbles: true }));
         })()`);
         await page.fillSelector(
@@ -212,24 +222,38 @@ export function getTier4Tests() {
         await page.fillSelector('input[placeholder="Choice B"]', 'Beta');
         await page.clickByText(/MOUNT TO DRILL BANK/i, { containerSelector: 'main', timeoutMs: 2000 });
 
-        // Complete Test mode on CUSTOM tier
-        await launchActiveRecallMode(page, 'TEST', 'CUSTOM');
+        // Complete Test mode on Saved From Practice
+        await launchActiveRecallMode(page, 'TEST', 'Saved From Practice');
         await sleep(150);
-        for (let i = 0; i < 10; i++) {
-          const done = await page.evalJs(`/\d+%/.test(document.querySelector('main')?.innerText || '') && /SCORE|REVIEW|RETRY/i.test(document.querySelector('main')?.innerText || '')`);
+        for (let i = 0; i < 8; i++) {
+          const done = await page.evalJs(`/\\d+%/.test(document.querySelector('main')?.innerText || '') && /TEST SCORE|DIAGNOSTIC REPORT|RETRY/i.test(document.querySelector('main')?.innerText || '')`);
           if (done) break;
           await page.evalJs(`(() => {
-            const sub = [...document.querySelectorAll('main button')].find((b) => /^(SUBMIT TEST|SUBMIT|FINISH|GRADE)\\b/i.test((b.innerText || '').trim()) && !b.disabled);
-            const next = [...document.querySelectorAll('main button')].find((b) => /^(NEXT|CONTINUE)\\b/i.test((b.innerText || '').trim()) && !b.disabled);
-            const ch = [...document.querySelectorAll('main button')].find((b) => {
-              const t = (b.innerText || '').trim();
-              return b.getBoundingClientRect().width > 60 && !b.disabled && !/^(BACK|EXIT|DECKS|LEARN|MATCH|WRITE|TEST|SUBMIT|FINISH|GRADE|NEXT)/i.test(t);
-            });
-            ch?.click();
-            if (next) next.click();
-            else sub?.click();
+            const inputs = [...document.querySelectorAll('main input[type="text"]')];
+            for (const inp of inputs) {
+              if (!inp.value) {
+                const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+                setter?.call(inp, 'ephemeral');
+                inp.dispatchEvent(new Event('input', { bubbles: true }));
+              }
+            }
+            const choiceGroups = new Map();
+            for (const btn of document.querySelectorAll('main button[data-test-choice]')) {
+              const card = btn.closest('div.space-y-3') || btn.parentElement;
+              if (!choiceGroups.has(card)) choiceGroups.set(card, btn);
+            }
+            for (const firstBtn of choiceGroups.values()) {
+              const anyPressed = [...(firstBtn.parentElement?.querySelectorAll('button[data-test-choice]') || [])].some(
+                (b) => b.getAttribute('aria-pressed') === 'true'
+              );
+              if (!anyPressed) firstBtn.click();
+            }
+            const sub = [...document.querySelectorAll('main button')].find((b) =>
+              /^SUBMIT TEST/i.test((b.innerText || '').trim()) && !b.disabled
+            );
+            sub?.click();
           })()`);
-          await sleep(100);
+          await sleep(140);
         }
 
         // Drill the newly created question
@@ -242,7 +266,8 @@ export function getTier4Tests() {
 
         await page.reload();
         const ls = await getLocalStorageState(page);
-        assert((ls?.customShards?.length ?? 0) >= 3, 'Imported CSV shards did not persist');
+        const defaultSet = (ls?.studySets || []).find((s) => s.id === 'set-saved-from-practice');
+        assert((defaultSet?.terms?.length ?? 0) >= 3, 'Imported CSV study terms did not persist');
         assert(ls?.customQuestions?.some((q) => q.prompt.includes(qMarker)), 'Manual question did not persist');
         page.assertNoRuntimeErrors('T4-05');
       },

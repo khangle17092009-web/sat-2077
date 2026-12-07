@@ -14,6 +14,41 @@ export function CloudUplinkTab() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [authMsg, setAuthMsg] = useState('');
+  const [isAuthBusy, setIsAuthBusy] = useState(false);
+
+  const isSyncing = cloudStatus === 'SYNCING';
+
+  const handleAuthAction = async (mode: 'SIGN_IN' | 'SIGN_UP') => {
+    if (isAuthBusy) return;
+    const trimmedEmail = email.trim();
+    const trimmedPassword = password.trim();
+    if (!trimmedEmail || !trimmedPassword) {
+      setAuthMsg('Enter both email and password.');
+      return;
+    }
+
+    setIsAuthBusy(true);
+    setAuthMsg('');
+    try {
+      const { error } =
+        mode === 'SIGN_IN'
+          ? await signInWithEmail(trimmedEmail, trimmedPassword)
+          : await signUpWithEmail(trimmedEmail, trimmedPassword);
+      setAuthMsg(
+        error
+          ? error.message
+          : mode === 'SIGN_IN'
+          ? 'Signed in!'
+          : 'Check email or sign in!'
+      );
+    } catch (err) {
+      setAuthMsg(
+        err instanceof Error ? err.message : 'Authentication request failed.'
+      );
+    } finally {
+      setIsAuthBusy(false);
+    }
+  };
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
@@ -51,24 +86,28 @@ export function CloudUplinkTab() {
                   type="button"
                   variant="primary"
                   size="md"
+                  disabled={isSyncing}
                   onClick={() => void syncNow()}
                   className="min-h-[44px]"
                 >
-                  <Upload className="h-4 w-4" /> PUSH STATE TO CLOUD
+                  <Upload className="h-4 w-4" /> {isSyncing ? 'SYNCING...' : 'PUSH STATE TO CLOUD'}
                 </CyberButton>
                 <CyberButton
                   type="button"
                   variant="cyan"
                   size="md"
+                  disabled={isSyncing}
                   onClick={() => void pullCloudNow()}
                   className="min-h-[44px]"
                 >
-                  <RefreshCw className="h-4 w-4" /> PULL FROM CLOUD
+                  <RefreshCw className={`h-4 w-4 ${isSyncing ? 'animate-spin' : ''}`} />{' '}
+                  {isSyncing ? 'SYNCING...' : 'PULL FROM CLOUD'}
                 </CyberButton>
                 <CyberButton
                   type="button"
                   variant="crimson"
                   size="md"
+                  disabled={isSyncing}
                   onClick={() => void signOut()}
                   className="min-h-[44px]"
                 >
@@ -83,41 +122,39 @@ export function CloudUplinkTab() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                disabled={isAuthBusy}
                 placeholder="Email address..."
-                className="min-h-[44px] w-full rounded-xl border border-white/15 bg-[#05060C]/45 px-3 font-mono text-xs text-[#F8FAFC] placeholder-[#94A3B8] focus:border-[#00F0FF] focus:outline-none"
+                className="min-h-[44px] w-full rounded-xl border border-white/15 bg-[#05060C]/45 px-3 font-mono text-xs text-[#F8FAFC] placeholder-[#94A3B8] focus:border-[#00F0FF] focus:outline-none disabled:opacity-60"
               />
               <input
                 aria-label="Supabase account password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                disabled={isAuthBusy}
                 placeholder="Password..."
-                className="min-h-[44px] w-full rounded-xl border border-white/15 bg-[#05060C]/45 px-3 font-mono text-xs text-[#F8FAFC] placeholder-[#94A3B8] focus:border-[#00F0FF] focus:outline-none"
+                className="min-h-[44px] w-full rounded-xl border border-white/15 bg-[#05060C]/45 px-3 font-mono text-xs text-[#F8FAFC] placeholder-[#94A3B8] focus:border-[#00F0FF] focus:outline-none disabled:opacity-60"
               />
               <div className="flex flex-wrap gap-2">
                 <CyberButton
                   type="button"
                   size="md"
                   variant="primary"
-                  onClick={async () => {
-                    const { error } = await signInWithEmail(email, password);
-                    setAuthMsg(error ? error.message : 'Signed in!');
-                  }}
+                  disabled={isAuthBusy}
+                  onClick={() => void handleAuthAction('SIGN_IN')}
                   className="min-h-[44px]"
                 >
-                  SIGN IN
+                  {isAuthBusy ? 'AUTHENTICATING...' : 'SIGN IN'}
                 </CyberButton>
                 <CyberButton
                   type="button"
                   size="md"
                   variant="cyan"
-                  onClick={async () => {
-                    const { error } = await signUpWithEmail(email, password);
-                    setAuthMsg(error ? error.message : 'Check email or sign in!');
-                  }}
+                  disabled={isAuthBusy}
+                  onClick={() => void handleAuthAction('SIGN_UP')}
                   className="min-h-[44px]"
                 >
-                  CREATE ACCOUNT
+                  {isAuthBusy ? 'PROCESSING...' : 'CREATE ACCOUNT'}
                 </CyberButton>
               </div>
               {authMsg && (
@@ -135,7 +172,7 @@ export function CloudUplinkTab() {
           <div className="spatial-subcard rounded-xl p-3">
             <div className="font-semibold text-[#F8FAFC]">Dual-Mode Local Persistence</div>
             <p className="mt-1">
-              Exam attempts, Glitch Log entries, SM-2 intervals, and Markdown notes save locally
+              Exam attempts, Glitch Log entries, Study Set progress, and Markdown notes save locally
               with zero latency.
             </p>
           </div>

@@ -89,11 +89,13 @@ export function ShardImage({
     return null;
   }
 
+  const accessibleAlt = alt.trim() ? `${alt.trim()} illustration` : 'Study term illustration';
+
   return (
     <div className={`${VARIANT_CLASSES[variant]} ${className ?? ''}`}>
       <img
         src={resolvedSrc}
-        alt={alt}
+        alt={accessibleAlt}
         loading="eager"
         decoding="async"
         onError={() => setLoadFailed(true)}

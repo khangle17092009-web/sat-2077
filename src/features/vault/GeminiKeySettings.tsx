@@ -126,12 +126,13 @@ export function GeminiKeySettings() {
     >
       <form onSubmit={handleSaveKey} className="space-y-4 p-4 sm:p-5">
         <div className="spatial-subcard rounded-xl p-3.5 text-xs leading-relaxed text-[#CBD5E1]">
-          Strange-word flashcards and visual illustrations work out-of-the-box with{' '}
-          <strong className="text-[#00F0FF]">zero API key</strong> (using the 1,300-word SAT bank,
-          free dictionary lookup, and keyless Wikimedia/procedural illustrations stored in IndexedDB).
-          Adding a Gemini key in <code className="font-mono text-[#00F0FF]">localStorage</code> is
-          optional for deeper passage-context definitions (text only; Gemini image models are never
-          called).
+          Study term auto-enrichment (plain English explanations, simpler English synonyms, and
+          Vietnamese meanings) and visual illustrations work out-of-the-box with{' '}
+          <strong className="text-[#00F0FF]">zero API key</strong> (using free dictionary, synonym,
+          and translation lookup plus keyless Wikimedia/procedural illustrations stored in
+          IndexedDB). Adding a Gemini key in{' '}
+          <code className="font-mono text-[#00F0FF]">localStorage</code> is optional for deeper
+          passage-context definitions (text only; Gemini image models are never called).
         </div>
 
         <div className="space-y-2">

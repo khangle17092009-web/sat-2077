@@ -1,7 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import vocab1300Raw from '../data/vocab1300.json';
-import mathFormulasRaw from '../data/mathFormulas.json';
 import questionsRaw from '../data/questions.json';
 import examsRaw from '../data/exams.json';
 import vaultResourcesRaw from '../data/vaultResources.json';
@@ -17,7 +15,8 @@ import type {
   RecallStats,
   RootCauseTag,
   ShardSrsState,
-  SrsRating,
+  StudySet,
+  StudyTerm,
   ToastItem,
   VaultDocument,
   WallpaperConfig,
@@ -41,6 +40,15 @@ import {
 } from '../lib/idb';
 import { generateStrangeWordFlashcard, hasGeminiKey } from '../lib/gemini';
 import {
+  createDefaultStudySet,
+  createEntityId,
+  DEFAULT_STUDY_SET_ID,
+  DEFAULT_STUDY_SET_TITLE,
+  normalizeDailyContracts,
+  normalizeRestoredState,
+  sanitizeStudyTerm,
+} from '../lib/studySetUtils';
+import {
   getCurrentSession,
   getSupabaseClient,
   isSupabaseConfigured,
@@ -51,11 +59,23 @@ import {
 
 const STORAGE_KEY = 'sat_2077_state_v1';
 
+export interface EnrichedTermDraft {
+  term: string;
+  definition: string;
+  plainEnglish?: string;
+  synonyms?: string;
+  example?: string;
+  imageId?: string;
+  aiGenerated: boolean;
+}
+
 interface PersistedState {
   profile: NetrunnerProfile;
   customQuestions: Question[];
   customExams: MockExam[];
-  customShards: MemoryShard[];
+  studySets: StudySet[];
+  activeStudySetId: string;
+  customShards?: MemoryShard[];
   customVaultDocs: VaultDocument[];
   vaultNotes: Record<string, string>;
   examAttempts: ExamAttempt[];
@@ -147,6 +167,8 @@ function createDefaultPersistedState(): PersistedState {
     },
     customQuestions: [],
     customExams: [],
+    studySets: [createDefaultStudySet()],
+    activeStudySetId: DEFAULT_STUDY_SET_ID,
     customShards: [],
     customVaultDocs: [],
     vaultNotes: DEFAULT_NOTES,
@@ -182,15 +204,16 @@ function loadInitialState(): PersistedState {
       streak,
       lastActiveDate: today,
       contractDate: today,
-      dailyContracts: sameContractDay
-        ? parsed.profile?.dailyContracts ?? createDailyContracts()
-        : createDailyContracts(),
+      dailyContracts: normalizeDailyContracts(
+        sameContractDay
+          ? parsed.profile?.dailyContracts ?? createDailyContracts()
+          : createDailyContracts()
+      ),
     });
 
+    const normalized = normalizeRestoredState(fallback, parsed, mergedProfile);
     return {
-      ...fallback,
-      ...parsed,
-      profile: mergedProfile,
+      ...normalized,
       vaultNotes: {
         ...DEFAULT_NOTES,
         ...(parsed.vaultNotes ?? {}),
@@ -212,7 +235,9 @@ interface AppContextValue {
   state: PersistedState;
   questions: Question[];
   exams: MockExam[];
-  shards: MemoryShard[];
+  studySets: StudySet[];
+  activeStudySetId: string;
+  totalTermsCount: number;
   vaultDocs: VaultDocument[];
   toasts: ToastItem[];
   pushToast: (title: string, subtitle?: string, tone?: ToastItem['tone']) => void;
@@ -237,21 +262,45 @@ interface AppContextValue {
     patch: Partial<Pick<GlitchEntry, 'rootCause' | 'takeawayNote' | 'patched'>>
   ) => void;
   solveGlitchDrill: (questionId: string, correct: boolean, wrongAnswer?: string) => void;
-  reviewShard: (shardId: string, rating: SrsRating) => void;
+  setActiveStudySetId: (setId: string) => void;
+  createStudySet: (title: string, description?: string) => StudySet;
+  updateStudySet: (setId: string, patch: { title?: string; description?: string }) => void;
+  deleteStudySet: (setId: string) => void;
+  addTermToSet: (
+    setId: string,
+    termInput: Omit<StudyTerm, 'id' | 'createdAt'> & { id?: string }
+  ) => StudyTerm;
+  importTermsToSet: (
+    setId: string,
+    terms: Array<Partial<StudyTerm> & Partial<MemoryShard>>
+  ) => number;
+  updateTermInSet: (
+    setId: string,
+    termId: string,
+    patch: Partial<Omit<StudyTerm, 'id' | 'createdAt'>>
+  ) => void;
+  deleteTermFromSet: (setId: string, termId: string) => void;
+  toggleTermStar: (setId: string, termId: string) => void;
+  enrichTermInput: (
+    word: string,
+    sourceContext?: string,
+    includeImage?: boolean
+  ) => Promise<EnrichedTermDraft>;
+  saveStrangeWordInBackground: (
+    word: string,
+    sourceContext?: string,
+    targetSetId?: string
+  ) => Promise<void>;
   recordRecallResult: (
-    results: Array<{ shardId: string; correct: boolean }>,
+    results: Array<{ termId?: string; shardId?: string; correct: boolean }>,
     xpBonus: number,
-    matchRecord?: { tier: string; ms: number }
+    matchRecord?: { setId?: string; tier?: string; ms: number }
   ) => void;
   saveVaultNote: (docId: string, note: string) => void;
   addVaultDocument: (doc: VaultDocument) => void;
   deleteVaultDocument: (docId: string) => void;
   importQuestions: (items: Question[]) => number;
   importExams: (items: MockExam[]) => number;
-  importShards: (items: MemoryShard[]) => number;
-  addCustomShard: (shard: MemoryShard) => void;
-  deleteCustomShard: (id: string) => void;
-  saveStrangeWordInBackground: (word: string, sourceContext?: string) => Promise<void>;
   exportBackupJson: () => string;
   importBackupJson: (jsonText: string) => void;
 
@@ -280,13 +329,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const wallpaperUrlRef = useRef<string | null>(null);
   const wallpaperOpIdRef = useRef(0);
   const hydratedOpIdRef = useRef<number | null>(null);
-  const customShardsRef = useRef(state.customShards);
-  customShardsRef.current = state.customShards;
-  const shardsRef = useRef<MemoryShard[]>([]);
+  const studySetsRef = useRef(state.studySets);
+  studySetsRef.current = state.studySets;
+  const activeStudySetIdRef = useRef(state.activeStudySetId);
+  activeStudySetIdRef.current = state.activeStudySetId;
   const pendingWordsRef = useRef<Set<string>>(new Set());
   const toastsRef = useRef<ToastItem[]>([]);
   toastsRef.current = toasts;
   const toastTimersRef = useRef<Map<string, number>>(new Map());
+  const cloudSyncingRef = useRef(false);
 
   const replaceWallpaperObjectUrl = useCallback((nextUrl: string | null) => {
     if (wallpaperUrlRef.current && wallpaperUrlRef.current !== nextUrl) {
@@ -433,14 +484,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return [...base, ...state.customExams];
   }, [state.customExams]);
 
-  const shards = useMemo<MemoryShard[]>(() => {
-    const vocab = vocab1300Raw as MemoryShard[];
-    const math = mathFormulasRaw as MemoryShard[];
-    return [...vocab, ...math, ...state.customShards];
-  }, [state.customShards]);
-  shardsRef.current = shards;
+  const studySets = state.studySets;
+  const activeStudySetId = state.activeStudySetId;
 
-  const validShardIds = useMemo(() => new Set(shards.map((s) => s.id)), [shards]);
+  const totalTermsCount = useMemo(
+    () => studySets.reduce((sum, s) => sum + s.terms.length, 0),
+    [studySets]
+  );
+
+  const validTermIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const s of studySets) {
+      for (const t of s.terms) {
+        ids.add(t.id);
+      }
+    }
+    return ids;
+  }, [studySets]);
 
   const vaultDocs = useMemo<VaultDocument[]>(() => {
     const base = vaultResourcesRaw as VaultDocument[];
@@ -790,50 +850,398 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [pushToast, updateGlitchEntry]
   );
 
-  const reviewShard = useCallback(
-    (shardId: string, rating: SrsRating) => {
-      if (rating === 'AGAIN') sfx.error();
-      else sfx.correct();
+  const setActiveStudySetId = useCallback((setId: string) => {
+    setState((prev) => {
+      const exists = prev.studySets.some((s) => s.id === setId);
+      const nextId = exists
+        ? setId
+        : prev.studySets.find((s) => s.isDefault)?.id ?? DEFAULT_STUDY_SET_ID;
+      if (nextId === prev.activeStudySetId) return prev;
+      return {
+        ...prev,
+        activeStudySetId: nextId,
+      };
+    });
+  }, []);
+
+  const createStudySet = useCallback(
+    (title: string, description?: string): StudySet => {
+      const nowIso = new Date().toISOString();
+      const newSet: StudySet = {
+        id: createEntityId('set'),
+        title: title.trim() || 'Untitled Study Set',
+        description: description?.trim() || undefined,
+        isDefault: false,
+        terms: [],
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+      sfx.lockIn();
+      setState((prev) => ({
+        ...prev,
+        studySets: [...prev.studySets, newSet],
+      }));
+      pushToast('STUDY SET CREATED', newSet.title, 'green');
+      return newSet;
+    },
+    [pushToast]
+  );
+
+  const updateStudySet = useCallback(
+    (setId: string, patch: { title?: string; description?: string }) => {
+      const target = studySetsRef.current.find((s) => s.id === setId);
+      if (!target || target.isDefault || target.id === DEFAULT_STUDY_SET_ID) {
+        return;
+      }
+
+      const nextTitle =
+        patch.title !== undefined ? patch.title.trim() : target.title;
+      if (!nextTitle) {
+        return;
+      }
+
+      const nextDescription =
+        patch.description !== undefined
+          ? patch.description.trim() || undefined
+          : target.description;
+
+      const nowIso = new Date().toISOString();
+      setState((prev) => ({
+        ...prev,
+        studySets: prev.studySets.map((s) =>
+          s.id === setId
+            ? {
+                ...s,
+                title: nextTitle,
+                description: nextDescription,
+                isDefault: false,
+                updatedAt: nowIso,
+              }
+            : s
+        ),
+      }));
+
+      sfx.lockIn();
+      pushToast('STUDY SET UPDATED', nextTitle, 'cyan');
+    },
+    [pushToast]
+  );
+
+  const deleteStudySet = useCallback(
+    (setId: string) => {
+      const target = studySetsRef.current.find((s) => s.id === setId);
+      if (!target || target.isDefault || target.id === DEFAULT_STUDY_SET_ID) {
+        return;
+      }
+
+      sfx.click();
+      const removedTermIds = new Set(target.terms.map((t) => t.id));
+      const imageIdsToDelete = target.terms
+        .map((t) => t.imageId)
+        .filter((imgId): imgId is string => Boolean(imgId));
 
       setState((prev) => {
-        const nextSrs = rateShard(prev.srsMap[shardId], rating);
-        const draft: PersistedState = {
+        const nextSets = prev.studySets.filter((s) => s.id !== setId);
+        const ensuredSets =
+          nextSets.length > 0 ? nextSets : [createDefaultStudySet()];
+
+        const nextSrsMap: Record<string, ShardSrsState> = {};
+        for (const [k, v] of Object.entries(prev.srsMap)) {
+          if (!removedTermIds.has(k)) {
+            nextSrsMap[k] = v;
+          }
+        }
+
+        const prevStats = prev.profile.recallStats ?? {
+          ...DEFAULT_RECALL_STATS,
+          bestMatchMsByTier: {},
+        };
+        const { [setId]: _removedBest, ...restBestMatch } = prevStats.bestMatchMsByTier;
+
+        const nextActiveId =
+          prev.activeStudySetId === setId || !ensuredSets.some((s) => s.id === prev.activeStudySetId)
+            ? ensuredSets.find((s) => s.isDefault)?.id ?? DEFAULT_STUDY_SET_ID
+            : prev.activeStudySetId;
+
+        return {
           ...prev,
-          srsMap: {
-            ...prev.srsMap,
-            [shardId]: nextSrs,
-          },
+          studySets: ensuredSets,
+          activeStudySetId: nextActiveId,
+          srsMap: nextSrsMap,
           profile: {
             ...prev.profile,
-            totalShardsReviewed: prev.profile.totalShardsReviewed + 1,
+            recallStats: {
+              ...prevStats,
+              bestMatchMsByTier: restBestMatch,
+            },
           },
         };
-        const xp = rating === 'AGAIN' ? 2 : rating === 'HARD' ? 6 : 8;
-        return applyProgression(draft, xp, 'SHARDS', 1);
       });
+
+      for (const imgId of imageIdsToDelete) {
+        void deleteShardImage(imgId).catch(() => undefined);
+      }
+
+      pushToast('STUDY SET DELETED', target.title, 'cyan');
     },
-    [applyProgression]
+    [pushToast]
+  );
+
+  const addTermToSet = useCallback(
+    (
+      setId: string,
+      termInput: Omit<StudyTerm, 'id' | 'createdAt'> & { id?: string }
+    ): StudyTerm => {
+      const nowIso = new Date().toISOString();
+      const newTerm: StudyTerm = {
+        ...termInput,
+        id: termInput.id?.trim() || createEntityId('term'),
+        term: termInput.term.trim(),
+        definition: termInput.definition.trim(),
+        plainEnglish: termInput.plainEnglish?.trim() || undefined,
+        synonyms: termInput.synonyms?.trim() || undefined,
+        example: termInput.example?.trim() || undefined,
+        imageId: termInput.imageId?.trim() || undefined,
+        imageUrl: termInput.imageUrl?.trim() || undefined,
+        sourceContext: termInput.sourceContext?.trim() || undefined,
+        starred: Boolean(termInput.starred),
+        createdAt: nowIso,
+        updatedAt: termInput.updatedAt ?? nowIso,
+      };
+
+      sfx.lockIn();
+      setState((prev) => {
+        const hasTarget = prev.studySets.some((s) => s.id === setId);
+        const fallbackId =
+          prev.studySets.find((s) => s.isDefault || s.id === DEFAULT_STUDY_SET_ID)?.id ??
+          prev.studySets[0]?.id ??
+          DEFAULT_STUDY_SET_ID;
+        const resolvedSetId = hasTarget ? setId : fallbackId;
+
+        return {
+          ...prev,
+          studySets: prev.studySets.map((s) =>
+            s.id === resolvedSetId
+              ? {
+                  ...s,
+                  terms: [newTerm, ...s.terms.filter((t) => t.id !== newTerm.id)],
+                  updatedAt: nowIso,
+                }
+              : s
+          ),
+        };
+      });
+
+      pushToast('TERM SAVED', newTerm.term, 'green');
+      return newTerm;
+    },
+    [pushToast]
+  );
+
+  const importTermsToSet = useCallback(
+    (setId: string, terms: Array<Partial<StudyTerm> & Partial<MemoryShard>>): number => {
+      const nowIso = new Date().toISOString();
+      const targetSet =
+        studySetsRef.current.find((s) => s.id === setId) ??
+        studySetsRef.current.find((s) => s.isDefault || s.id === DEFAULT_STUDY_SET_ID) ??
+        studySetsRef.current[0];
+      const resolvedSetId = targetSet?.id ?? DEFAULT_STUDY_SET_ID;
+      const existingIds = new Set((targetSet?.terms ?? []).map((t) => t.id));
+
+      const prepared: StudyTerm[] = [];
+      for (const raw of terms) {
+        const clean = sanitizeStudyTerm(raw, nowIso);
+        if (!clean || existingIds.has(clean.id)) continue;
+        existingIds.add(clean.id);
+        prepared.push(clean);
+      }
+
+      if (prepared.length > 0) {
+        sfx.lockIn();
+        setState((prev) => ({
+          ...prev,
+          studySets: prev.studySets.map((s) => {
+            if (s.id !== resolvedSetId) return s;
+            const prevIds = new Set(s.terms.map((t) => t.id));
+            const unique = prepared.filter((t) => !prevIds.has(t.id));
+            if (unique.length === 0) return s;
+            return {
+              ...s,
+              terms: [...unique, ...s.terms],
+              updatedAt: nowIso,
+            };
+          }),
+        }));
+      }
+
+      pushToast(
+        'TERMS IMPORTED',
+        `${prepared.length} terms added to ${targetSet?.title ?? DEFAULT_STUDY_SET_TITLE}`,
+        'green'
+      );
+      return prepared.length;
+    },
+    [pushToast]
+  );
+
+  const updateTermInSet = useCallback(
+    (
+      setId: string,
+      termId: string,
+      patch: Partial<Omit<StudyTerm, 'id' | 'createdAt'>>
+    ) => {
+      const nowIso = new Date().toISOString();
+      setState((prev) => ({
+        ...prev,
+        studySets: prev.studySets.map((s) => {
+          if (s.id !== setId) return s;
+          let changed = false;
+          const nextTerms = s.terms.map((t) => {
+            if (t.id !== termId) return t;
+            changed = true;
+            return {
+              ...t,
+              ...patch,
+              term: patch.term !== undefined ? patch.term.trim() || t.term : t.term,
+              definition:
+                patch.definition !== undefined ? patch.definition.trim() : t.definition,
+              plainEnglish:
+                patch.plainEnglish !== undefined
+                  ? patch.plainEnglish.trim() || undefined
+                  : t.plainEnglish,
+              synonyms:
+                patch.synonyms !== undefined ? patch.synonyms.trim() || undefined : t.synonyms,
+              example:
+                patch.example !== undefined ? patch.example.trim() || undefined : t.example,
+              updatedAt: nowIso,
+            };
+          });
+          return changed ? { ...s, terms: nextTerms, updatedAt: nowIso } : s;
+        }),
+      }));
+    },
+    []
+  );
+
+  const deleteTermFromSet = useCallback(
+    (setId: string, termId: string) => {
+      const targetSet = studySetsRef.current.find((s) => s.id === setId);
+      const targetTerm = targetSet?.terms.find((t) => t.id === termId);
+      sfx.click();
+
+      setState((prev) => {
+        const nowIso = new Date().toISOString();
+        const { [termId]: _removedSrs, ...restSrs } = prev.srsMap;
+        return {
+          ...prev,
+          studySets: prev.studySets.map((s) =>
+            s.id === setId
+              ? {
+                  ...s,
+                  terms: s.terms.filter((t) => t.id !== termId),
+                  updatedAt: nowIso,
+                }
+              : s
+          ),
+          srsMap: restSrs,
+        };
+      });
+
+      if (targetTerm?.imageId) {
+        void deleteShardImage(targetTerm.imageId).catch(() => undefined);
+      }
+
+      pushToast('TERM REMOVED', targetTerm?.term ?? 'Study term deleted', 'cyan');
+    },
+    [pushToast]
+  );
+
+  const toggleTermStar = useCallback((setId: string, termId: string) => {
+    sfx.click();
+    const nowIso = new Date().toISOString();
+    setState((prev) => ({
+      ...prev,
+      studySets: prev.studySets.map((s) => {
+        if (s.id !== setId) return s;
+        return {
+          ...s,
+          terms: s.terms.map((t) =>
+            t.id === termId ? { ...t, starred: !t.starred, updatedAt: nowIso } : t
+          ),
+          updatedAt: nowIso,
+        };
+      }),
+    }));
+  }, []);
+
+  const enrichTermInput = useCallback(
+    async (
+      word: string,
+      sourceContext?: string,
+      includeImage = true
+    ): Promise<EnrichedTermDraft> => {
+      const cleanWord = word.trim();
+      if (!cleanWord) {
+        throw new Error('Term cannot be empty.');
+      }
+
+      const generated = await generateStrangeWordFlashcard(cleanWord, sourceContext, undefined, {
+        includeImage,
+      });
+
+      let imageId: string | undefined;
+      if (includeImage && generated.imageBlob && generated.imageBlob.size > 0) {
+        const nextImageId = createEntityId('img');
+        try {
+          await putShardImage(nextImageId, generated.imageBlob, generated.imageMimeType);
+          imageId = nextImageId;
+        } catch {
+          imageId = undefined;
+        }
+      }
+
+      return {
+        term: cleanWord,
+        definition: generated.backMeaning,
+        plainEnglish: generated.plainEnglish?.trim() || undefined,
+        synonyms: generated.synonyms?.trim() || undefined,
+        example: generated.example?.trim() || undefined,
+        imageId,
+        aiGenerated: Boolean(generated.usedGemini),
+      };
+    },
+    []
   );
 
   const recordRecallResult = useCallback(
     (
-      results: Array<{ shardId: string; correct: boolean }>,
+      results: Array<{ termId?: string; shardId?: string; correct: boolean }>,
       xpBonus: number,
-      matchRecord?: { tier: string; ms: number }
+      matchRecord?: { setId?: string; tier?: string; ms: number }
     ) => {
       const safeXp = Number.isFinite(xpBonus) ? Math.max(0, Math.round(xpBonus)) : 0;
-      const validResults = Array.isArray(results)
-        ? results.filter(
-            (item) => item && typeof item.shardId === 'string' && validShardIds.has(item.shardId)
-          )
-        : [];
+      const validResults: Array<{ id: string; correct: boolean }> = [];
+      if (Array.isArray(results)) {
+        for (const item of results) {
+          const id =
+            typeof item?.termId === 'string'
+              ? item.termId
+              : typeof item?.shardId === 'string'
+              ? item.shardId
+              : '';
+          if (id && validTermIds.has(id)) {
+            validResults.push({ id, correct: Boolean(item.correct) });
+          }
+        }
+      }
+
+      const matchKey = (matchRecord?.setId ?? matchRecord?.tier ?? '').trim();
       const validMatchRecord =
         matchRecord &&
-        typeof matchRecord.tier === 'string' &&
-        matchRecord.tier.trim().length > 0 &&
+        matchKey.length > 0 &&
         Number.isFinite(matchRecord.ms) &&
         matchRecord.ms > 0
-          ? { tier: matchRecord.tier.trim(), ms: matchRecord.ms }
+          ? { key: matchKey, ms: matchRecord.ms }
           : undefined;
 
       if (validResults.length === 0 && !validMatchRecord) {
@@ -848,8 +1256,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
         for (const item of validResults) {
           if (item.correct) correctCount += 1;
-          nextSrsMap[item.shardId] = rateShard(
-            nextSrsMap[item.shardId],
+          nextSrsMap[item.id] = rateShard(
+            nextSrsMap[item.id],
             item.correct ? 'GOOD' : 'AGAIN'
           );
         }
@@ -860,9 +1268,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         };
         const nextBestMatch = { ...prevStats.bestMatchMsByTier };
         if (validMatchRecord) {
-          const currentBest = nextBestMatch[validMatchRecord.tier];
+          const currentBest = nextBestMatch[validMatchRecord.key];
           if (currentBest === undefined || validMatchRecord.ms < currentBest) {
-            nextBestMatch[validMatchRecord.tier] = validMatchRecord.ms;
+            nextBestMatch[validMatchRecord.key] = validMatchRecord.ms;
           }
         }
 
@@ -884,13 +1292,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         };
 
         if (validResults.length > 0) {
-          const contractDelta = validResults.length;
-          return applyProgression(draft, safeXp, 'SHARDS', contractDelta);
+          return applyProgression(draft, safeXp, 'SHARDS', validResults.length);
         }
         return applyProgression(draft, safeXp);
       });
     },
-    [applyProgression, validShardIds]
+    [applyProgression, validTermIds]
   );
 
   const saveVaultNote = useCallback((docId: string, note: string) => {
@@ -974,53 +1381,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [pushToast, state.customExams]
   );
 
-  const importShards = useCallback(
-    (items: MemoryShard[]): number => {
-      sfx.lockIn();
-      const incomingIds = new Set(items.map((s) => s.id));
-      setState((prev) => ({
-        ...prev,
-        customShards: [...items, ...prev.customShards.filter((s) => !incomingIds.has(s.id))],
-      }));
-      pushToast('SHARDS MOUNTED', `${items.length} flashcards added`, 'green');
-      return items.length;
-    },
-    [pushToast]
-  );
-
-  const addCustomShard = useCallback((shard: MemoryShard) => {
-    setState((prev) => ({
-      ...prev,
-      customShards: [shard, ...prev.customShards.filter((s) => s.id !== shard.id)],
-    }));
-  }, []);
-
-  const deleteCustomShard = useCallback(
-    (id: string) => {
-      const target = customShardsRef.current.find((s) => s.id === id);
-      sfx.click();
-      setState((prev) => {
-        const { [id]: _removedSrs, ...restSrs } = prev.srsMap;
-        return {
-          ...prev,
-          customShards: prev.customShards.filter((s) => s.id !== id),
-          srsMap: restSrs,
-        };
-      });
-      if (target?.imageId) {
-        void deleteShardImage(target.imageId).catch(() => undefined);
-      }
-      pushToast('SHARD REMOVED', target?.front ?? 'Custom shard deleted', 'cyan');
-    },
-    [pushToast]
-  );
-
   const saveStrangeWordInBackground = useCallback(
-    async (word: string, sourceContext?: string): Promise<void> => {
+    async (word: string, sourceContext?: string, targetSetId?: string): Promise<void> => {
       const cleanWord = word.trim();
       if (!cleanWord) return;
 
-      const dedupKey = cleanWord.toLowerCase();
+      const requestedSetId = targetSetId?.trim() || activeStudySetIdRef.current || DEFAULT_STUDY_SET_ID;
+      const targetSet =
+        studySetsRef.current.find((s) => s.id === requestedSetId) ??
+        studySetsRef.current.find((s) => s.isDefault || s.id === DEFAULT_STUDY_SET_ID) ??
+        studySetsRef.current[0];
+      const resolvedSetId = targetSet?.id ?? DEFAULT_STUDY_SET_ID;
+      const resolvedSetTitle = targetSet?.title ?? DEFAULT_STUDY_SET_TITLE;
+
+      const dedupKey = `${resolvedSetId}::${cleanWord.toLowerCase()}`;
       if (pendingWordsRef.current.has(dedupKey)) return;
       pendingWordsRef.current.add(dedupKey);
 
@@ -1028,25 +1402,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       try {
         pushToast(
-          useGeminiText ? 'Generating AI Flashcard...' : 'Generating Flashcard...',
+          useGeminiText ? 'Generating AI Study Term...' : 'Generating Study Term...',
           `Analyzing "${cleanWord}" + creating illustration`,
           'cyan'
         );
-        const generated = await generateStrangeWordFlashcard(
-          cleanWord,
-          sourceContext,
-          undefined,
-          shardsRef.current
-        );
+        const generated = await generateStrangeWordFlashcard(cleanWord, sourceContext);
 
         let imageId: string | undefined;
         let imageErr = generated.imageError;
 
         if (generated.imageBlob && generated.imageBlob.size > 0) {
-          const nextImageId =
-            typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-              ? `img-${crypto.randomUUID()}`
-              : `img-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+          const nextImageId = createEntityId('img');
           try {
             await putShardImage(nextImageId, generated.imageBlob, generated.imageMimeType);
             imageId = nextImageId;
@@ -1057,46 +1423,67 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           }
         }
 
-        const shardId =
-          typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-            ? `custom-ai-${crypto.randomUUID()}`
-            : `custom-ai-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-
-        const newShard: MemoryShard = {
-          id: shardId,
-          tier: 'CUSTOM',
-          front: cleanWord,
-          backMeaning: generated.backMeaning,
-          example: generated.example || undefined,
-          synonyms: generated.synonyms || undefined,
+        const nowIso = new Date().toISOString();
+        const newTerm: StudyTerm = {
+          id: createEntityId('term'),
+          term: cleanWord,
+          definition: generated.backMeaning,
+          plainEnglish: generated.plainEnglish?.trim() || undefined,
+          synonyms: generated.synonyms?.trim() || undefined,
+          example: generated.example?.trim() || undefined,
           sourceContext: sourceContext?.trim() || undefined,
           imageId,
+          starred: false,
           aiGenerated: Boolean(generated.usedGemini),
+          createdAt: nowIso,
+          updatedAt: nowIso,
         };
 
-        addCustomShard(newShard);
+        setState((prev) => {
+          const exists = prev.studySets.some((s) => s.id === resolvedSetId);
+          const fallbackSetId =
+            prev.studySets.find((s) => s.isDefault || s.id === DEFAULT_STUDY_SET_ID)?.id ??
+            prev.studySets[0]?.id ??
+            DEFAULT_STUDY_SET_ID;
+          const destId = exists ? resolvedSetId : fallbackSetId;
+          return {
+            ...prev,
+            studySets: prev.studySets.map((s) =>
+              s.id === destId
+                ? {
+                    ...s,
+                    terms: [newTerm, ...s.terms.filter((t) => t.id !== newTerm.id)],
+                    updatedAt: nowIso,
+                  }
+                : s
+            ),
+          };
+        });
+
         sfx.lockIn();
         const savedTitle = generated.usedGemini
           ? imageId
-            ? 'Saved AI Flashcard + illustration to Custom Shards'
-            : 'Saved AI Flashcard to Custom Shards'
+            ? 'Saved AI Term + illustration to Study Set'
+            : 'Saved AI Term to Study Set'
           : imageId
-          ? 'Saved Flashcard + illustration to Custom Shards'
-          : 'Saved Flashcard to Custom Shards';
+          ? 'Saved Term + illustration to Study Set'
+          : 'Saved Term to Study Set';
         pushToast(
           savedTitle,
-          !imageId && imageErr ? `${cleanWord} saved (image unavailable: ${imageErr})` : cleanWord,
+          !imageId && imageErr
+            ? `${cleanWord} → ${resolvedSetTitle} (image unavailable: ${imageErr})`
+            : `${cleanWord} → ${resolvedSetTitle}`,
           'green'
         );
       } catch (err) {
         sfx.error();
-        const errMsg = err instanceof Error ? err.message : 'Unable to generate flashcard.';
-        pushToast('AI Flashcard Failed', errMsg, 'crimson');
+        const errMsg = err instanceof Error ? err.message : 'Unable to enrich study term.';
+        pushToast('Study Term Lookup Failed', errMsg, 'crimson');
       } finally {
         pendingWordsRef.current.delete(dedupKey);
       }
     },
-    [addCustomShard, pushToast]
+    [pushToast]
   );
 
   const exportBackupJson = useCallback(() => {
@@ -1108,57 +1495,95 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const parsed = JSON.parse(jsonText) as Partial<PersistedState>;
       if (!parsed.profile) throw new Error('Invalid SAT://2077 backup format');
       sfx.levelUp();
-      setState((prev) => ({
-        ...prev,
-        ...parsed,
-        profile: mergeProfileDefaults(prev.profile, parsed.profile),
-      }));
-      pushToast('BACKUP RESTORED', 'Deck state synchronized', 'green');
+      setState(() => {
+        const freshBase = createDefaultPersistedState();
+        const mergedProfile = mergeProfileDefaults(freshBase.profile, parsed.profile);
+        const normalized = normalizeRestoredState(freshBase, parsed, mergedProfile);
+        return {
+          ...normalized,
+          vaultNotes: {
+            ...DEFAULT_NOTES,
+            ...(parsed.vaultNotes ?? {}),
+          },
+        };
+      });
+      pushToast('BACKUP RESTORED', 'Study Sets and progress synchronized', 'green');
     },
     [pushToast]
   );
 
   const syncNow = useCallback(async () => {
-    if (!session) return;
+    if (!session || cloudSyncingRef.current) return;
+    cloudSyncingRef.current = true;
     setCloudStatus('SYNCING');
-    const { error } = await pushStateToCloud(session.user.id, state);
-    if (error) {
+    try {
+      const { error } = await pushStateToCloud(session.user.id, state);
+      if (error) {
+        setCloudStatus('ERROR');
+        pushToast('UPLINK ERROR', error.message, 'crimson');
+      } else {
+        setCloudStatus('SYNCED');
+        pushToast('CLOUD UPLINK SYNCED', 'Data backed up to Supabase', 'green');
+      }
+    } catch (err) {
       setCloudStatus('ERROR');
-      pushToast('UPLINK ERROR', error.message, 'crimson');
-    } else {
-      setCloudStatus('SYNCED');
-      pushToast('CLOUD UPLINK SYNCED', 'Data backed up to Supabase', 'green');
+      pushToast(
+        'UPLINK ERROR',
+        err instanceof Error ? err.message : 'Unable to push state to Supabase',
+        'crimson'
+      );
+    } finally {
+      cloudSyncingRef.current = false;
     }
   }, [pushToast, session, state]);
 
   const pullCloudNow = useCallback(async () => {
-    if (!session) return;
+    if (!session || cloudSyncingRef.current) return;
+    cloudSyncingRef.current = true;
     setCloudStatus('SYNCING');
-    const { data, error } = await pullStateFromCloud(session.user.id);
-    if (error) {
+    try {
+      const { data, error } = await pullStateFromCloud(session.user.id);
+      if (error) {
+        setCloudStatus('ERROR');
+        pushToast('PULL ERROR', error.message, 'crimson');
+        return;
+      }
+      if (data?.payload) {
+        const payload = data.payload as Partial<PersistedState>;
+        setState(() => {
+          const freshBase = createDefaultPersistedState();
+          const mergedProfile = mergeProfileDefaults(freshBase.profile, payload.profile);
+          const normalized = normalizeRestoredState(freshBase, payload, mergedProfile);
+          return {
+            ...normalized,
+            vaultNotes: {
+              ...DEFAULT_NOTES,
+              ...(payload.vaultNotes ?? {}),
+            },
+          };
+        });
+        pushToast('CLOUD DATA PULLED', 'Study Sets synchronized from cloud', 'cyan');
+      } else {
+        pushToast('CLOUD EMPTY', 'No remote snapshot found yet; push first', 'yellow');
+      }
+      setCloudStatus('SYNCED');
+    } catch (err) {
       setCloudStatus('ERROR');
-      pushToast('PULL ERROR', error.message, 'crimson');
-      return;
+      pushToast(
+        'PULL ERROR',
+        err instanceof Error ? err.message : 'Unable to pull state from Supabase',
+        'crimson'
+      );
+    } finally {
+      cloudSyncingRef.current = false;
     }
-    if (data?.payload) {
-      const payload = data.payload as Partial<PersistedState>;
-      setState((prev) => ({
-        ...prev,
-        ...payload,
-        profile: mergeProfileDefaults(prev.profile, payload.profile),
-      }));
-      pushToast('CLOUD DATA PULLED', 'Deck synchronized from cloud', 'cyan');
-    } else {
-      pushToast('CLOUD EMPTY', 'No remote snapshot found yet; push first', 'yellow');
-    }
-    setCloudStatus('SYNCED');
   }, [pushToast, session]);
 
   const signOut = useCallback(async () => {
     await signOutCloud();
     setSession(null);
     setCloudStatus('LOCAL');
-    pushToast('DISCONNECTED', 'Switched to Local Deck Mode', 'cyan');
+    pushToast('DISCONNECTED', 'Switched to Local Study Mode', 'cyan');
   }, [pushToast]);
 
   const value = useMemo<AppContextValue>(
@@ -1172,7 +1597,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       state,
       questions,
       exams,
-      shards,
+      studySets,
+      activeStudySetId,
+      totalTermsCount,
       vaultDocs,
       toasts,
       pushToast,
@@ -1190,17 +1617,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       recordExamAttempt,
       updateGlitchEntry,
       solveGlitchDrill,
-      reviewShard,
+      setActiveStudySetId,
+      createStudySet,
+      updateStudySet,
+      deleteStudySet,
+      addTermToSet,
+      importTermsToSet,
+      updateTermInSet,
+      deleteTermFromSet,
+      toggleTermStar,
+      enrichTermInput,
+      saveStrangeWordInBackground,
       recordRecallResult,
       saveVaultNote,
       addVaultDocument,
       deleteVaultDocument,
       importQuestions,
       importExams,
-      importShards,
-      addCustomShard,
-      deleteCustomShard,
-      saveStrangeWordInBackground,
       exportBackupJson,
       importBackupJson,
       session,
@@ -1219,7 +1652,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       state,
       questions,
       exams,
-      shards,
+      studySets,
+      activeStudySetId,
+      totalTermsCount,
       vaultDocs,
       toasts,
       pushToast,
@@ -1237,17 +1672,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       recordExamAttempt,
       updateGlitchEntry,
       solveGlitchDrill,
-      reviewShard,
+      setActiveStudySetId,
+      createStudySet,
+      updateStudySet,
+      deleteStudySet,
+      addTermToSet,
+      importTermsToSet,
+      updateTermInSet,
+      deleteTermFromSet,
+      toggleTermStar,
+      enrichTermInput,
+      saveStrangeWordInBackground,
       recordRecallResult,
       saveVaultNote,
       addVaultDocument,
       deleteVaultDocument,
       importQuestions,
       importExams,
-      importShards,
-      addCustomShard,
-      deleteCustomShard,
-      saveStrangeWordInBackground,
       exportBackupJson,
       importBackupJson,
       session,

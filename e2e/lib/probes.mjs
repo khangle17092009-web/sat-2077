@@ -11,7 +11,7 @@ export const ROUTE_MATCHERS = {
   SIMULATION: /\b(?:SIMULATION|SIM)\b/i,
   DRILL_BANK: /\bDRILL\b/i,
   GLITCH_LOG: /\b(?:GLITCH\s*LOG|GLITCH)\b/i,
-  MEMORY_SHARDS: /\bSHARDS\b/i,
+  MEMORY_SHARDS: /\b(?:STUDY\s*SETS|SETS)\b/i,
   DATA_VAULT: /\bVAULT\b/i,
 };
 
@@ -20,7 +20,7 @@ export const ROUTE_HEADINGS = {
   SIMULATION: /SIMULATION/i,
   DRILL_BANK: /DRILL/i,
   GLITCH_LOG: /GLITCH LOG/i,
-  MEMORY_SHARDS: /MEMORY SHARDS/i,
+  MEMORY_SHARDS: /STUDY SETS/i,
   DATA_VAULT: /DATA VAULT/i,
 };
 
@@ -39,8 +39,6 @@ export function loadFixtures() {
   const readJson = (rel) =>
     JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'src', 'data', rel), 'utf8'));
   cachedFixtures = {
-    vocab1300: readJson('vocab1300.json'),
-    mathFormulas: readJson('mathFormulas.json'),
     questions: readJson('questions.json'),
     exams: readJson('exams.json'),
   };
@@ -688,64 +686,93 @@ export async function openVaultBackdropSettings(page) {
 }
 
 /**
- * Helper to find and launch an Active Recall mode in [05] SHARDS (M3).
- * Tries selecting a tier first (either deck-level or inside Active Recall selector)
- * and clicking the mode button (/LEARN|MATCH|WRITE|TEST/i).
+ * Opens a Study Set detail view inside [05] STUDY SETS.
  */
-export async function launchActiveRecallMode(page, modeName, tier = 'FOUNDATION') {
-  await navigateRoute(page, 'MEMORY_SHARDS');
-
-  // If a tier select or tier filter exists for active recall, set it first if present
-  await page.evalFn((t) => {
-    const selects = [...document.querySelectorAll('main select')];
-    for (const sel of selects) {
-      const opt = [...sel.options].find((o) => o.value === t || new RegExp(t, 'i').test(o.text));
-      if (opt && /tier|deck|recall/i.test(sel.getAttribute('aria-label') || sel.innerText || '')) {
-        sel.value = opt.value;
-        sel.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-    }
-  }, tier);
-
-  const modeRe = new RegExp(`\\b${modeName}\\b`, 'i');
-  await page.clickByText(modeRe, {
-    containerSelector: 'main',
+export async function openStudySetDetail(page, setTitle = 'Saved From Practice') {
+  // Always click nav button directly so routePulse resets StudySets back to Library cleanly
+  await page.clickByText(ROUTE_MATCHERS.MEMORY_SHARDS, {
+    containerSelector: 'nav[aria-label="Primary game menu"]',
     tag: 'button',
-    timeoutMs: 1800,
+    timeoutMs: 8000,
   });
-  await sleep(150);
+  await page.waitFor(
+    () => page.evalJs(`/STUDY SETS/i.test(document.querySelector('main h1')?.innerText || '')`),
+    { timeoutMs: 5000, label: 'Study Sets Library mounted' }
+  );
+  await sleep(140);
 
-  // If clicking the mode opened a tier/start setup screen, select the tier and click START if present
-  await page.evalFn((t) => {
-    const btns = [...document.querySelectorAll('main button')];
-    const tierBtn = btns.find((b) =>
-      new RegExp(`^${t.replace('_', '[ _]')}|\\b${t}\\b`, 'i').test(
-        (b.innerText || '').trim()
-      )
+  const clicked = await page.evalFn((targetTitle) => {
+    const headings = [...document.querySelectorAll('main h2')];
+    const h2 = headings.find(
+      (el) => (el.innerText || '').trim().toLowerCase() === targetTitle.toLowerCase()
+    ) || headings.find((el) =>
+      (el.innerText || '').toLowerCase().includes(targetTitle.toLowerCase())
     );
-    if (tierBtn && !/ADD CUSTOM|SM-2 FLIP|STUDY DUE|ALL CAUGHT UP/i.test(tierBtn.innerText || '')) {
-      tierBtn.click();
-    }
-    const selects = [...document.querySelectorAll('main select')];
-    for (const sel of selects) {
-      const opt = [...sel.options].find((o) => o.value === t);
-      if (opt) {
-        sel.value = opt.value;
-        sel.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-    }
-  }, tier);
-  await sleep(80);
-
-  // Click START if a start button is shown
-  const hasStart = await page.evalJs(`(() => {
-    const btns = [...document.querySelectorAll('main button')];
-    const startBtn = btns.find((b) => /^(START|BEGIN|LAUNCH)\\b/i.test((b.innerText || '').trim()));
-    if (startBtn && !startBtn.disabled) {
-      startBtn.click();
+    if (!h2) return false;
+    const btn = h2.closest('button') || h2.parentElement?.querySelector('button');
+    if (btn) {
+      btn.click();
       return true;
     }
-    return false;
+    h2.click();
+    return true;
+  }, setTitle);
+  assert(clicked, `Study Set card "${setTitle}" not found in Library`);
+
+  await page.waitFor(
+    () => page.evalJs(`/TERMS IN THIS SET/i.test(document.querySelector('main')?.innerText || '')`),
+    { timeoutMs: 3000, label: `Study Set "${setTitle}" detail mounted` }
+  );
+  await sleep(140);
+}
+
+/**
+ * Helper to find and launch a Quizlet Study Mode in [05] STUDY SETS (Learn / Match / Write / Test).
+ */
+export async function launchActiveRecallMode(
+  page,
+  modeName,
+  setTitle = 'Saved From Practice',
+  { scope, sessionSize } = {}
+) {
+  await openStudySetDetail(page, setTitle);
+
+  if (scope === 'ALL' || scope === 'STARRED') {
+    const scopeMatcher = scope === 'STARRED' ? /STARRED ONLY/i : /ALL TERMS/i;
+    await page.clickByText(scopeMatcher, { containerSelector: 'main', tag: 'button', timeoutMs: 1800 });
+    await sleep(100);
+  }
+
+  if (sessionSize) {
+    await page.evalFn((sz) => {
+      const btn = [...document.querySelectorAll('main button')].find(
+        (b) => (b.innerText || '').trim().toUpperCase() === String(sz).toUpperCase()
+      );
+      if (btn) btn.click();
+    }, sessionSize);
+    await sleep(100);
+  }
+
+  const launched = await page.evalFn((targetMode) => {
+    const re = new RegExp(`^${targetMode}$`, 'i');
+    const btns = [...document.querySelectorAll('main button')];
+    const launcher = btns.find((b) => {
+      const titleEl = b.querySelector('.hud-display');
+      return titleEl && re.test((titleEl.innerText || '').trim());
+    });
+    if (!launcher) return false;
+    launcher.click();
+    return true;
+  }, modeName);
+  assert(launched, `Study mode launcher "${modeName}" not found in "${setTitle}"`);
+  await sleep(180);
+}
+
+export async function assertNoStaleStudyWording(page, contextLabel = 'page') {
+  const hit = await page.evalJs(`(() => {
+    const txt = document.body?.innerText || '';
+    const m = txt.match(/\\b(flashcards?|shards?|sm-2)\\b/i);
+    return m ? m[0] : null;
   })()`);
-  if (hasStart) await sleep(140);
+  assert(!hit, `Found stale Flashcard/Shard/SM-2 wording ("${hit}") on ${contextLabel}`);
 }

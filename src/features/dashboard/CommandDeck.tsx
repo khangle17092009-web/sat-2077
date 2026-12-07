@@ -22,7 +22,6 @@ import {
   evaluateCyberwareBadges,
   getRankInfo,
 } from '../../lib/scoring';
-import { isShardDue } from '../../lib/srs';
 import { SPRING_UI, TAP_SCALE } from '../../lib/motion';
 import { CyberPanel } from '../../components/ui/CyberPanel';
 import { CyberButton } from '../../components/ui/CyberButton';
@@ -261,7 +260,7 @@ function HolographicCyberCore({
 
 export function CommandDeck() {
   const prefersReduced = useReducedMotion();
-  const { state, questions, shards, setRoute, updateCodename } = useApp();
+  const { state, questions, studySets, totalTermsCount, setRoute, updateCodename } = useApp();
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(state.profile.codename);
 
@@ -271,10 +270,6 @@ export function CommandDeck() {
   const badges = evaluateCyberwareBadges(state.profile, state.examAttempts, predicted.total);
 
   const activeGlitches = Object.values(state.glitchLog).filter((g) => !g.patched).length;
-  const dueShards = shards.reduce(
-    (acc, s) => (isShardDue(state.srsMap[s.id]) ? acc + 1 : acc),
-    0
-  );
 
   const saveName = () => {
     updateCodename(nameDraft);
@@ -333,7 +328,9 @@ export function CommandDeck() {
             <span className="font-mono text-xs text-[#CBD5E1]">
               BANK:{' '}
               <span className="font-bold text-[#00F0FF]">{questions.length} TARGETS</span> •{' '}
-              <span className="font-bold text-[#FCEE09]">{shards.length} SHARDS</span>
+              <span className="font-bold text-[#FCEE09]">
+                {totalTermsCount} TERMS • {studySets.length} SETS
+              </span>
             </span>
           </div>
         }
@@ -419,9 +416,9 @@ export function CommandDeck() {
               >
                 <span className="flex items-center gap-2 text-[#00F0FF]">
                   <Layers className="h-4 w-4 shrink-0" />
-                  SHARDS DUE NOW
+                  STUDY SET TERMS
                 </span>
-                <span className="font-bold tabular-nums text-white">{dueShards}</span>
+                <span className="font-bold tabular-nums text-white">{totalTermsCount}</span>
               </motion.button>
             </div>
           </CyberPanel>
@@ -523,7 +520,7 @@ export function CommandDeck() {
                   className="w-full"
                   onClick={() => setRoute('MEMORY_SHARDS')}
                 >
-                  SYNC SHARDS <ArrowRight className="h-3.5 w-3.5" />
+                  OPEN STUDY SETS <ArrowRight className="h-3.5 w-3.5" />
                 </CyberButton>
                 <CyberButton
                   size="md"

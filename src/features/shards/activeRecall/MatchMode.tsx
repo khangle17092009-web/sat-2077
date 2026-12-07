@@ -1,54 +1,61 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
+  ArrowLeft,
   CheckCircle2,
   Grid2x2,
+  Keyboard,
   Plus,
   RotateCcw,
   Sparkles,
+  Star,
   Timer,
   Trophy,
+  Volume2,
 } from 'lucide-react';
 import { useApp } from '../../../store/AppContext';
 import { sfx } from '../../../lib/sfx';
+import { speakEnglishTerm } from '../../../lib/studySetUtils';
 import { SPRING_BOUNCE, SPRING_UI, TAP_SCALE } from '../../../lib/motion';
 import { CyberPanel } from '../../../components/ui/CyberPanel';
 import { CyberButton } from '../../../components/ui/CyberButton';
 import { MathText } from '../../../components/ui/MathText';
-import type { MemoryShard } from '../../../types/sat';
+import type { StudyTerm } from '../../../types/sat';
 import { ShardImage } from '../ShardImage';
 import {
   buildMatchPairs,
   deduplicateRecallResults,
   formatMatchMs,
   getMatchRightText,
+  getTermDefinitionText,
   KATEX_SAFE_WRAPPER,
   shuffleArray,
-  type RecallModeCommonProps,
+  type StudyModeCommonProps,
 } from './recallUtils';
 
 interface MatchTile {
   tileId: string;
-  shardId: string;
+  termId: string;
   side: 'LEFT' | 'RIGHT';
   text: string;
-  tierLabel: string;
 }
 
 export function MatchMode({
-  tier,
+  studySet,
   scope,
   pool,
-  tierShards,
+  allSetTerms,
   onExit,
+  onSwitchMode,
   onSwitchScopeAll,
-  onOpenCreateCustom,
-  onSwitchTier,
-}: RecallModeCommonProps) {
+  onOpenAddTerm,
+  onToggleStar,
+  onSpeakTerm,
+}: StudyModeCommonProps) {
   const { state, recordRecallResult } = useApp();
   const prefersReduced = useReducedMotion() ?? false;
 
-  const [pairShards, setPairShards] = useState<MemoryShard[]>([]);
+  const [pairTerms, setPairTerms] = useState<StudyTerm[]>([]);
   const [tiles, setTiles] = useState<MatchTile[]>([]);
   const [matchedIds, setMatchedIds] = useState<Set<string>>(() => new Set());
   const [mistakeIds, setMistakeIds] = useState<Set<string>>(() => new Set());
@@ -68,9 +75,20 @@ export function MatchMode({
   srsSnapshotRef.current = state.srsMap;
   const lastSeedMetaRef = useRef<{ key: string; len: number } | null>(null);
 
-  const bestMatchMs = state.profile.recallStats?.bestMatchMsByTier?.[tier];
+  const bestMatchMs = state.profile.recallStats?.bestMatchMsByTier?.[studySet.id];
   const bestMatchRef = useRef<number | undefined>(bestMatchMs);
   bestMatchRef.current = bestMatchMs;
+
+  const speakTerm = useCallback(
+    (termText: string) => {
+      if (onSpeakTerm) {
+        onSpeakTerm(termText);
+      } else {
+        speakEnglishTerm(termText);
+      }
+    },
+    [onSpeakTerm]
+  );
 
   const initBoard = useCallback(() => {
     if (mismatchTimerRef.current !== null) {
@@ -80,27 +98,25 @@ export function MatchMode({
 
     const pairs = buildMatchPairs(pool, srsSnapshotRef.current, 6);
     const nextTiles = shuffleArray<MatchTile>(
-      pairs.flatMap((shard) => [
+      pairs.flatMap((item) => [
         {
-          tileId: `${shard.id}-L`,
-          shardId: shard.id,
+          tileId: `${item.id}-L`,
+          termId: item.id,
           side: 'LEFT',
-          text: shard.front,
-          tierLabel: shard.tier,
+          text: item.term,
         },
         {
-          tileId: `${shard.id}-R`,
-          shardId: shard.id,
+          tileId: `${item.id}-R`,
+          termId: item.id,
           side: 'RIGHT',
-          text: getMatchRightText(shard),
-          tierLabel: shard.tier,
+          text: getMatchRightText(item),
         },
       ])
     );
 
     submittedRef.current = false;
     startTimeRef.current = performance.now();
-    setPairShards(pairs);
+    setPairTerms(pairs);
     setTiles(nextTiles);
     setMatchedIds(new Set());
     setMistakeIds(new Set());
@@ -114,24 +130,24 @@ export function MatchMode({
     setLiveStatus(
       pairs.length >= 2
         ? `Match board ready with ${pairs.length} pairs.`
-        : 'Need at least 2 unique shards to launch Match.'
+        : 'Match requires at least 2 unique terms.'
     );
   }, [pool]);
 
   useEffect(() => {
-    const key = `${tier}::${scope}`;
+    const key = `${studySet.id}::${scope}`;
     const prev = lastSeedMetaRef.current;
     const shouldReseed =
       !prev ||
       prev.key !== key ||
       (prev.len === 0 && pool.length > 0) ||
-      (tier === 'CUSTOM' && !submittedRef.current && prev.len !== pool.length);
+      (!submittedRef.current && prev.len !== pool.length);
 
     lastSeedMetaRef.current = { key, len: pool.length };
     if (shouldReseed) {
       initBoard();
     }
-  }, [tier, scope, pool.length, initBoard]);
+  }, [studySet.id, scope, pool.length, initBoard]);
 
   useEffect(() => {
     return () => {
@@ -143,15 +159,15 @@ export function MatchMode({
 
   // Live stopwatch while board is active
   useEffect(() => {
-    if (pairShards.length < 2 || clearedMs !== null) return;
+    if (pairTerms.length < 2 || clearedMs !== null) return;
     const id = window.setInterval(() => {
       setElapsedMs(Math.max(0, Math.round(performance.now() - startTimeRef.current)));
     }, 100);
     return () => window.clearInterval(id);
-  }, [pairShards.length, clearedMs]);
+  }, [pairTerms.length, clearedMs]);
 
   const handleTileClick = (tile: MatchTile) => {
-    if (clearedMs !== null || matchedIds.has(tile.shardId)) return;
+    if (clearedMs !== null || matchedIds.has(tile.termId)) return;
 
     // Clear active mismatch highlight immediately so interaction is interruptible
     if (mismatchPair) {
@@ -188,17 +204,17 @@ export function MatchMode({
     }
 
     // Check match
-    if (firstTile.shardId === tile.shardId) {
+    if (firstTile.termId === tile.termId) {
       const nextMatched = new Set(matchedIds);
-      nextMatched.add(tile.shardId);
+      nextMatched.add(tile.termId);
       setMatchedIds(nextMatched);
       setSelectedTileId(null);
 
-      if (nextMatched.size === pairShards.length) {
+      if (nextMatched.size === pairTerms.length) {
         const finalMs = Math.max(1, Math.round(performance.now() - startTimeRef.current));
         const prevBest = bestMatchRef.current;
         const beatBest = prevBest === undefined || finalMs < prevBest;
-        const computedXp = Math.max(15, pairShards.length * 6 - mistakeCount * 2);
+        const computedXp = Math.max(15, pairTerms.length * 6 - mistakeCount * 2);
 
         setClearedMs(finalMs);
         setElapsedMs(finalMs);
@@ -209,24 +225,27 @@ export function MatchMode({
         if (!submittedRef.current) {
           submittedRef.current = true;
           const uniqueResults = deduplicateRecallResults(
-            pairShards.map((s) => ({
-              shardId: s.id,
-              correct: !mistakeIds.has(s.id),
+            pairTerms.map((item) => ({
+              termId: item.id,
+              correct: !mistakeIds.has(item.id),
             }))
           );
-          recordRecallResult(uniqueResults, computedXp, { tier, ms: finalMs });
+          recordRecallResult(uniqueResults, computedXp, {
+            setId: studySet.id,
+            ms: finalMs,
+          });
         }
       } else {
         sfx.correct();
         setLiveStatus(
-          `Pair matched! ${nextMatched.size} of ${pairShards.length} pairs cleared.`
+          `Pair matched! ${nextMatched.size} of ${pairTerms.length} pairs cleared.`
         );
       }
     } else {
       sfx.error();
       const nextMistakes = new Set(mistakeIds);
-      nextMistakes.add(firstTile.shardId);
-      nextMistakes.add(tile.shardId);
+      nextMistakes.add(firstTile.termId);
+      nextMistakes.add(tile.termId);
       setMistakeIds(nextMistakes);
       setMistakeCount((c) => c + 1);
       setSelectedTileId(null);
@@ -240,43 +259,50 @@ export function MatchMode({
     }
   };
 
-  if (pairShards.length < 2) {
+  if (pairTerms.length < 2) {
+    const isStarredEmpty = pool.length === 0 && scope === 'STARRED' && allSetTerms.length > 0;
+    const isSetEmpty = allSetTerms.length === 0;
+
     return (
       <CyberPanel accent="cyan" title="MATCH // SPATIAL GRID" className="mx-auto max-w-3xl">
         <div className="space-y-4 p-6 text-center sm:p-8">
           <Grid2x2 className="mx-auto h-10 w-10 text-[#00F0FF]" />
           <h2 className="hud-display text-xl font-bold text-white">
-            {pool.length === 0 && scope === 'DUE'
-              ? `0 DUE SHARDS IN ${tier}`
-              : `MATCH REQUIRES AT LEAST 2 UNIQUE SHARDS`}
+            {isStarredEmpty
+              ? '0 STARRED TERMS IN THIS SET'
+              : isSetEmpty
+              ? 'NO TERMS IN THIS SET YET'
+              : 'MATCH REQUIRES AT LEAST 2 TERMS'}
           </h2>
           <p className="mx-auto max-w-md text-sm text-[#CBD5E1]">
-            {pool.length === 0 && scope === 'DUE'
-              ? 'Your due queue is empty for this deck. Switch scope to Study All cards or choose another deck.'
-              : `Currently ${pairShards.length} unique shard available in this selection. Add another custom shard or switch decks.`}
+            {isStarredEmpty
+              ? `No starred terms in "${studySet.title}". Study all terms in this set or switch to Write mode.`
+              : isSetEmpty
+              ? `Add at least 2 terms with definitions to "${studySet.title}" to launch Match.`
+              : `Currently ${pairTerms.length} unique term with a distinct definition available in "${studySet.title}". Switch to Write mode for 1-term practice or add another term.`}
           </p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
-            {scope === 'DUE' && tierShards.length >= 2 && onSwitchScopeAll && (
-              <CyberButton variant="primary" className="min-h-[44px]" onClick={onSwitchScopeAll}>
-                <Sparkles className="h-4 w-4" /> STUDY ALL ({tierShards.length})
-              </CyberButton>
-            )}
-            {tier === 'CUSTOM' && onOpenCreateCustom && (
-              <CyberButton variant="primary" className="min-h-[44px]" onClick={onOpenCreateCustom}>
-                <Plus className="h-4 w-4" /> CREATE CUSTOM SHARD
-              </CyberButton>
-            )}
-            {onSwitchTier && (
+            {pool.length >= 1 && onSwitchMode && (
               <CyberButton
-                variant="cyan"
+                variant="primary"
                 className="min-h-[44px]"
-                onClick={() => onSwitchTier('FOUNDATION')}
+                onClick={() => onSwitchMode('WRITE')}
               >
-                SWITCH TO FOUNDATION
+                <Keyboard className="h-4 w-4" /> SWITCH TO WRITE MODE
+              </CyberButton>
+            )}
+            {scope === 'STARRED' && allSetTerms.length >= 2 && onSwitchScopeAll && (
+              <CyberButton variant="cyan" className="min-h-[44px]" onClick={onSwitchScopeAll}>
+                <Sparkles className="h-4 w-4" /> STUDY ALL TERMS ({allSetTerms.length})
+              </CyberButton>
+            )}
+            {onOpenAddTerm && (
+              <CyberButton variant="cyan" className="min-h-[44px]" onClick={onOpenAddTerm}>
+                <Plus className="h-4 w-4" /> + ADD TERM
               </CyberButton>
             )}
             <CyberButton variant="ghost" className="min-h-[44px]" onClick={onExit}>
-              BACK TO DECKS
+              <ArrowLeft className="h-4 w-4" /> BACK TO STUDY SET
             </CyberButton>
           </div>
         </div>
@@ -289,7 +315,8 @@ export function MatchMode({
       <CyberPanel
         accent="cyan"
         title="MATCH // SPATIAL GRID"
-        subtitle={`${tier} • Pair every term with its meaning or formula`}
+        subtitle={`${studySet.title} • Pair every term with its meaning or formula`}
+        className="[&>header>div>div+div]:whitespace-normal [&>header>div>div+div]:overflow-visible [&>header>div>div+div]:[text-overflow:clip] [&>header>div>div+div]:break-words sm:[&>header>div>div+div]:whitespace-nowrap sm:[&>header>div>div+div]:overflow-hidden sm:[&>header>div>div+div]:text-ellipsis"
         rightSlot={
           <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
             <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#00F0FF]/35 bg-[#00F0FF]/10 px-2.5 py-1 tabular-nums text-[#00F0FF]">
@@ -297,7 +324,7 @@ export function MatchMode({
               {formatMatchMs(clearedMs ?? elapsedMs)}
             </span>
             <span className="rounded-lg border border-white/15 bg-white/[0.06] px-2.5 py-1 tabular-nums text-[#F8FAFC]">
-              {matchedIds.size} / {pairShards.length}
+              {matchedIds.size} / {pairTerms.length}
             </span>
             {bestMatchMs !== undefined && (
               <span className="hidden items-center gap-1 rounded-lg border border-[#FCEE09]/35 bg-[#FCEE09]/10 px-2.5 py-1 tabular-nums text-[#FCEE09] sm:inline-flex">
@@ -311,9 +338,9 @@ export function MatchMode({
           {/* Sub-bar with partial board badge & restart */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#CBD5E1]">
-              {pairShards.length < 6 && (
+              {pairTerms.length < 6 && (
                 <span className="rounded-lg border border-[#FCEE09]/40 bg-[#FCEE09]/10 px-2.5 py-1 text-[#FCEE09] tabular-nums">
-                  PARTIAL BOARD ({pairShards.length}/6 PAIRS)
+                  PARTIAL BOARD ({pairTerms.length}/6 PAIRS)
                 </span>
               )}
               <span aria-live="polite" className="text-[#CBD5E1]">
@@ -345,11 +372,11 @@ export function MatchMode({
                   )}
                 </div>
                 <p className="mt-1 text-sm text-[#CBD5E1]">
-                  All {pairShards.length} pairs matched and synced to your Recall Telemetry.
+                  All {pairTerms.length} pairs matched and synced to your Recall Telemetry.
                 </p>
               </div>
 
-              <div className="mx-auto grid max-w-lg grid-cols-3 gap-3">
+              <div className="mx-auto grid max-w-lg grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
                 <div className="spatial-subcard rounded-xl p-3">
                   <div className="font-mono text-[11px] text-[#CBD5E1]">CLEAR TIME</div>
                   <div className="mt-1 font-mono text-xl font-bold tabular-nums text-[#00F0FF]">
@@ -370,59 +397,92 @@ export function MatchMode({
                 </div>
               </div>
 
-              {pairShards.some(
-                (s) => Boolean(s.imageId || s.imageUrl || (s.sourceContext && s.sourceContext.trim()))
-              ) && (
-                <div className="space-y-2.5 text-left">
-                  <div className="font-mono text-[11px] uppercase tracking-wider text-[#00F0FF]">
-                    MATCHED SHARDS REVIEW
-                  </div>
-                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                    {pairShards.map((shard) => (
+              <div className="space-y-2.5 text-left">
+                <div className="font-mono text-[11px] uppercase tracking-wider text-[#00F0FF]">
+                  MATCHED TERMS REVIEW
+                </div>
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {pairTerms.map((item) => {
+                    const liveItem = allSetTerms.find((t) => t.id === item.id) ?? item;
+                    return (
                       <div
-                        key={shard.id}
+                        key={item.id}
                         className="spatial-subcard flex items-start gap-3 rounded-xl p-3"
                       >
                         <div className="min-w-0 flex-1 space-y-1">
-                          <div className="font-mono text-xs font-bold text-[#FCEE09]">
-                            {shard.front}
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="min-w-0 break-words [overflow-wrap:anywhere] font-mono text-xs font-bold text-[#FCEE09]">
+                              {liveItem.term}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => speakTerm(liveItem.term)}
+                              aria-label={`Pronounce ${liveItem.term}`}
+                              className="touch-manipulation inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-lg border border-white/15 bg-white/[0.05] text-[#00F0FF] transition-colors hover:border-[#00F0FF]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]"
+                            >
+                              <Volume2 className="h-3.5 w-3.5" />
+                            </button>
+                            {onToggleStar && (
+                              <button
+                                type="button"
+                                aria-pressed={Boolean(liveItem.starred)}
+                                aria-label={
+                                  liveItem.starred
+                                    ? `Unstar ${liveItem.term}`
+                                    : `Star ${liveItem.term}`
+                                }
+                                onClick={() => onToggleStar(liveItem.id)}
+                                className={`touch-manipulation inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-lg border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF] ${
+                                  liveItem.starred
+                                    ? 'border-[#FCEE09]/60 bg-[#FCEE09]/15 text-[#FCEE09]'
+                                    : 'border-white/15 bg-white/[0.05] text-[#CBD5E1] hover:text-[#FCEE09]'
+                                }`}
+                              >
+                                <Star
+                                  className={`h-3.5 w-3.5 ${liveItem.starred ? 'fill-current' : ''}`}
+                                />
+                              </button>
+                            )}
                           </div>
-                          <div className="text-xs text-[#F8FAFC]">
-                            <MathText text={shard.backMeaning} className={KATEX_SAFE_WRAPPER} />
+                          <div className="break-words [overflow-wrap:anywhere] text-xs text-[#F8FAFC]">
+                            <MathText
+                              text={getTermDefinitionText(liveItem)}
+                              className={`${KATEX_SAFE_WRAPPER} break-words [overflow-wrap:anywhere]`}
+                            />
                           </div>
-                          {shard.sourceContext && shard.sourceContext.trim().length > 0 && (
-                            <p className="line-clamp-2 text-[11px] italic text-[#CBD5E1]/85">
-                              &ldquo;{shard.sourceContext}&rdquo;
+                          {liveItem.sourceContext && liveItem.sourceContext.trim().length > 0 && (
+                            <p className="line-clamp-2 break-words [overflow-wrap:anywhere] text-[11px] italic text-[#CBD5E1]/85">
+                              &ldquo;{liveItem.sourceContext}&rdquo;
                             </p>
                           )}
                         </div>
-                        {(shard.imageId || shard.imageUrl) && (
+                        {(liveItem.imageId || liveItem.imageUrl) && (
                           <ShardImage
-                            imageId={shard.imageId}
-                            imageUrl={shard.imageUrl}
-                            alt={shard.front}
+                            imageId={liveItem.imageId}
+                            imageUrl={liveItem.imageUrl}
+                            alt={liveItem.term}
                             variant="thumb"
                           />
                         )}
                       </div>
-                    ))}
-                  </div>
+                    );
+                  })}
                 </div>
-              )}
+              </div>
 
               <div className="flex flex-wrap justify-center gap-3">
                 <CyberButton variant="primary" className="min-h-[44px]" onClick={initBoard}>
                   <Sparkles className="h-4 w-4" /> PLAY AGAIN
                 </CyberButton>
                 <CyberButton variant="ghost" className="min-h-[44px]" onClick={onExit}>
-                  BACK TO DECKS
+                  <ArrowLeft className="h-4 w-4" /> BACK TO STUDY SET
                 </CyberButton>
               </div>
             </motion.div>
           ) : (
             <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-4">
               {tiles.map((tile) => {
-                const isMatched = matchedIds.has(tile.shardId);
+                const isMatched = matchedIds.has(tile.termId);
                 const isSelected = selectedTileId === tile.tileId;
                 const isMismatch =
                   mismatchPair !== null &&
@@ -464,10 +524,10 @@ export function MatchMode({
                       {isMatched && <CheckCircle2 className="h-3.5 w-3.5 text-[#00FF9F]" />}
                     </div>
 
-                    <div className={`my-auto pt-1 ${KATEX_SAFE_WRAPPER}`}>
+                    <div className={`my-auto pt-1 ${KATEX_SAFE_WRAPPER} break-words [overflow-wrap:anywhere]`}>
                       <MathText
                         text={tile.text}
-                        className={`text-xs leading-snug sm:text-sm ${
+                        className={`break-words [overflow-wrap:anywhere] text-xs leading-snug sm:text-sm ${
                           tile.side === 'LEFT' ? 'font-bold text-[#FCEE09]' : 'font-medium text-[#F8FAFC]'
                         }`}
                       />

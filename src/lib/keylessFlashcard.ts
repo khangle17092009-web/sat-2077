@@ -1,5 +1,4 @@
-// 100% Keyless Dictionary + Keyless Illustration Engine for SAT://2077 Flashcards
-import type { MemoryShard } from '../types/sat';
+// 100% Keyless Dictionary, Simpler Synonyms & Illustration Engine for SAT://2077 Study Sets
 
 const DICT_TIMEOUT_MS = 5_500;
 const WIKI_SEARCH_TIMEOUT_MS = 5_500;
@@ -9,10 +8,11 @@ const MAX_IMAGE_HEIGHT = 384;
 
 export interface KeylessTextResult {
   backMeaning: string;
+  plainEnglish: string;
   synonyms: string;
   example: string;
   visualQuery: string;
-  source: 'builtin' | 'dictionary' | 'context';
+  source: 'dictionary' | 'helper' | 'context';
 }
 
 export interface KeylessImageResult {
@@ -20,6 +20,235 @@ export interface KeylessImageResult {
   imageMimeType: string;
   imageSource: 'wikimedia' | 'procedural';
 }
+
+interface AcademicHelperEntry {
+  posAbbr: string;
+  viMeaning: string;
+  plainEnglish: string;
+  synonyms: string;
+  example?: string;
+}
+
+const ACADEMIC_HELPER_MAP: Record<string, AcademicHelperEntry> = {
+  ephemeral: {
+    posAbbr: 'adj.',
+    viMeaning: 'ngắn ngủi, chóng tàn',
+    plainEnglish: 'Lasting for only a very short time.',
+    synonyms: 'short-lived, brief, temporary, fleeting',
+    example: 'Fame on social media is often ephemeral.',
+  },
+  transient: {
+    posAbbr: 'adj.',
+    viMeaning: 'tạm thời, thoáng qua',
+    plainEnglish: 'Lasting only briefly; not permanent.',
+    synonyms: 'temporary, brief, passing, short-lived',
+  },
+  fleeting: {
+    posAbbr: 'adj.',
+    viMeaning: 'thoáng qua, ngắn ngủi',
+    plainEnglish: 'Passing quickly and lasting a very short time.',
+    synonyms: 'brief, quick, short-lived, passing',
+  },
+  mitigate: {
+    posAbbr: 'v.',
+    viMeaning: 'làm giảm nhẹ, làm dịu bớt',
+    plainEnglish: 'To make something less harmful, severe, or painful.',
+    synonyms: 'reduce, ease, soften, lessen',
+    example: 'Planting trees helps mitigate urban heat.',
+  },
+  alleviate: {
+    posAbbr: 'v.',
+    viMeaning: 'làm dịu đi, giảm bớt',
+    plainEnglish: 'To make pain or a problem less severe.',
+    synonyms: 'ease, relieve, reduce, lessen',
+  },
+  ambiguous: {
+    posAbbr: 'adj.',
+    viMeaning: 'mơ hồ, không rõ ràng',
+    plainEnglish: 'Open to more than one meaning; unclear.',
+    synonyms: 'unclear, vague, uncertain, confusing',
+  },
+  equivocal: {
+    posAbbr: 'adj.',
+    viMeaning: 'lập lờ, nước đôi',
+    plainEnglish: 'Unclear or uncertain, often on purpose.',
+    synonyms: 'unclear, vague, uncertain, mixed',
+  },
+  bolster: {
+    posAbbr: 'v.',
+    viMeaning: 'củng cố, tăng cường',
+    plainEnglish: 'To support, strengthen, or improve something.',
+    synonyms: 'strengthen, support, boost, back up',
+  },
+  corroborate: {
+    posAbbr: 'v.',
+    viMeaning: 'xác nhận, chứng thực',
+    plainEnglish: 'To confirm or support a statement with new evidence.',
+    synonyms: 'confirm, back up, support, verify',
+  },
+  substantiate: {
+    posAbbr: 'v.',
+    viMeaning: 'chứng minh, làm rõ bằng chứng cứ',
+    plainEnglish: 'To show that a claim is true using solid proof.',
+    synonyms: 'prove, confirm, support, back up',
+  },
+  pragmatic: {
+    posAbbr: 'adj.',
+    viMeaning: 'thực tế, thực dụng',
+    plainEnglish: 'Focused on practical results rather than theory.',
+    synonyms: 'practical, realistic, sensible, down-to-earth',
+  },
+  tenacious: {
+    posAbbr: 'adj.',
+    viMeaning: 'kiên trì, bền bỉ',
+    plainEnglish: 'Refusing to give up; holding on firmly.',
+    synonyms: 'persistent, determined, steady, stubborn',
+  },
+  resilient: {
+    posAbbr: 'adj.',
+    viMeaning: 'kiên cường, hồi phục nhanh',
+    plainEnglish: 'Able to recover quickly from difficulties.',
+    synonyms: 'tough, strong, adaptable, hardy',
+  },
+  ameliorate: {
+    posAbbr: 'v.',
+    viMeaning: 'cải thiện, làm tốt hơn',
+    plainEnglish: 'To make a bad or difficult situation better.',
+    synonyms: 'improve, ease, help, fix',
+  },
+  ubiquitous: {
+    posAbbr: 'adj.',
+    viMeaning: 'có mặt ở khắp mọi nơi',
+    plainEnglish: 'Found or seeming to be everywhere at once.',
+    synonyms: 'everywhere, widespread, common, universal',
+  },
+  disparate: {
+    posAbbr: 'adj.',
+    viMeaning: 'khác biệt hoàn toàn',
+    plainEnglish: 'Very different from one another and hard to compare.',
+    synonyms: 'different, varied, separate, distinct',
+  },
+  obscure: {
+    posAbbr: 'adj.',
+    viMeaning: 'mờ mịt, ít người biết đến',
+    plainEnglish: 'Not well known or hard to understand clearly.',
+    synonyms: 'unclear, hidden, unknown, vague',
+  },
+  lucid: {
+    posAbbr: 'adj.',
+    viMeaning: 'minh bạch, dễ hiểu',
+    plainEnglish: 'Expressed clearly and easy to understand.',
+    synonyms: 'clear, simple, readable, plain',
+  },
+  proliferate: {
+    posAbbr: 'v.',
+    viMeaning: 'sinh sôi nảy nở, tăng nhanh',
+    plainEnglish: 'To increase or spread rapidly in number.',
+    synonyms: 'multiply, grow, spread, expand',
+  },
+  disseminate: {
+    posAbbr: 'v.',
+    viMeaning: 'phổ biến, truyền bá rộng rãi',
+    plainEnglish: 'To spread information or ideas widely.',
+    synonyms: 'spread, share, distribute, broadcast',
+  },
+  venerate: {
+    posAbbr: 'v.',
+    viMeaning: 'tôn kính, sùng bái',
+    plainEnglish: 'To feel or show deep respect for someone or something.',
+    synonyms: 'respect, honor, admire, value',
+  },
+  exonerate: {
+    posAbbr: 'v.',
+    viMeaning: 'minh oan, miễn tội',
+    plainEnglish: 'To clear someone from blame or wrongdoing.',
+    synonyms: 'clear, free, excuse, acquit',
+  },
+  obfuscate: {
+    posAbbr: 'v.',
+    viMeaning: 'làm tối nghĩa, gây khó hiểu',
+    plainEnglish: 'To intentionally make something unclear or confusing.',
+    synonyms: 'confuse, blur, hide, cloud',
+  },
+  admonition: {
+    posAbbr: 'n.',
+    viMeaning: 'lời khiển trách, lời cảnh báo nhẹ',
+    plainEnglish: 'A firm warning or gentle scolding about behavior.',
+    synonyms: 'warning, advice, caution, scolding',
+  },
+  superficial: {
+    posAbbr: 'adj.',
+    viMeaning: 'hời hợt, bề ngoài',
+    plainEnglish: 'Existing only on the surface; lacking depth.',
+    synonyms: 'shallow, surface, slight, skin-deep',
+  },
+  'high-stakes': {
+    posAbbr: 'adj.',
+    viMeaning: 'có tính quyết định cao, nhiều rủi ro',
+    plainEnglish: 'Involving serious risk or very important consequences.',
+    synonyms: 'risky, critical, major, high-risk',
+  },
+  eloquent: {
+    posAbbr: 'adj.',
+    viMeaning: 'hùng biện, lưu loát và thuyết phục',
+    plainEnglish: 'Fluent, clear, and persuasive in speaking or writing.',
+    synonyms: 'fluent, expressive, persuasive, clear',
+  },
+  candid: {
+    posAbbr: 'adj.',
+    viMeaning: 'thẳng thắn, chân thật',
+    plainEnglish: 'Truthful and direct, even when it is difficult.',
+    synonyms: 'honest, direct, open, frank',
+  },
+  undermine: {
+    posAbbr: 'v.',
+    viMeaning: 'làm suy yếu, phá ngầm',
+    plainEnglish: 'To gradually weaken someone or something.',
+    synonyms: 'weaken, hurt, damage, undercut',
+  },
+  refute: {
+    posAbbr: 'v.',
+    viMeaning: 'bác bỏ, chứng minh là sai',
+    plainEnglish: 'To prove that a statement or claim is false.',
+    synonyms: 'disprove, reject, deny, counter',
+  },
+  nuance: {
+    posAbbr: 'n.',
+    viMeaning: 'sắc thái tinh tế',
+    plainEnglish: 'A small, subtle difference in meaning or tone.',
+    synonyms: 'detail, shade, subtlety, hint',
+  },
+  prevalent: {
+    posAbbr: 'adj.',
+    viMeaning: 'phổ biến, thịnh hành',
+    plainEnglish: 'Common and widespread in a particular area or time.',
+    synonyms: 'common, widespread, frequent, usual',
+  },
+  empirical: {
+    posAbbr: 'adj.',
+    viMeaning: 'dựa trên thực nghiệm và quan sát',
+    plainEnglish: 'Based on observation and real data rather than theory.',
+    synonyms: 'observed, practical, factual, data-based',
+  },
+  feasible: {
+    posAbbr: 'adj.',
+    viMeaning: 'khả thi, có thể thực hiện được',
+    plainEnglish: 'Possible and practical to do easily.',
+    synonyms: 'possible, doable, practical, workable',
+  },
+  stringent: {
+    posAbbr: 'adj.',
+    viMeaning: 'nghiêm ngặt, chặt chẽ',
+    plainEnglish: 'Very strict, precise, and demanding.',
+    synonyms: 'strict, firm, tough, rigid',
+  },
+  tentative: {
+    posAbbr: 'adj.',
+    viMeaning: 'tạm thời, chưa chắc chắn',
+    plainEnglish: 'Not yet final or fully decided.',
+    synonyms: 'uncertain, temporary, cautious, unconfirmed',
+  },
+};
 
 const VISUAL_METAPHOR_MAP: Record<string, string> = {
   ephemeral: 'hourglass sand',
@@ -160,17 +389,16 @@ export function resolveVisualQuery(word: string, preferredQuery?: string): strin
   return candidates[0] ?? word.trim();
 }
 
-function findBuiltInShard(word: string, builtInShards?: MemoryShard[]): MemoryShard | undefined {
-  if (!builtInShards || builtInShards.length === 0) return undefined;
-  const candidates = new Set(getWordCandidates(word));
-  if (candidates.size === 0) return undefined;
-
-  // Prefer exact front match first
-  const exactLower = word.trim().toLowerCase();
-  const exact = builtInShards.find((s) => s.front.trim().toLowerCase() === exactLower);
-  if (exact) return exact;
-
-  return builtInShards.find((s) => candidates.has(s.front.trim().toLowerCase()));
+function findHelperEntry(word: string): AcademicHelperEntry | undefined {
+  const exact = word.trim().toLowerCase();
+  if (!exact) return undefined;
+  if (ACADEMIC_HELPER_MAP[exact]) return ACADEMIC_HELPER_MAP[exact];
+  for (const candidate of getWordCandidates(word)) {
+    if (ACADEMIC_HELPER_MAP[candidate]) {
+      return ACADEMIC_HELPER_MAP[candidate];
+    }
+  }
+  return undefined;
 }
 
 interface FreeDictionaryParsed {
@@ -181,13 +409,14 @@ interface FreeDictionaryParsed {
 }
 
 async function fetchFreeDictionary(word: string): Promise<FreeDictionaryParsed | null> {
-  const lookupTerm = getWordCandidates(word)[0] ?? word.trim();
-  if (!lookupTerm || lookupTerm.includes(' ')) {
-    // Free Dictionary supports single words best; still try exact phrase if short
-    if (!word.trim()) return null;
+  const trimmed = word.trim();
+  if (!trimmed || /\s+/.test(trimmed)) {
+    return null;
   }
 
-  for (const term of [...new Set([word.trim().toLowerCase(), lookupTerm])]) {
+  const lookupTerm = getWordCandidates(trimmed)[0] ?? trimmed;
+
+  for (const term of [...new Set([trimmed.toLowerCase(), lookupTerm])]) {
     if (!term) continue;
     try {
       const res = await fetchWithTimeout(
@@ -211,16 +440,26 @@ async function fetchFreeDictionary(word: string): Promise<FreeDictionaryParsed |
 
       const entry = Array.isArray(json) ? json[0] : undefined;
       const firstMeaning = entry?.meanings?.[0];
-      const firstDef = firstMeaning?.definitions?.[0];
+      const definitions = firstMeaning?.definitions ?? [];
+      const firstDef = definitions.find((d) => typeof d.definition === 'string' && d.definition.trim());
       if (!firstDef?.definition) continue;
+
+      // Pick the clearest/shortest reasonable definition among the top 3 for plain English readability
+      const shortCandidate = definitions
+        .slice(0, 3)
+        .map((d) => d.definition?.trim() ?? '')
+        .filter((d) => d.length >= 8)
+        .sort((a, b) => a.length - b.length)[0];
+      const chosenDef = shortCandidate || firstDef.definition.trim();
 
       const rawPos = (firstMeaning?.partOfSpeech ?? '').toLowerCase();
       const posAbbr = POS_TO_ABBR[rawPos] ?? (rawPos ? `${rawPos}.` : '');
 
       const synonymSet = new Set<string>();
       for (const s of [...(firstMeaning?.synonyms ?? []), ...(firstDef.synonyms ?? [])]) {
-        if (typeof s === 'string' && s.trim() && s.trim().toLowerCase() !== term) {
-          synonymSet.add(s.trim());
+        const cleanSyn = typeof s === 'string' ? s.trim() : '';
+        if (cleanSyn && cleanSyn.toLowerCase() !== term) {
+          synonymSet.add(cleanSyn);
           if (synonymSet.size >= 4) break;
         }
       }
@@ -238,7 +477,7 @@ async function fetchFreeDictionary(word: string): Promise<FreeDictionaryParsed |
 
       return {
         posAbbr,
-        definition: firstDef.definition.trim(),
+        definition: chosenDef,
         synonyms: [...synonymSet],
         example,
       };
@@ -247,6 +486,128 @@ async function fetchFreeDictionary(word: string): Promise<FreeDictionaryParsed |
     }
   }
   return null;
+}
+
+interface DatamuseWordItem {
+  word?: string;
+  score?: number;
+  tags?: string[];
+  defs?: string[];
+}
+
+function parseDatamuseFrequency(tags?: string[]): number {
+  if (!Array.isArray(tags)) return 0;
+  for (const tag of tags) {
+    if (typeof tag === 'string' && tag.startsWith('f:')) {
+      const val = Number(tag.slice(2));
+      if (Number.isFinite(val)) return val;
+    }
+  }
+  return 0;
+}
+
+function parseDatamuseDef(defs?: string[]): { posAbbr: string; definition: string } {
+  if (!Array.isArray(defs) || defs.length === 0) {
+    return { posAbbr: '', definition: '' };
+  }
+  const first = defs.find((d) => typeof d === 'string' && d.trim());
+  if (!first) return { posAbbr: '', definition: '' };
+  const tabIdx = first.indexOf('\t');
+  if (tabIdx === -1) {
+    return { posAbbr: '', definition: first.trim() };
+  }
+  const rawPos = first.slice(0, tabIdx).trim().toLowerCase();
+  const posMap: Record<string, string> = {
+    n: 'n.',
+    v: 'v.',
+    adj: 'adj.',
+    adv: 'adv.',
+  };
+  const defText = first.slice(tabIdx + 1).trim();
+  const formattedDef =
+    defText.length > 0 ? defText.charAt(0).toUpperCase() + defText.slice(1) : '';
+  return {
+    posAbbr: posMap[rawPos] ?? POS_TO_ABBR[rawPos] ?? '',
+    definition: formattedDef,
+  };
+}
+
+async function fetchDatamuseSynonyms(word: string): Promise<string[]> {
+  const trimmed = word.trim();
+  if (!trimmed || /\s+/.test(trimmed)) return [];
+  const candidates = new Set(getWordCandidates(trimmed));
+  const lookup = getWordCandidates(trimmed)[0] ?? trimmed.toLowerCase();
+
+  try {
+    const res = await fetchWithTimeout(
+      `https://api.datamuse.com/words?rel_syn=${encodeURIComponent(lookup)}&md=f&max=8`,
+      { method: 'GET' },
+      DICT_TIMEOUT_MS
+    );
+    if (!res.ok) return [];
+    const items = (await res.json()) as DatamuseWordItem[];
+    if (!Array.isArray(items)) return [];
+
+    return items
+      .filter((item) => {
+        const w = item.word?.trim().toLowerCase() ?? '';
+        return w.length > 1 && !candidates.has(w) && w !== trimmed.toLowerCase();
+      })
+      .sort((a, b) => parseDatamuseFrequency(b.tags) - parseDatamuseFrequency(a.tags))
+      .map((item) => item.word!.trim())
+      .filter((w, idx, arr) => arr.findIndex((x) => x.toLowerCase() === w.toLowerCase()) === idx)
+      .slice(0, 4);
+  } catch {
+    return [];
+  }
+}
+
+async function fetchDatamuseMlFallback(
+  word: string
+): Promise<{ synonyms: string[]; definition: string; posAbbr: string }> {
+  const trimmed = word.trim();
+  if (!trimmed || /\s+/.test(trimmed)) {
+    return { synonyms: [], definition: '', posAbbr: '' };
+  }
+  const candidates = new Set(getWordCandidates(trimmed));
+  const lookup = getWordCandidates(trimmed)[0] ?? trimmed.toLowerCase();
+
+  try {
+    const res = await fetchWithTimeout(
+      `https://api.datamuse.com/words?ml=${encodeURIComponent(lookup)}&md=fd&max=8`,
+      { method: 'GET' },
+      DICT_TIMEOUT_MS
+    );
+    if (!res.ok) return { synonyms: [], definition: '', posAbbr: '' };
+    const items = (await res.json()) as DatamuseWordItem[];
+    if (!Array.isArray(items) || items.length === 0) {
+      return { synonyms: [], definition: '', posAbbr: '' };
+    }
+
+    let definition = '';
+    let posAbbr = '';
+    for (const item of items) {
+      const parsedDef = parseDatamuseDef(item.defs);
+      if (parsedDef.definition) {
+        definition = parsedDef.definition;
+        posAbbr = parsedDef.posAbbr;
+        break;
+      }
+    }
+
+    const synonyms = items
+      .filter((item) => {
+        const w = item.word?.trim().toLowerCase() ?? '';
+        return w.length > 1 && !w.includes(' ') && !candidates.has(w) && w !== trimmed.toLowerCase();
+      })
+      .sort((a, b) => parseDatamuseFrequency(b.tags) - parseDatamuseFrequency(a.tags))
+      .map((item) => item.word!.trim())
+      .slice(0, 4);
+
+    return { synonyms, definition, posAbbr };
+  } catch {
+    return { synonyms: [], definition: '', posAbbr: '' };
+  }
 }
 
 async function fetchVietnameseTranslation(word: string): Promise<string> {
@@ -278,58 +639,84 @@ async function fetchVietnameseTranslation(word: string): Promise<string> {
 
 export async function generateKeylessFlashcardText(
   word: string,
-  sourceContext?: string,
-  builtInShards?: MemoryShard[]
+  sourceContext?: string
 ): Promise<KeylessTextResult> {
   const cleanWord = word.trim();
   const trimmedContext = sourceContext?.trim();
+  const isPhrase = /\s+/.test(cleanWord);
+  const helper = findHelperEntry(cleanWord);
 
-  const builtIn = findBuiltInShard(cleanWord, builtInShards);
-  if (builtIn) {
-    return {
-      backMeaning: builtIn.backMeaning,
-      synonyms: builtIn.synonyms?.trim() || 'Core SAT vocabulary',
-      example: trimmedContext || builtIn.example?.trim() || '',
-      visualQuery: resolveVisualQuery(cleanWord),
-      source: 'builtin',
-    };
-  }
-
-  const [dictResult, viResult] = await Promise.allSettled([
-    fetchFreeDictionary(cleanWord),
+  const [dictResult, synResult, viResult] = await Promise.allSettled([
+    isPhrase ? Promise.resolve(null) : fetchFreeDictionary(cleanWord),
+    isPhrase ? Promise.resolve([] as string[]) : fetchDatamuseSynonyms(cleanWord),
     fetchVietnameseTranslation(cleanWord),
   ]);
 
   const dict = dictResult.status === 'fulfilled' ? dictResult.value : null;
+  const relSyns = synResult.status === 'fulfilled' ? synResult.value : [];
   const viRaw = viResult.status === 'fulfilled' ? viResult.value : '';
-  const viMeaning =
-    viRaw && viRaw.toLowerCase() !== cleanWord.toLowerCase() ? viRaw : '';
+  const viOnline = viRaw && viRaw.toLowerCase() !== cleanWord.toLowerCase() ? viRaw : '';
 
-  const posPrefix = dict?.posAbbr ? `(${dict.posAbbr}) ` : '';
-  let backMeaning = '';
-  if (viMeaning && dict?.definition) {
-    backMeaning = `${posPrefix}${viMeaning} — ${dict.definition}`;
-  } else if (viMeaning) {
-    backMeaning = `${posPrefix}${viMeaning}`;
-  } else if (dict?.definition) {
-    backMeaning = `${posPrefix}${dict.definition}`;
-  } else {
-    backMeaning = '(SAT) Từ/cụm từ đã lưu từ ngữ cảnh bài đọc';
+  const mergedSynonyms: string[] = [];
+  const seenSyns = new Set<string>([cleanWord.toLowerCase()]);
+  for (const candidate of [...relSyns, ...(dict?.synonyms ?? [])]) {
+    const c = candidate.trim();
+    const lower = c.toLowerCase();
+    if (!c || seenSyns.has(lower)) continue;
+    seenSyns.add(lower);
+    mergedSynonyms.push(c);
+    if (mergedSynonyms.length >= 4) break;
   }
 
+  let mlDef = '';
+  let mlPosAbbr = '';
+  if (!isPhrase && (mergedSynonyms.length < 2 || !dict?.definition)) {
+    const ml = await fetchDatamuseMlFallback(cleanWord);
+    mlDef = ml.definition;
+    mlPosAbbr = ml.posAbbr;
+    if (mergedSynonyms.length < 2) {
+      for (const candidate of ml.synonyms) {
+        const c = candidate.trim();
+        const lower = c.toLowerCase();
+        if (!c || seenSyns.has(lower)) continue;
+        seenSyns.add(lower);
+        mergedSynonyms.push(c);
+        if (mergedSynonyms.length >= 4) break;
+      }
+    }
+  }
+
+  const posAbbr = dict?.posAbbr || mlPosAbbr || helper?.posAbbr || '';
+  const posPrefix = posAbbr ? `(${posAbbr}) ` : '';
+  const viMeaning = viOnline || helper?.viMeaning || '';
+
+  const plainEnglish =
+    dict?.definition ||
+    mlDef ||
+    helper?.plainEnglish ||
+    (trimmedContext
+      ? `Used in context: "${trimmedContext.slice(0, 140)}"`
+      : isPhrase
+      ? 'English phrase saved for active study.'
+      : 'Vocabulary term saved for active study.');
+
+  const backMeaning = viMeaning ? `${posPrefix}${viMeaning}` : `${posPrefix}${plainEnglish}`;
+
   const synonyms =
-    dict && dict.synonyms.length > 0
-      ? dict.synonyms.join(', ')
-      : 'Saved from study context';
+    mergedSynonyms.length > 0
+      ? mergedSynonyms.join(', ')
+      : helper?.synonyms ?? '';
 
-  const example = trimmedContext || dict?.example || '';
+  const example = trimmedContext || dict?.example || helper?.example || '';
 
+  const hasLiveData = Boolean(dict || viOnline || mlDef || relSyns.length > 0);
   return {
     backMeaning,
+    plainEnglish,
     synonyms,
     example,
     visualQuery: resolveVisualQuery(cleanWord),
-    source: dict || viMeaning ? 'dictionary' : 'context',
+    source: hasLiveData ? 'dictionary' : helper ? 'helper' : 'context',
   };
 }
 

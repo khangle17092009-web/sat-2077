@@ -16,9 +16,12 @@ import {
   sleep,
 } from '../lib/probes.mjs';
 import {
+  addTermViaUi,
   answerCurrentDrillQuestion,
   applyCustomUrlWallpaper,
+  bulkImportTermsViaUi,
   completeDailyHardBreachExam,
+  createStudySetViaUi,
   playLearnSession,
   playMatchSession,
   resetBackdropToProcedural,
@@ -114,10 +117,16 @@ export function getTier3Tests() {
       async run({ page, appUrl }) {
         await page.setViewport(1440, 900, false);
         await page.resetState(appUrl);
+        await bulkImportTermsViaUi(
+          page,
+          'Saved From Practice',
+          'ephemeral - short-lived\nmitigate - make less severe\nlucid - clear',
+          { format: 'AUTO', includeImages: false }
+        );
         const before = await getLocalStorageState(page);
         const startXp = before?.profile?.xp ?? 0;
 
-        await playLearnSession(page, { tier: 'FOUNDATION' });
+        await playLearnSession(page, { setTitle: 'Saved From Practice' });
         await page.reload();
         await navigateRoute(page, 'COMMAND_DECK');
         const after = await getLocalStorageState(page);
@@ -166,15 +175,21 @@ export function getTier3Tests() {
     {
       id: 'T3-06',
       feature: 'F5+F6+F7',
-      title: 'iPad Portrait 768x1024: Active Recall Match (vivid) -> Drill Bank (Focus) with single-row nav & zero overflow',
+      title: 'iPad Portrait 768x1024: Study Sets Match (vivid) -> Drill Bank (Focus) with single-row nav & zero overflow',
       async run({ page, appUrl }) {
         await page.setViewport(768, 1024, true);
         await page.resetState(appUrl);
-        await playMatchSession(page, { tier: 'FOUNDATION' });
+        await bulkImportTermsViaUi(
+          page,
+          'Saved From Practice',
+          'ephemeral - short-lived\nmitigate - make less severe\nbolster - strengthen',
+          { format: 'AUTO', includeImages: false }
+        );
+        await playMatchSession(page, { setTitle: 'Saved From Practice' });
         let nav = await getNavGeometry(page);
         assert(nav.singleRow && nav.noOverflow, 'iPad Portrait layout failed during Match Mode');
         await sleep(300);
-        assert((await measureFocusMode(page)).effectiveAlpha <= 0.15, 'Focus scrim active on Memory Shards');
+        assert((await measureFocusMode(page)).effectiveAlpha <= 0.15, 'Focus scrim active on Study Sets');
 
         await navigateRoute(page, 'DRILL_BANK');
         await sleep(550);
@@ -229,22 +244,27 @@ export function getTier3Tests() {
     {
       id: 'T3-09',
       feature: 'F7+Persistence',
-      title: 'Custom KaTeX shard ($E=mc^2$) + Active Recall Write/Test persists across reload',
+      title: 'Custom Study Set + KaTeX term ($E=mc^2$) + Active Recall Write persists across reload',
       async run({ page, appUrl }) {
         await page.setViewport(1440, 900, false);
         await page.resetState(appUrl);
-        await navigateRoute(page, 'MEMORY_SHARDS');
-        await page.clickByText(/ADD CUSTOM SHARD/i, { containerSelector: 'main', timeoutMs: 2000 });
-        await page.fillSelector('#custom-shard-front', 'Mass-Energy Equivalence');
-        await page.fillSelector('#custom-shard-back', '$E=mc^2$');
-        await page.clickByText(/SAVE SHARD/i, { containerSelector: 'main', timeoutMs: 2000 });
-        await launchActiveRecallMode(page, 'WRITE', 'CUSTOM');
+        await createStudySetViaUi(page, 'Physics Formulas', 'Energy and momentum');
+        await addTermViaUi(page, 'Physics Formulas', {
+          term: 'Mass-Energy Equivalence',
+          definition: '$E=mc^2$',
+          includeImage: false,
+        });
+        await launchActiveRecallMode(page, 'WRITE', 'Physics Formulas');
         await sleep(150);
-        await page.fillSelector('main input[type="text"], main input:not([type]), main textarea', 'Mass-Energy Equivalence', { timeoutMs: 1800 });
-        await page.clickByText(/CHECK|SUBMIT|VERIFY/i, { containerSelector: 'main', timeoutMs: 1800 });
+        await page.fillSelector('#write-recall-input', 'Mass-Energy Equivalence', { timeoutMs: 1800 });
+        await page.clickByText(/CHECK ANSWER/i, { containerSelector: 'main', timeoutMs: 1800 });
         await page.reload();
         const ls = await getLocalStorageState(page);
-        assert(ls?.customShards?.some((s) => s.front === 'Mass-Energy Equivalence'), 'Custom KaTeX shard did not persist');
+        const foundSet = (ls?.studySets || []).find((s) => s.title === 'Physics Formulas');
+        assert(
+          foundSet && foundSet.terms.some((t) => t.term === 'Mass-Energy Equivalence'),
+          'Custom Study Set KaTeX term did not persist'
+        );
         page.assertNoRuntimeErrors('T3-09');
       },
     },

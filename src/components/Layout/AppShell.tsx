@@ -16,7 +16,6 @@ import {
 import { useApp } from '../../store/AppContext';
 import type { AppRoute } from '../../types/sat';
 import { getRankInfo } from '../../lib/scoring';
-import { isShardDue } from '../../lib/srs';
 import { SPRING_UI, TAP_SCALE } from '../../lib/motion';
 import { NightCityBackdrop } from './NightCityBackdrop';
 
@@ -33,7 +32,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'SIMULATION', code: '02', label: 'SIMULATION', mobileLabel: 'SIM', icon: Terminal },
   { id: 'DRILL_BANK', code: '03', label: 'DRILL', mobileLabel: 'DRILL', icon: Cpu },
   { id: 'GLITCH_LOG', code: '04', label: 'GLITCH LOG', mobileLabel: 'GLITCH', icon: AlertOctagon },
-  { id: 'MEMORY_SHARDS', code: '05', label: 'SHARDS', mobileLabel: 'SHARDS', icon: Layers },
+  { id: 'MEMORY_SHARDS', code: '05', label: 'STUDY SETS', mobileLabel: 'SETS', icon: Layers },
   { id: 'DATA_VAULT', code: '06', label: 'VAULT', mobileLabel: 'VAULT', icon: Database },
 ];
 
@@ -43,7 +42,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setRoute,
     activeExamId,
     state,
-    shards,
+    totalTermsCount,
     wallpaperObjectUrl,
     toggleSfx,
     toggleReducedFx,
@@ -71,10 +70,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const rankInfo = getRankInfo(state.profile.xp);
   const activeGlitchesCount = Object.values(state.glitchLog).filter((g) => !g.patched).length;
-  const dueShardsCount = shards.reduce(
-    (acc, s) => (isShardDue(state.srsMap[s.id]) ? acc + 1 : acc),
-    0
-  );
 
   // Focus Mode dims & blurs Night City on Simulation & Drill Bank so Reading/KaTeX stays crisp
   const focusMode = route === 'SIMULATION' || route === 'DRILL_BANK';
@@ -270,9 +265,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         {activeGlitchesCount}
                       </span>
                     )}
-                    {item.id === 'MEMORY_SHARDS' && dueShardsCount > 0 && (
-                      <span className="hidden shrink-0 rounded-md border border-[#00F0FF]/45 bg-[#00F0FF]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[#00F0FF] xl:inline">
-                        {dueShardsCount > 999 ? '999+' : dueShardsCount}
+                    {item.id === 'MEMORY_SHARDS' && totalTermsCount > 0 && (
+                      <span
+                        aria-label={`${totalTermsCount} study terms`}
+                        className="hidden shrink-0 rounded-md border border-[#00F0FF]/45 bg-[#00F0FF]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[#00F0FF] xl:inline"
+                      >
+                        {totalTermsCount > 999 ? '999+' : totalTermsCount}
                       </span>
                     )}
                   </motion.button>

@@ -91,6 +91,7 @@ export interface GlitchEntry {
   attemptsCount: number;
 }
 
+/** @deprecated Legacy v1 migration shape */
 export type ShardTier = 'FOUNDATION' | 'INTERMEDIATE' | 'ADVANCED' | 'MATH_FORMULA' | 'CUSTOM';
 
 export type SrsRating = 'AGAIN' | 'HARD' | 'GOOD' | 'EASY';
@@ -104,6 +105,7 @@ export interface ShardSrsState {
   lastReviewedAt?: string;
 }
 
+/** @deprecated Legacy v1 migration shape */
 export interface MemoryShard {
   id: string;
   index?: number;
@@ -116,6 +118,33 @@ export interface MemoryShard {
   imageUrl?: string; // Optional external/static image URL
   sourceContext?: string; // Passage/question snippet where word was captured
   aiGenerated?: boolean; // True when generated via Gemini AI
+}
+
+export interface StudyTerm {
+  id: string;
+  term: string;                // English word, phrase, or Math concept title
+  definition: string;          // Vietnamese and/or English meaning (supports $LaTeX$)
+  plainEnglish?: string;       // Plain-English explanation (auto-enriched or manual)
+  synonyms?: string;           // Simpler English synonyms or memory tip
+  example?: string;            // Example sentence or $LaTeX$ formula
+  imageId?: string;            // IndexedDB key in 'shard_images' store
+  imageUrl?: string;           // Optional external/static image URL
+  sourceContext?: string;      // Passage/question snippet captured during study
+  starred?: boolean;           // Quizlet ★ star flag (default false)
+  aiGenerated?: boolean;       // True when enriched using optional Gemini key
+  isMathFormula?: boolean;     // True for KaTeX-formula-focused terms
+  createdAt: string;           // ISO timestamp
+  updatedAt?: string;          // ISO timestamp
+}
+
+export interface StudySet {
+  id: string;                  // 'set-saved-from-practice' for default set, else 'set-<uuid>'
+  title: string;               // Default: 'Saved From Practice'
+  description?: string;
+  isDefault?: boolean;         // True for protected 'Saved From Practice' set
+  terms: StudyTerm[];
+  createdAt: string;
+  updatedAt: string;
 }
 
 export type VaultCategory =

@@ -7,8 +7,10 @@ import type {
   Question,
   SatDomain,
   SatSection,
+  StudyTerm,
 } from '../../types/sat';
 import { ALL_DOMAINS } from '../../lib/scoring';
+import { parseCsvRow } from '../../lib/studySetUtils';
 import { CyberPanel } from '../../components/ui/CyberPanel';
 import { CyberButton } from '../../components/ui/CyberButton';
 
@@ -33,30 +35,6 @@ const SAMPLE_QUESTIONS_TEMPLATE = [
   },
 ];
 
-function parseCsvRow(line: string): string[] {
-  const fields: string[] = [];
-  let cur = '';
-  let inQuotes = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (ch === '"') {
-      if (inQuotes && line[i + 1] === '"') {
-        cur += '"';
-        i += 1;
-      } else {
-        inQuotes = !inQuotes;
-      }
-    } else if (ch === ',' && !inQuotes) {
-      fields.push(cur.trim());
-      cur = '';
-    } else {
-      cur += ch;
-    }
-  }
-  fields.push(cur.trim());
-  return fields;
-}
-
 function downloadFile(filename: string, content: string) {
   const blob = new Blob([content], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
@@ -68,14 +46,24 @@ function downloadFile(filename: string, content: string) {
 }
 
 export function IngestImportTab() {
-  const { importQuestions, importShards, exportBackupJson, importBackupJson } = useApp();
+  const {
+    activeStudySetId,
+    studySets,
+    importQuestions,
+    importTermsToSet,
+    exportBackupJson,
+    importBackupJson,
+  } = useApp();
 
   // Bulk JSON/CSV Import
   const [importText, setImportText] = useState('');
-  const [importTarget, setImportTarget] = useState<'QUESTIONS' | 'SHARDS'>('QUESTIONS');
+  const [importTarget, setImportTarget] = useState<'QUESTIONS' | 'TERMS'>('QUESTIONS');
   const [importMsg, setImportMsg] = useState('');
   const [importIsError, setImportIsError] = useState(false);
   const backupInputRef = useRef<HTMLInputElement>(null);
+
+  const activeSetTitle =
+    studySets.find((s) => s.id === activeStudySetId)?.title ?? 'Saved From Practice';
 
   // Manual Question Creator
   const [qSection, setQSection] = useState<SatSection>('RW');
@@ -100,28 +88,38 @@ export function IngestImportTab() {
           const count = importQuestions(arr as Question[]);
           setImportMsg(`Imported ${count} questions into Drill Bank.`);
         } else {
-          const count = importShards(arr as MemoryShard[]);
-          setImportMsg(`Imported ${count} memory shards.`);
+          const count = importTermsToSet(
+            activeStudySetId,
+            arr as Array<Partial<StudyTerm> & Partial<MemoryShard>>
+          );
+          setImportMsg(`Imported ${count} study terms.`);
         }
         setImportText('');
       } else {
         const lines = trimmed.split('\n').map((l) => l.trim()).filter(Boolean);
-        const rows: MemoryShard[] = lines
-          .slice(lines[0].toLowerCase().startsWith('front') ? 1 : 0)
-          .map((ln, idx) => {
-            const [front = '', backMeaning = '', example = '', synonyms = ''] = parseCsvRow(ln);
+        const firstCols = parseCsvRow(lines[0] ?? '').map((c) => c.toLowerCase());
+        const hasHeader =
+          firstCols.length >= 2 &&
+          (firstCols[0] === 'term' || firstCols[0] === 'front' || firstCols[0] === 'word') &&
+          (firstCols[1] === 'definition' ||
+            firstCols[1] === 'backmeaning' ||
+            firstCols[1] === 'meaning');
+        const rows: Array<Partial<StudyTerm>> = lines
+          .slice(hasHeader ? 1 : 0)
+          .map((ln) => {
+            const [term = '', definition = '', example = '', synonyms = '', plainEnglish = ''] =
+              parseCsvRow(ln);
             return {
-              id: `csv-shard-${Date.now()}-${idx}`,
-              tier: 'CUSTOM' as const,
-              front,
-              backMeaning,
+              term,
+              definition: definition || plainEnglish,
+              plainEnglish: plainEnglish || undefined,
               example: example || undefined,
               synonyms: synonyms || undefined,
             };
           })
-          .filter((s) => s.front && s.backMeaning);
-        const count = importShards(rows);
-        setImportMsg(`Imported ${count} CSV shards.`);
+          .filter((row) => Boolean(row.term && row.definition));
+        const count = importTermsToSet(activeStudySetId, rows);
+        setImportMsg(`Imported ${count} CSV study terms.`);
         setImportText('');
       }
     } catch (err) {
@@ -183,14 +181,14 @@ export function IngestImportTab() {
             <select
               aria-label="Import target type"
               value={importTarget}
-              onChange={(e) => setImportTarget(e.target.value as 'QUESTIONS' | 'SHARDS')}
+              onChange={(e) => setImportTarget(e.target.value as 'QUESTIONS' | 'TERMS')}
               className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-white/15 bg-[#05060C]/45 px-3 font-mono text-xs text-[#F8FAFC] focus:border-[#00F0FF] focus:outline-none"
             >
               <option value="QUESTIONS" className="bg-[#0A0C16] text-[#F8FAFC]">
                 TARGET: DRILL QUESTIONS (JSON)
               </option>
-              <option value="SHARDS" className="bg-[#0A0C16] text-[#F8FAFC]">
-                TARGET: MEMORY SHARDS (JSON / CSV)
+              <option value="TERMS" className="bg-[#0A0C16] text-[#F8FAFC]">
+                TARGET: STUDY TERMS (JSON / CSV)
               </option>
             </select>
 
@@ -210,12 +208,18 @@ export function IngestImportTab() {
             </CyberButton>
           </div>
 
+          {importTarget === 'TERMS' && (
+            <div className="font-mono text-[11px] text-[#00F0FF]">
+              Destination Study Set: <strong className="text-[#FCEE09]">{activeSetTitle}</strong>
+            </div>
+          )}
+
           <textarea
             aria-label="Bulk import JSON or CSV payload"
             rows={7}
             value={importText}
             onChange={(e) => setImportText(e.target.value)}
-            placeholder="Paste JSON array of questions/shards OR CSV lines (front,backMeaning,example,synonyms)..."
+            placeholder="Paste JSON array of questions/study terms OR CSV lines (term,definition,example,synonyms)..."
             className="w-full rounded-xl border border-white/15 bg-[#05060C]/45 p-3 font-mono text-xs text-[#E2E8F0] placeholder-[#94A3B8] focus:border-[#00F0FF] focus:outline-none"
           />
 

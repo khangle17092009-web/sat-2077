@@ -134,6 +134,10 @@ export async function installGeminiFetchMock(page, options = {}) {
         requestStage: 'Request',
       },
       {
+        urlPattern: 'https://api.datamuse.com/*',
+        requestStage: 'Request',
+      },
+      {
         urlPattern: 'https://api.mymemory.translated.net/*',
         requestStage: 'Request',
       },
@@ -206,6 +210,22 @@ export async function installGeminiFetchMock(page, options = {}) {
               ],
             },
           ]);
+          return;
+        }
+
+        if (url.startsWith('https://api.datamuse.com/')) {
+          if (url.includes('ml=')) {
+            await fulfillJson(requestId, 200, [
+              { word: 'simple', tags: ['f:45.0'], defs: ['n\tclear everyday concept'] },
+              { word: 'clear', tags: ['f:75.0'] },
+            ]);
+          } else {
+            await fulfillJson(requestId, 200, [
+              { word: 'clear', tags: ['f:62.5'] },
+              { word: 'brief', tags: ['f:38.2'] },
+              { word: 'simple', tags: ['f:29.1'] },
+            ]);
+          }
           return;
         }
 
@@ -398,7 +418,8 @@ export async function installGeminiFetchMock(page, options = {}) {
               ? state.textPayload(hintWord, parsedBody)
               : state.textPayload || {
                   backMeaning: `(n./adj.) Nghia tieng Viet theo ngu canh cho "${hintWord}" (mocked SAT)`,
-                  synonyms: 'contextual synonym, memory anchor: link to SAT passage clue',
+                  plainEnglish: `Simple everyday meaning for "${hintWord}".`,
+                  synonyms: 'simple, clear, common',
                   example: `In the SAT passage, "${hintWord}" clarifies the central analytical claim.`,
                 };
 
@@ -444,6 +465,26 @@ export async function installGeminiFetchMock(page, options = {}) {
         patterns: [
           {
             urlPattern: 'https://generativelanguage.googleapis.com/*',
+            requestStage: 'Request',
+          },
+          {
+            urlPattern: 'https://en.wikipedia.org/*',
+            requestStage: 'Request',
+          },
+          {
+            urlPattern: 'https://upload.wikimedia.org/*',
+            requestStage: 'Request',
+          },
+          {
+            urlPattern: 'https://api.dictionaryapi.dev/*',
+            requestStage: 'Request',
+          },
+          {
+            urlPattern: 'https://api.datamuse.com/*',
+            requestStage: 'Request',
+          },
+          {
+            urlPattern: 'https://api.mymemory.translated.net/*',
             requestStage: 'Request',
           },
         ],
@@ -614,7 +655,7 @@ export async function selectTextInElement(
 }
 
 /**
- * Verifies that selecting text inside an MCQ choice button shows "+ SAVE SHARD"
+ * Verifies that selecting text inside an MCQ choice button shows "+ SAVE TERM"
  * AND prevents the button's onClick handler from submitting/selecting the answer,
  * while a normal collapsed click still submits the choice.
  */
@@ -631,11 +672,11 @@ export async function testChoiceSelectionClickGuard(
   });
   assert(sel.ok, `Failed to select text in MCQ choice: ${sel.reason}`);
 
-  // Wait for + SAVE SHARD button to surface
+  // Wait for + SAVE TERM button to surface
   await page.waitFor(
     () =>
-      page.evalJs(`Boolean([...document.querySelectorAll('button')].find((b) => /SAVE SHARD/i.test(b.innerText || '')))`),
-    { timeoutMs: 2000, label: '+ SAVE SHARD after choice selection' }
+      page.evalJs(`Boolean([...document.querySelectorAll('button')].find((b) => /SAVE TERM/i.test(b.innerText || '')))`),
+    { timeoutMs: 2000, label: '+ SAVE TERM after choice selection' }
   );
 
   // Simulate the click event browsers fire right after drag-selection mouseup while selection is non-collapsed

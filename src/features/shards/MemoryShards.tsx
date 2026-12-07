@@ -1,23 +1,33 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowLeft,
+  BookOpen,
   Brain,
-  CheckCircle2,
   ClipboardCheck,
+  FileUp,
   Grid2x2,
   Keyboard,
   Layers,
+  Pencil,
   Plus,
-  RotateCw,
   Search,
   Sparkles,
+  Star,
+  Target,
   Trash2,
   Trophy,
+  Volume2,
+  X,
 } from 'lucide-react';
 import { useApp } from '../../store/AppContext';
-import type { MemoryShard, ShardTier, SrsRating } from '../../types/sat';
-import { isShardDue, previewNextIntervalLabel } from '../../lib/srs';
+import type { StudySet, StudyTerm } from '../../types/sat';
+import {
+  DEFAULT_STUDY_SET_ID,
+  parseBulkStudyTerms,
+  speakEnglishTerm,
+  type BulkImportFormat,
+} from '../../lib/studySetUtils';
 import { sfx } from '../../lib/sfx';
 import { SPRING_GENTLE, SPRING_UI, TAP_SCALE } from '../../lib/motion';
 import { CyberPanel } from '../../components/ui/CyberPanel';
@@ -30,229 +40,245 @@ import { MatchMode } from './activeRecall/MatchMode';
 import { WriteMode } from './activeRecall/WriteMode';
 import { TestMode } from './activeRecall/TestMode';
 import {
-  formatMatchMs,
-  KATEX_SAFE_WRAPPER,
-  prioritizeShards,
-  type DeckFilterTier,
-  type DeckScope,
-  type RecallModeId,
+  normalizeCompare,
   type SessionSizeOption,
+  type StudyModeCommonProps,
+  type StudyModeId,
+  type StudyScope,
 } from './activeRecall/recallUtils';
 
-const DECKS: {
-  id: DeckFilterTier;
-  title: string;
-  subtitle: string;
-  accent: 'cyan' | 'yellow' | 'crimson' | 'green' | 'magenta';
-}[] = [
-  {
-    id: 'ALL',
-    title: 'ALL SHARDS // FULL MATRIX',
-    subtitle: 'Combined SAT Vocab, KaTeX Formulas & Custom',
-    accent: 'magenta',
-  },
-  {
-    id: 'FOUNDATION',
-    title: 'TIER 01 // FOUNDATION',
-    subtitle: '1300 SAT Vocab • Words 001–403',
-    accent: 'cyan',
-  },
-  {
-    id: 'INTERMEDIATE',
-    title: 'TIER 02 // INTERMEDIATE',
-    subtitle: '1300 SAT Vocab • Words 404–917',
-    accent: 'yellow',
-  },
-  {
-    id: 'ADVANCED',
-    title: 'TIER 03 // ADVANCED',
-    subtitle: '1300 SAT Vocab • Words 918–1300',
-    accent: 'crimson',
-  },
-  {
-    id: 'MATH_FORMULA',
-    title: 'MATH FORMULAS // KaTeX',
-    subtitle: 'Core Digital SAT Equations & Rules',
-    accent: 'green',
-  },
-  {
-    id: 'CUSTOM',
-    title: 'CUSTOM SHARDS',
-    subtitle: 'User-Created, AI-Generated & Imported Cards',
-    accent: 'cyan',
-  },
-];
+const KATEX_SAFE_WRAPPER =
+  'w-full min-w-0 overflow-x-auto break-words [overflow-wrap:anywhere] [&_p]:m-0 [&_.katex-display]:my-1 [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden [&_.katex-display]:text-[0.88em]';
 
-const STUDY_MODES: {
-  id: RecallModeId;
+function formatMatchMs(ms: number): string {
+  if (!Number.isFinite(ms) || ms <= 0) return '--';
+  return `${(ms / 1000).toFixed(1)}s`;
+}
+
+const STUDY_MODE_CARDS: ReadonlyArray<{
+  id: StudyModeId;
   label: string;
-  shortLabel: string;
-  icon: typeof Sparkles;
-}[] = [
-  { id: 'FLASHCARDS', label: 'Flashcards', shortLabel: 'SM-2 Flip', icon: Sparkles },
-  { id: 'LEARN', label: 'Learn', shortLabel: 'Learn', icon: Brain },
-  { id: 'MATCH', label: 'Match', shortLabel: 'Match', icon: Grid2x2 },
-  { id: 'WRITE', label: 'Write', shortLabel: 'Write', icon: Keyboard },
-  { id: 'TEST', label: 'Test', shortLabel: 'Test', icon: ClipboardCheck },
+  description: string;
+  icon: typeof Brain;
+  accentClass: string;
+}> = [
+  {
+    id: 'LEARN',
+    label: 'Learn',
+    description: 'Adaptive multiple choice & recall',
+    icon: Brain,
+    accentClass: 'text-[#00F0FF]',
+  },
+  {
+    id: 'MATCH',
+    label: 'Match',
+    description: 'Timed term-to-definition pairs',
+    icon: Grid2x2,
+    accentClass: 'text-[#FCEE09]',
+  },
+  {
+    id: 'WRITE',
+    label: 'Write',
+    description: 'Type terms from memory & hints',
+    icon: Keyboard,
+    accentClass: 'text-[#00FF9F]',
+  },
+  {
+    id: 'TEST',
+    label: 'Test',
+    description: 'Mixed MCQ, True/False & Written quiz',
+    icon: ClipboardCheck,
+    accentClass: 'text-[#FF5FA3]',
+  },
 ];
 
-const SESSION_SIZES: { id: SessionSizeOption; label: string }[] = [
+const SESSION_SIZES: ReadonlyArray<{ id: SessionSizeOption; label: string }> = [
   { id: '10', label: '10' },
   { id: '20', label: '20' },
-  { id: 'DUE_FIRST', label: 'Due First' },
+  { id: 'ALL', label: 'ALL' },
+];
+
+const BULK_FORMATS: ReadonlyArray<{ id: BulkImportFormat; label: string }> = [
+  { id: 'AUTO', label: 'AUTO' },
+  { id: 'HYPHEN', label: 'HYPHEN (-)' },
+  { id: 'TAB', label: 'TAB' },
+  { id: 'COMMA', label: 'COMMA (,)' },
 ];
 
 const INPUT_CLASS =
-  'min-h-[44px] w-full rounded-xl border border-white/15 bg-white/[0.06] px-3.5 py-2 text-base text-[#F8FAFC] placeholder-[#CBD5E1]/55 focus:border-[#00F0FF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF] sm:text-sm';
+  'min-h-[44px] w-full rounded-xl border border-white/15 bg-white/[0.06] px-3.5 py-2 text-base text-[#F8FAFC] placeholder-[#94A3B8] focus:border-[#00F0FF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF] sm:text-sm';
 
-const SELECT_CLASS =
-  'min-h-[44px] rounded-xl border border-white/15 bg-white/[0.06] px-3.5 py-2 font-mono text-xs text-[#F8FAFC] focus:border-[#00F0FF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]';
+async function runWithConcurrency<T, R>(
+  items: readonly T[],
+  limit: number,
+  worker: (item: T, index: number) => Promise<R>
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let nextIdx = 0;
+
+  const runner = async () => {
+    while (nextIdx < items.length) {
+      const current = nextIdx++;
+      results[current] = await worker(items[current], current);
+    }
+  };
+
+  const poolSize = Math.max(1, Math.min(limit, items.length));
+  await Promise.all(Array.from({ length: poolSize }, () => runner()));
+  return results;
+}
 
 export function MemoryShards() {
-  const { shards, state, reviewShard, importShards, deleteCustomShard, routePulse } = useApp();
+  const {
+    studySets,
+    activeStudySetId,
+    totalTermsCount,
+    setActiveStudySetId,
+    createStudySet,
+    updateStudySet,
+    deleteStudySet,
+    addTermToSet,
+    importTermsToSet,
+    updateTermInSet,
+    deleteTermFromSet,
+    toggleTermStar,
+    enrichTermInput,
+    pushToast,
+    state,
+    routePulse,
+  } = useApp();
+
   const prefersReduced = useReducedMotion() ?? false;
 
-  const [inArena, setInArena] = useState(false);
-  const initialPulseRef = useState(() => routePulse)[0];
-
-  useEffect(() => {
-    if (routePulse !== initialPulseRef) {
-      setInArena(false);
-      setFlipped(false);
-    }
-  }, [routePulse, initialPulseRef]);
-  const [activeMode, setActiveMode] = useState<RecallModeId>('FLASHCARDS');
-  const [selectedTier, setSelectedTier] = useState<DeckFilterTier>('FOUNDATION');
-  const [deckScope, setDeckScope] = useState<DeckScope>('ALL');
+  // Navigation inside Study Sets: Library -> Detail -> Active Mode
+  const [selectedSetId, setSelectedSetId] = useState<string | null>(null);
+  const [activeMode, setActiveMode] = useState<StudyModeId | null>(null);
+  const [studyScope, setStudyScope] = useState<StudyScope>('ALL');
   const [sessionSize, setSessionSize] = useState<SessionSizeOption>('10');
 
-  const [flipped, setFlipped] = useState(false);
-  const [browseTier, setBrowseTier] = useState<'ALL' | ShardTier>('FOUNDATION');
-  const [search, setSearch] = useState('');
-  const [page, setPage] = useState(0);
-
-  // Add custom shard state
-  const [showAdd, setShowAdd] = useState(false);
-  const [newFront, setNewFront] = useState('');
-  const [newBack, setNewBack] = useState('');
-  const [newExample, setNewExample] = useState('');
-  const [newSynonyms, setNewSynonyms] = useState('');
-
-  const tierShards = useMemo(() => {
-    if (selectedTier === 'ALL') return shards;
-    return shards.filter((s) => s.tier === selectedTier);
-  }, [shards, selectedTier]);
-
-  const scopedPool = useMemo(() => {
-    const now = Date.now();
-    if (deckScope === 'DUE') {
-      return tierShards.filter((s) => isShardDue(state.srsMap[s.id], now));
-    }
-    return tierShards;
-  }, [tierShards, deckScope, state.srsMap]);
-
-  const flashcardQueue = useMemo(() => {
-    if (!inArena || activeMode !== 'FLASHCARDS') return [];
-    if (deckScope === 'DUE') return scopedPool;
-    return prioritizeShards(tierShards, state.srsMap);
-  }, [inArena, activeMode, deckScope, scopedPool, tierShards, state.srsMap]);
-
-  const currentCard = flashcardQueue[0];
-
-  const handleFlip = () => {
-    sfx.flip();
-    setFlipped((f) => !f);
-  };
-
-  const handleRate = (rating: SrsRating) => {
-    if (!currentCard) return;
-    reviewShard(currentCard.id, rating);
-    setFlipped(false);
-  };
-
-  // Keyboard shortcuts during SM-2 Flashcard review ONLY: Space = Flip, 1-4 = Rate
+  const initialPulseRef = useRef(routePulse);
   useEffect(() => {
-    if (!inArena || activeMode !== 'FLASHCARDS' || !currentCard) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (
-        e.target instanceof HTMLInputElement ||
-        e.target instanceof HTMLTextAreaElement ||
-        e.target instanceof HTMLSelectElement ||
-        (e.target instanceof HTMLElement && e.target.isContentEditable)
-      ) {
-        return;
-      }
-      if (e.code === 'Space') {
-        e.preventDefault();
-        handleFlip();
-      } else if (flipped) {
-        if (e.key === '1') handleRate('AGAIN');
-        if (e.key === '2') handleRate('HARD');
-        if (e.key === '3') handleRate('GOOD');
-        if (e.key === '4') handleRate('EASY');
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [inArena, activeMode, flipped, currentCard?.id]);
+    if (routePulse !== initialPulseRef.current) {
+      initialPulseRef.current = routePulse;
+      setActiveMode(null);
+      setSelectedSetId(null);
+    }
+  }, [routePulse]);
 
-  // Paginated Lexicon Explorer
-  const filteredLexicon = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return shards.filter((s) => {
-      if (browseTier !== 'ALL' && s.tier !== browseTier) return false;
-      if (!q) return true;
-      return (
-        s.front.toLowerCase().includes(q) ||
-        s.backMeaning.toLowerCase().includes(q) ||
-        (s.synonyms ?? '').toLowerCase().includes(q) ||
-        (s.sourceContext ?? '').toLowerCase().includes(q)
-      );
-    });
-  }, [shards, browseTier, search]);
+  // Library Create/Edit Set state
+  const [showCreateSet, setShowCreateSet] = useState(false);
+  const [newSetTitle, setNewSetTitle] = useState('');
+  const [newSetDescription, setNewSetDescription] = useState('');
+  const [editingSetId, setEditingSetId] = useState<string | null>(null);
+  const [editSetTitle, setEditSetTitle] = useState('');
+  const [editSetDescription, setEditSetDescription] = useState('');
 
-  const pageSize = 30;
-  const totalPages = Math.max(1, Math.ceil(filteredLexicon.length / pageSize));
-  const safePage = Math.min(page, totalPages - 1);
-  const visibleLexicon = filteredLexicon.slice(
-    safePage * pageSize,
-    safePage * pageSize + pageSize
+  // Detail View: Search, Add Term, Bulk Import, Inline Term Edit
+  const [termSearch, setTermSearch] = useState('');
+  const deferredSearch = useDeferredValue(termSearch);
+
+  const [showAddTerm, setShowAddTerm] = useState(false);
+  const [newTerm, setNewTerm] = useState('');
+  const [newDefinition, setNewDefinition] = useState('');
+  const [newPlainEnglish, setNewPlainEnglish] = useState('');
+  const [newSynonyms, setNewSynonyms] = useState('');
+  const [newExample, setNewExample] = useState('');
+  const [newIncludeImage, setNewIncludeImage] = useState(true);
+  const [enrichedImageId, setEnrichedImageId] = useState<string | undefined>(undefined);
+  const [enrichedAiGenerated, setEnrichedAiGenerated] = useState(false);
+  const [isEnrichingTerm, setIsEnrichingTerm] = useState(false);
+  const [addTermError, setAddTermError] = useState<string | null>(null);
+
+  const [showBulkImport, setShowBulkImport] = useState(false);
+  const [bulkFormat, setBulkFormat] = useState<BulkImportFormat>('AUTO');
+  const [bulkText, setBulkText] = useState('');
+  const [bulkIncludeImages, setBulkIncludeImages] = useState(true);
+  const [bulkImporting, setBulkImporting] = useState(false);
+  const [bulkProgress, setBulkProgress] = useState<{ done: number; total: number } | null>(null);
+
+  const [editingTermId, setEditingTermId] = useState<string | null>(null);
+  const [editTermDraft, setEditTermDraft] = useState({
+    term: '',
+    definition: '',
+    plainEnglish: '',
+    synonyms: '',
+    example: '',
+  });
+
+  const selectedSet: StudySet | null = useMemo(
+    () => (selectedSetId ? studySets.find((s) => s.id === selectedSetId) ?? null : null),
+    [selectedSetId, studySets]
   );
 
-  const handleCreateCustom = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newFront.trim() || !newBack.trim()) return;
-    const item: MemoryShard = {
-      id: `custom-shard-${Date.now()}`,
-      tier: 'CUSTOM',
-      front: newFront.trim(),
-      backMeaning: newBack.trim(),
-      example: newExample.trim() || undefined,
-      synonyms: newSynonyms.trim() || undefined,
+  // If selected set was deleted or removed on restore, exit active mode cleanly
+  useEffect(() => {
+    if (selectedSetId && !selectedSet) {
+      setSelectedSetId(null);
+      setActiveMode(null);
+    }
+  }, [selectedSetId, selectedSet]);
+
+  // Dismiss Add Term / Bulk Import panels on Escape when not actively enriching/importing
+  useEffect(() => {
+    if (!showAddTerm && !showBulkImport) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (isEnrichingTerm || bulkImporting) return;
+      if (showAddTerm) {
+        setShowAddTerm(false);
+      }
+      if (showBulkImport) {
+        setShowBulkImport(false);
+      }
     };
-    importShards([item]);
-    setNewFront('');
-    setNewBack('');
-    setNewExample('');
-    setNewSynonyms('');
-    setShowAdd(false);
-  };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showAddTerm, showBulkImport, isEnrichingTerm, bulkImporting]);
 
-  const launchMode = (tier: DeckFilterTier, mode: RecallModeId) => {
-    sfx.click();
-    setSelectedTier(tier);
-    setActiveMode(mode);
-    setFlipped(false);
-    setInArena(true);
-  };
+  const activeTargetSet = useMemo(
+    () =>
+      studySets.find((s) => s.id === activeStudySetId) ??
+      studySets.find((s) => s.isDefault || s.id === DEFAULT_STUDY_SET_ID) ??
+      studySets[0],
+    [studySets, activeStudySetId]
+  );
 
-  const openCustomCreatorFromArena = () => {
-    setInArena(false);
-    setShowAdd(true);
-  };
+  const scopedPool = useMemo(() => {
+    if (!selectedSet) return [];
+    if (studyScope === 'STARRED') {
+      return selectedSet.terms.filter((t) => Boolean(t.starred));
+    }
+    return selectedSet.terms;
+  }, [selectedSet, studyScope]);
 
-  // Telemetry values
+  const starredCountInSelected = useMemo(
+    () => (selectedSet ? selectedSet.terms.filter((t) => Boolean(t.starred)).length : 0),
+    [selectedSet]
+  );
+
+  const filteredTerms = useMemo(() => {
+    const q = deferredSearch.trim().toLowerCase();
+    if (!q) return scopedPool;
+    return scopedPool.filter(
+      (t) =>
+        t.term.toLowerCase().includes(q) ||
+        t.definition.toLowerCase().includes(q) ||
+        (t.plainEnglish ?? '').toLowerCase().includes(q) ||
+        (t.synonyms ?? '').toLowerCase().includes(q) ||
+        (t.example ?? '').toLowerCase().includes(q)
+    );
+  }, [scopedPool, deferredSearch]);
+
+  const parsedBulk = useMemo(
+    () => parseBulkStudyTerms(bulkText, bulkFormat),
+    [bulkText, bulkFormat]
+  );
+  const bulkWordOnlyCount = useMemo(
+    () => parsedBulk.filter((row) => row.needsEnrichment).length,
+    [parsedBulk]
+  );
+
+  // Recall telemetry
   const recallStats = state.profile.recallStats;
   const totalSessions = recallStats?.totalSessions ?? 0;
   const totalAnswered = recallStats?.totalQuestionsAnswered ?? 0;
@@ -261,53 +287,268 @@ export function MemoryShards() {
     totalAnswered > 0 ? `${Math.round((totalCorrect / totalAnswered) * 100)}%` : '--';
   const bestMatchEntries = Object.entries(recallStats?.bestMatchMsByTier ?? {});
   const fastestOverallMs =
-    bestMatchEntries.length > 0
-      ? Math.min(...bestMatchEntries.map(([, ms]) => ms))
-      : null;
+    bestMatchEntries.length > 0 ? Math.min(...bestMatchEntries.map(([, ms]) => ms)) : null;
 
-  const tierCounts = useMemo(() => {
-    const counts: Record<DeckFilterTier, number> = {
-      ALL: shards.length,
-      FOUNDATION: 0,
-      INTERMEDIATE: 0,
-      ADVANCED: 0,
-      MATH_FORMULA: 0,
-      CUSTOM: 0,
-    };
-    for (const s of shards) {
-      counts[s.tier] = (counts[s.tier] ?? 0) + 1;
+  const handleSpeakTerm = (termText: string) => {
+    const res = speakEnglishTerm(termText);
+    if (!res.ok) {
+      pushToast(
+        'Audio Unavailable',
+        res.reason ?? 'Speech synthesis is unavailable in this browser.',
+        'yellow'
+      );
     }
-    return counts;
-  }, [shards]);
+  };
 
-  if (inArena) {
-    const currentSrs = currentCard ? state.srsMap[currentCard.id] : undefined;
+  const openStudySet = (setId: string) => {
+    sfx.click();
+    setSelectedSetId(setId);
+    setActiveMode(null);
+    setStudyScope('ALL');
+    setTermSearch('');
+    setShowAddTerm(false);
+    setShowBulkImport(false);
+    setEditingSetId(null);
+    setEditingTermId(null);
+  };
+
+  const resetAddTermForm = () => {
+    setNewTerm('');
+    setNewDefinition('');
+    setNewPlainEnglish('');
+    setNewSynonyms('');
+    setNewExample('');
+    setEnrichedImageId(undefined);
+    setEnrichedAiGenerated(false);
+    setAddTermError(null);
+  };
+
+  const handleCreateSet = (e: React.FormEvent) => {
+    e.preventDefault();
+    const title = newSetTitle.trim();
+    if (!title) return;
+    createStudySet(title, newSetDescription.trim() || undefined);
+    setNewSetTitle('');
+    setNewSetDescription('');
+    setShowCreateSet(false);
+  };
+
+  const startEditingSet = (set: StudySet) => {
+    if (set.isDefault || set.id === DEFAULT_STUDY_SET_ID) return;
+    sfx.click();
+    setEditingSetId(set.id);
+    setEditSetTitle(set.title);
+    setEditSetDescription(set.description ?? '');
+  };
+
+  const handleSaveSetEdit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingSetId || !editSetTitle.trim()) return;
+    updateStudySet(editingSetId, {
+      title: editSetTitle.trim(),
+      description: editSetDescription.trim(),
+    });
+    setEditingSetId(null);
+  };
+
+  const handleAutoEnrichAddForm = async () => {
+    const clean = newTerm.trim();
+    if (!clean || isEnrichingTerm) return;
+    setAddTermError(null);
+    setIsEnrichingTerm(true);
+    try {
+      const draft = await enrichTermInput(clean, undefined, newIncludeImage);
+      setNewDefinition((prev) => prev.trim() || draft.definition);
+      setNewPlainEnglish((prev) => prev.trim() || draft.plainEnglish || '');
+      setNewSynonyms((prev) => prev.trim() || draft.synonyms || '');
+      setNewExample((prev) => prev.trim() || draft.example || '');
+      if (draft.imageId) setEnrichedImageId(draft.imageId);
+      setEnrichedAiGenerated(draft.aiGenerated);
+      sfx.correct();
+    } catch (err) {
+      sfx.error();
+      setAddTermError(
+        err instanceof Error ? err.message : 'Unable to auto-enrich this term right now.'
+      );
+    } finally {
+      setIsEnrichingTerm(false);
+    }
+  };
+
+  const handleSubmitAddTerm = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedSet || !newTerm.trim() || isEnrichingTerm) return;
+
+    const cleanTerm = newTerm.trim();
+    setAddTermError(null);
+
+    if (!newDefinition.trim()) {
+      setIsEnrichingTerm(true);
+      try {
+        const draft = await enrichTermInput(cleanTerm, undefined, newIncludeImage);
+        addTermToSet(selectedSet.id, {
+          term: cleanTerm,
+          definition: draft.definition,
+          plainEnglish: newPlainEnglish.trim() || draft.plainEnglish,
+          synonyms: newSynonyms.trim() || draft.synonyms,
+          example: newExample.trim() || draft.example,
+          imageId: newIncludeImage ? enrichedImageId ?? draft.imageId : undefined,
+          aiGenerated: draft.aiGenerated,
+        });
+        resetAddTermForm();
+        setShowAddTerm(false);
+      } catch (err) {
+        sfx.error();
+        setAddTermError(
+          err instanceof Error ? err.message : 'Auto-enrichment failed; please enter a definition.'
+        );
+      } finally {
+        setIsEnrichingTerm(false);
+      }
+      return;
+    }
+
+    addTermToSet(selectedSet.id, {
+      term: cleanTerm,
+      definition: newDefinition.trim(),
+      plainEnglish: newPlainEnglish.trim() || undefined,
+      synonyms: newSynonyms.trim() || undefined,
+      example: newExample.trim() || undefined,
+      imageId: newIncludeImage ? enrichedImageId : undefined,
+      aiGenerated: enrichedAiGenerated,
+    });
+    resetAddTermForm();
+    setShowAddTerm(false);
+  };
+
+  const handleBulkImportSubmit = async () => {
+    if (!selectedSet || parsedBulk.length === 0 || bulkImporting) return;
+
+    setBulkImporting(true);
+    const totalToEnrich = parsedBulk.filter((row) => row.needsEnrichment).length;
+    let enrichedDone = 0;
+    setBulkProgress(totalToEnrich > 0 ? { done: 0, total: totalToEnrich } : null);
+
+    try {
+      const preparedTerms: Array<Partial<StudyTerm>> = await runWithConcurrency(
+        parsedBulk,
+        3,
+        async (row) => {
+          if (!row.needsEnrichment) {
+            return {
+              term: row.term,
+              definition: row.definition,
+              plainEnglish: row.plainEnglish,
+              synonyms: row.synonyms,
+              example: row.example,
+            };
+          }
+
+          try {
+            const draft = await enrichTermInput(row.term, undefined, bulkIncludeImages);
+            enrichedDone += 1;
+            setBulkProgress({ done: enrichedDone, total: totalToEnrich });
+            return {
+              term: row.term,
+              definition: draft.definition,
+              plainEnglish: row.plainEnglish || draft.plainEnglish,
+              synonyms: row.synonyms || draft.synonyms,
+              example: row.example || draft.example,
+              imageId: bulkIncludeImages ? draft.imageId : undefined,
+              aiGenerated: draft.aiGenerated,
+            };
+          } catch {
+            enrichedDone += 1;
+            setBulkProgress({ done: enrichedDone, total: totalToEnrich });
+            return {
+              term: row.term,
+              definition: row.plainEnglish || 'Vocabulary term saved for active study.',
+              plainEnglish: row.plainEnglish || 'Vocabulary term saved for active study.',
+              synonyms: row.synonyms,
+              example: row.example,
+            };
+          }
+        }
+      );
+
+      importTermsToSet(selectedSet.id, preparedTerms);
+      setBulkText('');
+      setShowBulkImport(false);
+    } finally {
+      setBulkImporting(false);
+      setBulkProgress(null);
+    }
+  };
+
+  const startEditingTerm = (term: StudyTerm) => {
+    sfx.click();
+    setEditingTermId(term.id);
+    setEditTermDraft({
+      term: term.term,
+      definition: term.definition,
+      plainEnglish: term.plainEnglish ?? '',
+      synonyms: term.synonyms ?? '',
+      example: term.example ?? '',
+    });
+  };
+
+  const handleSaveTermEdit = (e: React.FormEvent, termId: string) => {
+    e.preventDefault();
+    if (!selectedSet || !editTermDraft.term.trim()) return;
+    updateTermInSet(selectedSet.id, termId, {
+      term: editTermDraft.term.trim(),
+      definition:
+        editTermDraft.definition.trim() || editTermDraft.plainEnglish.trim() || editTermDraft.term.trim(),
+      plainEnglish: editTermDraft.plainEnglish.trim(),
+      synonyms: editTermDraft.synonyms.trim(),
+      example: editTermDraft.example.trim(),
+    });
+    setEditingTermId(null);
+    pushToast('TERM UPDATED', editTermDraft.term.trim(), 'cyan');
+  };
+
+  // ============================================================================
+  // ACTIVE STUDY MODE VIEW (Learn / Match / Write / Test)
+  // ============================================================================
+  if (selectedSet && activeMode) {
+    const commonProps: StudyModeCommonProps = {
+      studySet: selectedSet,
+      scope: studyScope,
+      sessionSize,
+      pool: scopedPool,
+      allSetTerms: selectedSet.terms,
+      onExit: () => setActiveMode(null),
+      onSwitchMode: (mode) => setActiveMode(mode),
+      onSwitchScopeAll: () => setStudyScope('ALL'),
+      onOpenAddTerm: () => {
+        setActiveMode(null);
+        setShowAddTerm(true);
+      },
+      onToggleStar: (termId) => toggleTermStar(selectedSet.id, termId),
+      onSpeakTerm: handleSpeakTerm,
+    };
 
     return (
       <div className="space-y-5">
-        {/* Unified Study Arena Header & Mode Switcher */}
         <CyberPanel
           accent="cyan"
-          title="NEURAL RECALL ARENA"
-          subtitle={`Active Deck: ${selectedTier} • ${scopedPool.length} shard${scopedPool.length === 1 ? '' : 's'} in scope`}
+          title={`STUDY MODE // ${selectedSet.title.toUpperCase()}`}
+          subtitle={`${scopedPool.length} ${scopedPool.length === 1 ? 'term' : 'terms'} in scope (${studyScope === 'STARRED' ? 'Starred Only' : 'All Terms'})`}
+          className="[&>header>div>div+div]:whitespace-normal [&>header>div>div+div]:overflow-visible [&>header>div>div+div]:[text-overflow:clip] [&>header>div>div+div]:break-words sm:[&>header>div>div+div]:whitespace-nowrap sm:[&>header>div>div+div]:overflow-hidden sm:[&>header>div>div+div]:text-ellipsis"
           rightSlot={
             <CyberButton
               size="sm"
               variant="ghost"
               className="min-h-[44px]"
-              onClick={() => {
-                setInArena(false);
-                setFlipped(false);
-              }}
+              onClick={() => setActiveMode(null)}
             >
-              <ArrowLeft className="h-4 w-4" /> DECKS
+              <ArrowLeft className="h-4 w-4" /> BACK TO SET
             </CyberButton>
           }
         >
           <div className="space-y-3 p-4">
-            {/* Mode Switcher Tabs */}
             <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-              {STUDY_MODES.map((m) => {
+              {STUDY_MODE_CARDS.map((m) => {
                 const Icon = m.icon;
                 const active = activeMode === m.id;
                 return (
@@ -318,7 +559,6 @@ export function MemoryShards() {
                     onClick={() => {
                       sfx.click();
                       setActiveMode(m.id);
-                      setFlipped(false);
                     }}
                     whileTap={prefersReduced ? undefined : TAP_SCALE}
                     transition={prefersReduced ? { duration: 0 } : SPRING_UI}
@@ -330,7 +570,7 @@ export function MemoryShards() {
                   >
                     {active && (
                       <motion.span
-                        layoutId={prefersReduced ? undefined : 'shards-arena-mode-pill'}
+                        layoutId={prefersReduced ? undefined : 'study-set-mode-pill'}
                         transition={prefersReduced ? { duration: 0 } : SPRING_UI}
                         aria-hidden="true"
                         className="absolute inset-0 rounded-xl border border-[#00F0FF]/65 bg-[#00F0FF]/15 shadow-[0_0_14px_rgba(0,240,255,0.16)]"
@@ -343,64 +583,46 @@ export function MemoryShards() {
               })}
             </div>
 
-            {/* Deck / Scope / Session Size Controls */}
             <div className="flex flex-wrap items-center gap-2.5 border-t border-white/10 pt-3">
-              <div className="flex items-center gap-2">
-                <label
-                  htmlFor="arena-deck-select"
-                  className="font-mono text-[11px] text-[#CBD5E1]"
-                >
-                  DECK:
-                </label>
-                <select
-                  id="arena-deck-select"
-                  aria-label="Study deck"
-                  value={selectedTier}
-                  onChange={(e) => {
-                    setSelectedTier(e.target.value as DeckFilterTier);
-                    setFlipped(false);
-                  }}
-                  className={SELECT_CLASS}
-                >
-                  {DECKS.map((d) => (
-                    <option key={d.id} value={d.id} className="bg-[#0A0C16] text-[#F8FAFC]">
-                      {d.id} ({tierCounts[d.id]})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Scope Toggle: ALL vs DUE */}
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="font-mono text-[11px] text-[#CBD5E1]">SCOPE:</span>
-                {(['ALL', 'DUE'] as const).map((sc) => {
-                  const active = deckScope === sc;
-                  return (
-                    <motion.button
-                      key={sc}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => {
-                        sfx.click();
-                        setDeckScope(sc);
-                        setFlipped(false);
-                      }}
-                      whileTap={prefersReduced ? undefined : TAP_SCALE}
-                      transition={prefersReduced ? { duration: 0 } : SPRING_UI}
-                      className={`touch-manipulation min-h-[44px] cursor-pointer rounded-xl px-3 font-mono text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF] ${
-                        active
-                          ? 'border border-[#FCEE09]/65 bg-[#FCEE09]/15 text-[#FCEE09]'
-                          : 'spatial-subcard text-[#CBD5E1] hover:text-white'
-                      }`}
-                    >
-                      {sc === 'ALL' ? 'ALL' : 'DUE ONLY'}
-                    </motion.button>
-                  );
-                })}
+                <motion.button
+                  type="button"
+                  aria-pressed={studyScope === 'ALL'}
+                  onClick={() => {
+                    sfx.click();
+                    setStudyScope('ALL');
+                  }}
+                  whileTap={prefersReduced ? undefined : TAP_SCALE}
+                  transition={prefersReduced ? { duration: 0 } : SPRING_UI}
+                  className={`touch-manipulation min-h-[44px] cursor-pointer rounded-xl px-3 font-mono text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF] ${
+                    studyScope === 'ALL'
+                      ? 'border border-[#FCEE09]/65 bg-[#FCEE09]/15 text-[#FCEE09]'
+                      : 'spatial-subcard text-[#CBD5E1] hover:text-white'
+                  }`}
+                >
+                  ALL TERMS ({selectedSet.terms.length})
+                </motion.button>
+                <motion.button
+                  type="button"
+                  aria-pressed={studyScope === 'STARRED'}
+                  onClick={() => {
+                    sfx.click();
+                    setStudyScope('STARRED');
+                  }}
+                  whileTap={prefersReduced ? undefined : TAP_SCALE}
+                  transition={prefersReduced ? { duration: 0 } : SPRING_UI}
+                  className={`touch-manipulation min-h-[44px] cursor-pointer rounded-xl px-3 font-mono text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF] ${
+                    studyScope === 'STARRED'
+                      ? 'border border-[#FCEE09]/65 bg-[#FCEE09]/15 text-[#FCEE09]'
+                      : 'spatial-subcard text-[#CBD5E1] hover:text-white'
+                  }`}
+                >
+                  ★ STARRED ONLY ({starredCountInSelected})
+                </motion.button>
               </div>
 
-              {/* Session Size */}
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="font-mono text-[11px] text-[#CBD5E1]">SIZE:</span>
                 {SESSION_SIZES.map((sz) => {
                   const active = sessionSize === sz.id;
@@ -430,224 +652,7 @@ export function MemoryShards() {
           </div>
         </CyberPanel>
 
-        {/* Active Mode Content */}
         <AnimatePresence mode="wait">
-          {activeMode === 'FLASHCARDS' && (
-            <motion.div
-              key="mode-flashcards"
-              initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -4, transition: { duration: 0.1 } }}
-              transition={prefersReduced ? { duration: 0.1 } : SPRING_UI}
-              className="mx-auto max-w-3xl space-y-4"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-                <div className="font-mono text-xs text-[#00F0FF]">
-                  // SM-2 NEURAL MEMORY ARENA
-                </div>
-                <div className="font-mono text-xs tabular-nums text-[#CBD5E1]">
-                  {selectedTier} DECK ({flashcardQueue.length}{' '}
-                  {deckScope === 'DUE' ? 'DUE' : 'QUEUED'})
-                </div>
-              </div>
-
-              {!currentCard ? (
-                <CyberPanel accent="green">
-                  <div className="space-y-3 p-8 text-center">
-                    <CheckCircle2 className="mx-auto h-10 w-10 text-[#00FF9F]" />
-                    <h2 className="hud-display text-xl font-bold text-[#00FF9F]">
-                      {selectedTier === 'CUSTOM' && tierShards.length === 0
-                        ? 'NO CUSTOM SHARDS YET'
-                        : 'DECK SYNCHRONIZED'}
-                    </h2>
-                    <p className="text-sm text-[#CBD5E1]">
-                      {selectedTier === 'CUSTOM' && tierShards.length === 0
-                        ? 'Add custom vocabulary or KaTeX shards to begin reviewing.'
-                        : `No memory shards due right now in ${selectedTier}.`}
-                    </p>
-                    <div className="flex flex-wrap justify-center gap-3 pt-2">
-                      {selectedTier === 'CUSTOM' && tierShards.length === 0 && (
-                        <CyberButton
-                          variant="primary"
-                          className="min-h-[44px]"
-                          onClick={openCustomCreatorFromArena}
-                        >
-                          <Plus className="h-4 w-4" /> CREATE CUSTOM SHARD
-                        </CyberButton>
-                      )}
-                      {deckScope === 'DUE' && tierShards.length > 0 && (
-                        <CyberButton
-                          variant="primary"
-                          className="min-h-[44px]"
-                          onClick={() => setDeckScope('ALL')}
-                        >
-                          <Sparkles className="h-4 w-4" /> STUDY ALL ({tierShards.length})
-                        </CyberButton>
-                      )}
-                      <CyberButton
-                        variant="ghost"
-                        className="min-h-[44px]"
-                        onClick={() => setInArena(false)}
-                      >
-                        RETURN TO DECKS
-                      </CyberButton>
-                    </div>
-                  </div>
-                </CyberPanel>
-              ) : (
-                <div className="space-y-4">
-                  <motion.button
-                    type="button"
-                    onClick={handleFlip}
-                    aria-live="polite"
-                    whileTap={prefersReduced ? undefined : TAP_SCALE}
-                    transition={prefersReduced ? { duration: 0 } : SPRING_UI}
-                    className="spatial-glass touch-manipulation relative flex min-h-[290px] w-full cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border-[#00F0FF]/40 p-5 text-left shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF] sm:p-6"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute top-0 right-4 left-4 h-px bg-gradient-to-r from-transparent via-[#00F0FF]/55 to-transparent"
-                    />
-
-                    <div className="flex w-full items-center justify-between gap-2 font-mono text-[11px] text-[#00F0FF]">
-                      <div className="flex items-center gap-2">
-                        <span className="tabular-nums">
-                          {currentCard.tier} {currentCard.index ? `#${currentCard.index}` : ''}
-                        </span>
-                        {currentCard.aiGenerated && (
-                          <span className="inline-flex items-center gap-1 rounded border border-[#FF2A85]/45 bg-[#FF2A85]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#FF5FA3]">
-                            <Sparkles className="h-2.5 w-2.5" /> AI
-                          </span>
-                        )}
-                      </div>
-                      <span className="inline-flex items-center gap-1.5 text-[#CBD5E1]">
-                        <RotateCw className="h-3.5 w-3.5" />
-                        {flipped ? 'BACK (CLICK / SPACE)' : 'FRONT (CLICK / SPACE TO FLIP)'}
-                      </span>
-                    </div>
-
-                    {!flipped ? (
-                      <div className="my-auto w-full min-w-0 py-8 text-center">
-                        <div className="hud-display break-words text-3xl font-extrabold text-[#FCEE09] sm:text-4xl">
-                          {currentCard.front}
-                        </div>
-                        <p className="mt-3 font-mono text-xs text-[#CBD5E1]">
-                          Recall definition, usage, or formula before flipping
-                        </p>
-                        {currentCard.sourceContext && currentCard.sourceContext.trim().length > 0 && (
-                          <p className="mx-auto mt-3 line-clamp-2 max-w-lg rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs italic text-[#CBD5E1]/90">
-                            &ldquo;{currentCard.sourceContext}&rdquo;
-                          </p>
-                        )}
-                      </div>
-                    ) : (
-                      <motion.div
-                        initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={prefersReduced ? { duration: 0.1 } : SPRING_UI}
-                        className="my-auto w-full min-w-0 py-4"
-                      >
-                        <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-                          <div className="min-w-0 flex-1 space-y-3.5">
-                            <div>
-                              <div className="font-mono text-[10px] uppercase text-[#00F0FF]">
-                                TARGET
-                              </div>
-                              <div className="hud-display break-words text-xl font-bold text-[#FCEE09]">
-                                {currentCard.front}
-                              </div>
-                            </div>
-
-                            <div>
-                              <div className="font-mono text-[10px] uppercase text-[#00FF9F]">
-                                MEANING / CONCEPT
-                              </div>
-                              <div className="mt-0.5 text-base font-semibold text-white">
-                                {currentCard.backMeaning}
-                              </div>
-                            </div>
-
-                            {currentCard.example && (
-                              <div
-                                className={`spatial-subcard rounded-xl border-l-2 border-l-[#00F0FF] px-3.5 py-2.5 text-sm text-[#F8FAFC] ${KATEX_SAFE_WRAPPER}`}
-                              >
-                                <MathText text={currentCard.example} />
-                              </div>
-                            )}
-
-                            {currentCard.sourceContext && currentCard.sourceContext.trim().length > 0 && (
-                              <div className="spatial-subcard rounded-xl border-l-2 border-l-[#FF2A85] px-3.5 py-2 text-xs text-[#CBD5E1]">
-                                <span className="mb-0.5 block font-mono text-[10px] uppercase text-[#FF5FA3]">
-                                  STUDY CONTEXT
-                                </span>
-                                <span className="italic">&ldquo;{currentCard.sourceContext}&rdquo;</span>
-                              </div>
-                            )}
-
-                            {currentCard.synonyms && currentCard.synonyms.trim().length > 0 && (
-                              <div className="font-mono text-xs text-[#CBD5E1]">
-                                <span className="text-[#FCEE09]">SYNONYMS / NOTE: </span>
-                                {currentCard.synonyms}
-                              </div>
-                            )}
-                          </div>
-
-                          {(currentCard.imageId || currentCard.imageUrl) && (
-                            <ShardImage
-                              imageId={currentCard.imageId}
-                              imageUrl={currentCard.imageUrl}
-                              alt={currentCard.front}
-                              variant="card"
-                            />
-                          )}
-                        </div>
-                      </motion.div>
-                    )}
-
-                    <div className="font-mono text-xs tabular-nums text-[#CBD5E1]">
-                      REPS: {currentSrs?.repetitions ?? 0} • EASE:{' '}
-                      {currentSrs?.easeFactor?.toFixed(2) ?? '2.50'}
-                    </div>
-                  </motion.button>
-
-                  {/* 4 SM-2 Rating Buttons */}
-                  {flipped ? (
-                    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                      {(
-                        [
-                          { r: 'AGAIN', label: '1: AGAIN', variant: 'crimson' },
-                          { r: 'HARD', label: '2: HARD', variant: 'ghost' },
-                          { r: 'GOOD', label: '3: GOOD', variant: 'cyan' },
-                          { r: 'EASY', label: '4: EASY', variant: 'green' },
-                        ] as const
-                      ).map((btn) => (
-                        <CyberButton
-                          key={btn.r}
-                          variant={btn.variant}
-                          className="min-h-[48px] flex-col py-2.5"
-                          onClick={() => handleRate(btn.r)}
-                        >
-                          <span>{btn.label}</span>
-                          <span className="font-mono text-[10px] tabular-nums opacity-85">
-                            {previewNextIntervalLabel(currentSrs, btn.r)}
-                          </span>
-                        </CyberButton>
-                      ))}
-                    </div>
-                  ) : (
-                    <CyberButton
-                      variant="primary"
-                      className="min-h-[48px] w-full"
-                      onClick={handleFlip}
-                    >
-                      REVEAL MEMORY SHARD (SPACE)
-                    </CyberButton>
-                  )}
-                </div>
-              )}
-            </motion.div>
-          )}
-
           {activeMode === 'LEARN' && (
             <motion.div
               key="mode-learn"
@@ -656,21 +661,9 @@ export function MemoryShards() {
               exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -4, transition: { duration: 0.1 } }}
               transition={prefersReduced ? { duration: 0.1 } : SPRING_UI}
             >
-              <LearnMode
-                tier={selectedTier}
-                scope={deckScope}
-                sessionSize={sessionSize}
-                pool={scopedPool}
-                tierShards={tierShards}
-                allShards={shards}
-                onExit={() => setInArena(false)}
-                onSwitchScopeAll={() => setDeckScope('ALL')}
-                onOpenCreateCustom={openCustomCreatorFromArena}
-                onSwitchTier={(t) => setSelectedTier(t)}
-              />
+              <LearnMode {...commonProps} />
             </motion.div>
           )}
-
           {activeMode === 'MATCH' && (
             <motion.div
               key="mode-match"
@@ -679,21 +672,9 @@ export function MemoryShards() {
               exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -4, transition: { duration: 0.1 } }}
               transition={prefersReduced ? { duration: 0.1 } : SPRING_UI}
             >
-              <MatchMode
-                tier={selectedTier}
-                scope={deckScope}
-                sessionSize={sessionSize}
-                pool={scopedPool}
-                tierShards={tierShards}
-                allShards={shards}
-                onExit={() => setInArena(false)}
-                onSwitchScopeAll={() => setDeckScope('ALL')}
-                onOpenCreateCustom={openCustomCreatorFromArena}
-                onSwitchTier={(t) => setSelectedTier(t)}
-              />
+              <MatchMode {...commonProps} />
             </motion.div>
           )}
-
           {activeMode === 'WRITE' && (
             <motion.div
               key="mode-write"
@@ -702,21 +683,9 @@ export function MemoryShards() {
               exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -4, transition: { duration: 0.1 } }}
               transition={prefersReduced ? { duration: 0.1 } : SPRING_UI}
             >
-              <WriteMode
-                tier={selectedTier}
-                scope={deckScope}
-                sessionSize={sessionSize}
-                pool={scopedPool}
-                tierShards={tierShards}
-                allShards={shards}
-                onExit={() => setInArena(false)}
-                onSwitchScopeAll={() => setDeckScope('ALL')}
-                onOpenCreateCustom={openCustomCreatorFromArena}
-                onSwitchTier={(t) => setSelectedTier(t)}
-              />
+              <WriteMode {...commonProps} />
             </motion.div>
           )}
-
           {activeMode === 'TEST' && (
             <motion.div
               key="mode-test"
@@ -725,18 +694,7 @@ export function MemoryShards() {
               exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -4, transition: { duration: 0.1 } }}
               transition={prefersReduced ? { duration: 0.1 } : SPRING_UI}
             >
-              <TestMode
-                tier={selectedTier}
-                scope={deckScope}
-                sessionSize={sessionSize}
-                pool={scopedPool}
-                tierShards={tierShards}
-                allShards={shards}
-                onExit={() => setInArena(false)}
-                onSwitchScopeAll={() => setDeckScope('ALL')}
-                onOpenCreateCustom={openCustomCreatorFromArena}
-                onSwitchTier={(t) => setSelectedTier(t)}
-              />
+              <TestMode {...commonProps} />
             </motion.div>
           )}
         </AnimatePresence>
@@ -744,208 +702,552 @@ export function MemoryShards() {
     );
   }
 
-  return (
-    <div className="space-y-6">
-      <BillboardHeader
-        kicker="// SPACED REPETITION (SM-2) & ACTIVE RECALL SUITE"
-        title={`MEMORY SHARDS (${shards.length.toLocaleString('en-US')})`}
-        subtitle="1,300 SAT Vocab + 24 KaTeX Formulas • SM-2 Flip, Learn, Match, Write & Test."
-        sticker="SRS"
-        rightSlot={
-          <CyberButton
-            variant="primary"
-            className="min-h-[44px]"
-            onClick={() => setShowAdd((s) => !s)}
-          >
-            <Plus className="h-4 w-4" /> ADD CUSTOM SHARD
-          </CyberButton>
-        }
-      />
+  // ============================================================================
+  // STUDY SET DETAIL VIEW
+  // ============================================================================
+  if (selectedSet) {
+    const isProtectedDefault =
+      Boolean(selectedSet.isDefault) || selectedSet.id === DEFAULT_STUDY_SET_ID;
+    const isPracticeTarget = selectedSet.id === activeStudySetId;
+    const setBestMatchMs = recallStats?.bestMatchMsByTier?.[selectedSet.id];
 
-      {/* Create Custom Shard Form */}
-      <AnimatePresence>
-        {showAdd && (
-          <motion.div
-            initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
-            transition={prefersReduced ? { duration: 0.1 } : SPRING_GENTLE}
-          >
-            <CyberPanel accent="yellow" label="CREATE NEW MEMORY SHARD">
-              <form onSubmit={handleCreateCustom} className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2">
+    return (
+      <div className="space-y-6">
+        {/* Study Set Detail Header */}
+        <CyberPanel
+          accent="cyan"
+          label="STUDY SET DETAIL"
+          rightSlot={
+            <CyberButton
+              size="sm"
+              variant="ghost"
+              className="min-h-[44px]"
+              onClick={() => {
+                setSelectedSetId(null);
+                setShowAddTerm(false);
+                setShowBulkImport(false);
+                setEditingSetId(null);
+              }}
+            >
+              <ArrowLeft className="h-4 w-4" /> ALL STUDY SETS
+            </CyberButton>
+          }
+        >
+          <div className="space-y-4 p-4 sm:p-5">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+              <div className="min-w-0 space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  {isProtectedDefault && (
+                    <span className="shrink-0 whitespace-nowrap rounded-md border border-[#FCEE09]/55 bg-[#FCEE09]/15 px-2 py-0.5 font-mono text-[10px] font-bold text-[#FCEE09]">
+                      DEFAULT
+                    </span>
+                  )}
+                  {isPracticeTarget && (
+                    <span className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-md border border-[#00FF9F]/55 bg-[#00FF9F]/15 px-2 py-0.5 font-mono text-[10px] font-bold text-[#00FF9F]">
+                      <Target className="h-3 w-3" /> PRACTICE TARGET
+                    </span>
+                  )}
+                  <span className="shrink-0 whitespace-nowrap rounded-md border border-white/15 bg-white/[0.06] px-2 py-0.5 font-mono text-[11px] tabular-nums text-[#CBD5E1]">
+                    {selectedSet.terms.length} {selectedSet.terms.length === 1 ? 'term' : 'terms'}
+                  </span>
+                  <span className="shrink-0 whitespace-nowrap rounded-md border border-[#FCEE09]/35 bg-[#FCEE09]/10 px-2 py-0.5 font-mono text-[11px] tabular-nums text-[#FCEE09]">
+                    {starredCountInSelected} ★ starred
+                  </span>
+                  {setBestMatchMs !== undefined && (
+                    <span className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-md border border-[#00F0FF]/40 bg-[#00F0FF]/12 px-2 py-0.5 font-mono text-[11px] tabular-nums text-[#00F0FF]">
+                      <Trophy className="h-3 w-3" /> BEST MATCH {formatMatchMs(setBestMatchMs)}
+                    </span>
+                  )}
+                </div>
+
+                <h2 className="hud-display break-words text-2xl font-extrabold text-white sm:text-3xl">
+                  {selectedSet.title}
+                </h2>
+                {selectedSet.description && (
+                  <p className="max-w-prose text-sm text-[#CBD5E1]">{selectedSet.description}</p>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <CyberButton
+                  variant="primary"
+                  className="min-h-[44px]"
+                  onClick={() => {
+                    setShowBulkImport(false);
+                    setShowAddTerm((v) => !v);
+                  }}
+                >
+                  <Plus className="h-4 w-4" /> + ADD TERM
+                </CyberButton>
+                <CyberButton
+                  variant="cyan"
+                  className="min-h-[44px]"
+                  onClick={() => {
+                    setShowAddTerm(false);
+                    setShowBulkImport((v) => !v);
+                  }}
+                >
+                  <FileUp className="h-4 w-4" /> BULK IMPORT
+                </CyberButton>
+                {!isPracticeTarget && (
+                  <CyberButton
+                    variant="green"
+                    className="min-h-[44px]"
+                    onClick={() => {
+                      sfx.lockIn();
+                      setActiveStudySetId(selectedSet.id);
+                      pushToast('PRACTICE TARGET SET', selectedSet.title, 'green');
+                    }}
+                  >
+                    <Target className="h-4 w-4" /> SET AS PRACTICE TARGET
+                  </CyberButton>
+                )}
+                {!isProtectedDefault && (
+                  <>
+                    <CyberButton
+                      variant="ghost"
+                      className="min-h-[44px]"
+                      onClick={() =>
+                        editingSetId === selectedSet.id
+                          ? setEditingSetId(null)
+                          : startEditingSet(selectedSet)
+                      }
+                    >
+                      <Pencil className="h-4 w-4" /> EDIT SET
+                    </CyberButton>
+                    <CyberButton
+                      variant="crimson"
+                      className="min-h-[44px]"
+                      onClick={() => {
+                        deleteStudySet(selectedSet.id);
+                        setSelectedSetId(null);
+                      }}
+                    >
+                      <Trash2 className="h-4 w-4" /> DELETE SET
+                    </CyberButton>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Inline Edit Custom Study Set */}
+            {editingSetId === selectedSet.id && !isProtectedDefault && (
+              <form
+                onSubmit={handleSaveSetEdit}
+                className="spatial-subcard grid grid-cols-1 gap-3 rounded-xl p-4 sm:grid-cols-2"
+              >
                 <div>
-                  <label htmlFor="custom-shard-front" className="mb-1 block font-mono text-[11px] text-[#CBD5E1]">
-                    FRONT (WORD OR FORMULA NAME)*
+                  <label
+                    htmlFor="detail-edit-set-title"
+                    className="mb-1 block font-mono text-[11px] text-[#CBD5E1]"
+                  >
+                    SET TITLE*
                   </label>
                   <input
-                    id="custom-shard-front"
+                    id="detail-edit-set-title"
                     required
-                    value={newFront}
-                    onChange={(e) => setNewFront(e.target.value)}
-                    placeholder="e.g. Ephemeral"
+                    value={editSetTitle}
+                    onChange={(e) => setEditSetTitle(e.target.value)}
                     className={INPUT_CLASS}
                   />
                 </div>
                 <div>
-                  <label htmlFor="custom-shard-back" className="mb-1 block font-mono text-[11px] text-[#CBD5E1]">
-                    BACK (MEANING / DEFINITION)*
+                  <label
+                    htmlFor="detail-edit-set-desc"
+                    className="mb-1 block font-mono text-[11px] text-[#CBD5E1]"
+                  >
+                    DESCRIPTION (OPTIONAL)
                   </label>
                   <input
-                    id="custom-shard-back"
-                    required
-                    value={newBack}
-                    onChange={(e) => setNewBack(e.target.value)}
-                    placeholder="e.g. Lasting for a very short time"
+                    id="detail-edit-set-desc"
+                    value={editSetDescription}
+                    onChange={(e) => setEditSetDescription(e.target.value)}
+                    placeholder="Short study focus note..."
                     className={INPUT_CLASS}
                   />
                 </div>
-                <div>
-                  <label htmlFor="custom-shard-example" className="mb-1 block font-mono text-[11px] text-[#CBD5E1]">
-                    EXAMPLE SENTENCE OR $LATEX$ FORMULA
-                  </label>
-                  <input
-                    id="custom-shard-example"
-                    value={newExample}
-                    onChange={(e) => setNewExample(e.target.value)}
-                    placeholder="Optional usage sentence or $$...$$"
-                    className={INPUT_CLASS}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="custom-shard-synonyms" className="mb-1 block font-mono text-[11px] text-[#CBD5E1]">
-                    SYNONYMS / NOTES (OPTIONAL)
-                  </label>
-                  <input
-                    id="custom-shard-synonyms"
-                    value={newSynonyms}
-                    onChange={(e) => setNewSynonyms(e.target.value)}
-                    placeholder="e.g. transient, fleeting"
-                    className={INPUT_CLASS}
-                  />
-                </div>
-                <div className="flex flex-wrap gap-2.5 pt-1 sm:col-span-2">
+                <div className="flex flex-wrap gap-2 sm:col-span-2">
                   <CyberButton type="submit" variant="primary" className="min-h-[44px]">
-                    SAVE SHARD
+                    SAVE SET
                   </CyberButton>
                   <CyberButton
                     type="button"
                     variant="ghost"
                     className="min-h-[44px]"
-                    onClick={() => setShowAdd(false)}
+                    onClick={() => setEditingSetId(null)}
                   >
                     CANCEL
                   </CyberButton>
                 </div>
               </form>
-            </CyberPanel>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Active Recall Suite Launcher + Telemetry Strip */}
-      <CyberPanel
-        accent="magenta"
-        title="ACTIVE RECALL SUITE // QUICK LAUNCH & TELEMETRY"
-        rightSlot={
-          <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-            <span className="rounded-lg border border-white/15 bg-white/[0.06] px-2.5 py-1 tabular-nums text-[#CBD5E1]">
-              SESSIONS: <strong className="text-white">{totalSessions}</strong>
-            </span>
-            <span className="rounded-lg border border-white/15 bg-white/[0.06] px-2.5 py-1 tabular-nums text-[#CBD5E1]">
-              ACC: <strong className="text-[#00FF9F]">{recallAccuracy}</strong>
-            </span>
-            <span className="hidden rounded-lg border border-white/15 bg-white/[0.06] px-2.5 py-1 tabular-nums text-[#CBD5E1] sm:inline-flex sm:items-center sm:gap-1">
-              <Trophy className="h-3.5 w-3.5 text-[#FCEE09]" />
-              BEST MATCH:{' '}
-              <strong className="text-[#FCEE09]">
-                {fastestOverallMs !== null ? formatMatchMs(fastestOverallMs) : '--'}
-              </strong>
-            </span>
+            )}
           </div>
-        }
-      >
-        <div className="space-y-4 p-4">
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-            {STUDY_MODES.map((m) => {
-              const Icon = m.icon;
-              const active = activeMode === m.id;
-              return (
+        </CyberPanel>
+
+        {/* Add Term Modal/Panel */}
+        <AnimatePresence>
+          {showAddTerm && (
+            <motion.div
+              initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
+              transition={prefersReduced ? { duration: 0.1 } : SPRING_GENTLE}
+            >
+              <CyberPanel
+                accent="yellow"
+                label={`ADD TERM TO // ${selectedSet.title.toUpperCase()}`}
+                rightSlot={
+                  <button
+                    type="button"
+                    aria-label="Close add term panel"
+                    onClick={() => setShowAddTerm(false)}
+                    className="touch-manipulation inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] text-[#CBD5E1] transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                }
+              >
+                <form
+                  onSubmit={(e) => void handleSubmitAddTerm(e)}
+                  className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2"
+                >
+                  <div className="sm:col-span-2">
+                    <label
+                      htmlFor="add-term-word"
+                      className="mb-1 block font-mono text-[11px] text-[#CBD5E1]"
+                    >
+                      TERM* (ENGLISH WORD, PHRASE, OR FORMULA NAME)
+                    </label>
+                    <div className="flex flex-col gap-2 sm:flex-row">
+                      <input
+                        id="add-term-word"
+                        required
+                        value={newTerm}
+                        onChange={(e) => {
+                          setNewTerm(e.target.value);
+                          setEnrichedImageId(undefined);
+                        }}
+                        placeholder="e.g. ephemeral"
+                        className={`${INPUT_CLASS} flex-1`}
+                      />
+                      <CyberButton
+                        type="button"
+                        variant="cyan"
+                        disabled={!newTerm.trim() || isEnrichingTerm}
+                        onClick={() => void handleAutoEnrichAddForm()}
+                        className="min-h-[44px] shrink-0"
+                      >
+                        <Sparkles className="h-4 w-4" />
+                        {isEnrichingTerm ? 'ENRICHING...' : 'AUTO-ENRICH'}
+                      </CyberButton>
+                    </div>
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label
+                      htmlFor="add-term-definition"
+                      className="mb-1 block font-mono text-[11px] text-[#CBD5E1]"
+                    >
+                      DEFINITION (OPTIONAL — LEAVE BLANK TO AUTO-ENRICH)
+                    </label>
+                    <input
+                      id="add-term-definition"
+                      value={newDefinition}
+                      onChange={(e) => setNewDefinition(e.target.value)}
+                      placeholder="Leave blank to auto-populate Vietnamese meaning, plain English & synonyms"
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="add-term-plain-english"
+                      className="mb-1 block font-mono text-[11px] text-[#CBD5E1]"
+                    >
+                      PLAIN ENGLISH (OPTIONAL)
+                    </label>
+                    <input
+                      id="add-term-plain-english"
+                      value={newPlainEnglish}
+                      onChange={(e) => setNewPlainEnglish(e.target.value)}
+                      placeholder="Simple everyday explanation..."
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="add-term-synonyms"
+                      className="mb-1 block font-mono text-[11px] text-[#CBD5E1]"
+                    >
+                      SYNONYMS (OPTIONAL)
+                    </label>
+                    <input
+                      id="add-term-synonyms"
+                      value={newSynonyms}
+                      onChange={(e) => setNewSynonyms(e.target.value)}
+                      placeholder="e.g. brief, short-lived, temporary"
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label
+                      htmlFor="add-term-example"
+                      className="mb-1 block font-mono text-[11px] text-[#CBD5E1]"
+                    >
+                      EXAMPLE SENTENCE OR $LATEX$ FORMULA (OPTIONAL)
+                    </label>
+                    <input
+                      id="add-term-example"
+                      value={newExample}
+                      onChange={(e) => setNewExample(e.target.value)}
+                      placeholder="Optional usage sentence or $x = \frac{-b \pm \sqrt{b^2-4ac}}{2a}$"
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 font-mono text-xs text-[#CBD5E1]">
+                      <input
+                        type="checkbox"
+                        checked={newIncludeImage}
+                        onChange={(e) => setNewIncludeImage(e.target.checked)}
+                        className="h-4 w-4 rounded border-white/25 bg-[#05060C] text-[#00F0FF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]"
+                      />
+                      <span>Generate illustration (keyless Wikimedia / procedural artwork)</span>
+                    </label>
+                  </div>
+
+                  {addTermError && (
+                    <div
+                      role="alert"
+                      className="rounded-xl border border-[#FF003C]/50 bg-[#FF003C]/12 px-3 py-2 text-xs text-[#FFE4EC] sm:col-span-2"
+                    >
+                      {addTermError}
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap gap-2.5 pt-1 sm:col-span-2">
+                    <CyberButton
+                      type="submit"
+                      variant="primary"
+                      disabled={!newTerm.trim() || isEnrichingTerm}
+                      className="min-h-[44px]"
+                    >
+                      {isEnrichingTerm ? 'ENRICHING & SAVING...' : 'SAVE TERM'}
+                    </CyberButton>
+                    <CyberButton
+                      type="button"
+                      variant="ghost"
+                      className="min-h-[44px]"
+                      onClick={() => {
+                        resetAddTermForm();
+                        setShowAddTerm(false);
+                      }}
+                    >
+                      CANCEL
+                    </CyberButton>
+                  </div>
+                </form>
+              </CyberPanel>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Quizlet-Style Bulk Import Modal/Panel */}
+        <AnimatePresence>
+          {showBulkImport && (
+            <motion.div
+              initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
+              transition={prefersReduced ? { duration: 0.1 } : SPRING_GENTLE}
+            >
+              <CyberPanel
+                accent="magenta"
+                label={`BULK IMPORT TERMS // ${selectedSet.title.toUpperCase()}`}
+                rightSlot={
+                  <button
+                    type="button"
+                    aria-label="Close bulk import panel"
+                    onClick={() => setShowBulkImport(false)}
+                    className="touch-manipulation inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] text-[#CBD5E1] transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                }
+              >
+                <div className="space-y-4 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-[11px] text-[#CBD5E1]">DELIMITER:</span>
+                      {BULK_FORMATS.map((fmt) => {
+                        const active = bulkFormat === fmt.id;
+                        return (
+                          <button
+                            key={fmt.id}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => {
+                              sfx.click();
+                              setBulkFormat(fmt.id);
+                            }}
+                            className={`touch-manipulation min-h-[44px] cursor-pointer rounded-xl px-3 font-mono text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF] ${
+                              active
+                                ? 'border border-[#00F0FF]/65 bg-[#00F0FF]/18 text-[#00F0FF]'
+                                : 'spatial-subcard text-[#CBD5E1] hover:text-white'
+                            }`}
+                          >
+                            {fmt.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 font-mono text-xs text-[#CBD5E1]">
+                      <input
+                        type="checkbox"
+                        checked={bulkIncludeImages}
+                        onChange={(e) => setBulkIncludeImages(e.target.checked)}
+                        className="h-4 w-4 rounded border-white/25 bg-[#05060C] text-[#00F0FF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]"
+                      />
+                      <span>Generate illustrations</span>
+                    </label>
+                  </div>
+
+                  <textarea
+                    aria-label="Bulk import study terms"
+                    rows={6}
+                    value={bulkText}
+                    onChange={(e) => setBulkText(e.target.value)}
+                    disabled={bulkImporting}
+                    placeholder={
+                      'Paste terms (one per line) separated by -, Tab, comma, or word-only:\nephemeral - lasting for a very short time\nmitigate\tmake less severe\nubiquitous, present everywhere\nlucid'
+                    }
+                    className="w-full rounded-xl border border-white/15 bg-[#05060C]/65 p-3 font-mono text-xs text-[#F8FAFC] placeholder-[#94A3B8] focus:border-[#00F0FF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]"
+                  />
+
+                  {/* Live Preview */}
+                  <div className="spatial-subcard space-y-2 rounded-xl p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                      <span className="font-bold text-[#00F0FF]">
+                        {parsedBulk.length} {parsedBulk.length === 1 ? 'term' : 'terms'} ready
+                        {bulkWordOnlyCount > 0 && (
+                          <span className="text-[#FCEE09]">
+                            {' '}
+                            • {bulkWordOnlyCount} word-only auto-enrich
+                          </span>
+                        )}
+                      </span>
+                      {bulkProgress && (
+                        <span role="status" aria-live="polite" className="text-[#00FF9F]">
+                          Enriching {bulkProgress.done} / {bulkProgress.total}...
+                        </span>
+                      )}
+                    </div>
+
+                    {parsedBulk.length > 0 && (
+                      <div className="max-h-52 space-y-1.5 overflow-y-auto pr-1">
+                        {parsedBulk.map((row, idx) => (
+                          <div
+                            key={`${row.term}-${idx}`}
+                            className="flex flex-col gap-1 rounded-lg border border-white/10 bg-[#05060C]/60 px-3 py-2 text-xs sm:flex-row sm:items-center sm:justify-between"
+                          >
+                            <span className="min-w-0 break-words [overflow-wrap:anywhere] font-mono font-bold text-[#FCEE09]">
+                              {row.term}
+                            </span>
+                            {row.needsEnrichment ? (
+                              <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#00F0FF]">
+                                <Sparkles className="h-3 w-3 shrink-0" /> Auto-enrich (Plain English,
+                                Synonyms, Meaning)
+                              </span>
+                            ) : (
+                              <span className="min-w-0 break-words [overflow-wrap:anywhere] text-[#CBD5E1] sm:truncate">
+                                {row.definition}
+                              </span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap gap-2.5">
+                    <CyberButton
+                      type="button"
+                      variant="primary"
+                      disabled={parsedBulk.length === 0 || bulkImporting}
+                      onClick={() => void handleBulkImportSubmit()}
+                      className="min-h-[44px]"
+                    >
+                      <FileUp className="h-4 w-4" />
+                      {bulkImporting
+                        ? bulkProgress
+                          ? `ENRICHING ${bulkProgress.done}/${bulkProgress.total}...`
+                          : 'IMPORTING...'
+                        : `IMPORT ${parsedBulk.length} ${parsedBulk.length === 1 ? 'TERM' : 'TERMS'}`}
+                    </CyberButton>
+                    <CyberButton
+                      type="button"
+                      variant="ghost"
+                      disabled={bulkImporting}
+                      className="min-h-[44px]"
+                      onClick={() => setShowBulkImport(false)}
+                    >
+                      CANCEL
+                    </CyberButton>
+                  </div>
+                </div>
+              </CyberPanel>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Scope Filter + 4 Quizlet Study Mode Launchers */}
+        <CyberPanel accent="magenta" title="STUDY MODES // LAUNCH SESSION">
+          <div className="space-y-4 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono text-[11px] text-[#CBD5E1]">SCOPE:</span>
                 <motion.button
-                  key={m.id}
                   type="button"
-                  aria-pressed={active}
+                  aria-pressed={studyScope === 'ALL'}
                   onClick={() => {
                     sfx.click();
-                    setActiveMode(m.id);
+                    setStudyScope('ALL');
                   }}
                   whileTap={prefersReduced ? undefined : TAP_SCALE}
                   transition={prefersReduced ? { duration: 0 } : SPRING_UI}
-                  className={`touch-manipulation flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl px-3.5 py-2 font-mono text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF] ${
-                    active
-                      ? 'border border-[#00F0FF]/65 bg-[#00F0FF]/18 text-[#00F0FF]'
+                  className={`touch-manipulation min-h-[44px] cursor-pointer rounded-xl px-3.5 font-mono text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF] ${
+                    studyScope === 'ALL'
+                      ? 'border border-[#FCEE09]/65 bg-[#FCEE09]/15 text-[#FCEE09]'
                       : 'spatial-subcard text-[#CBD5E1] hover:text-white'
                   }`}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  <span>{m.label}</span>
+                  ALL TERMS ({selectedSet.terms.length})
                 </motion.button>
-              );
-            })}
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <div className="flex items-center gap-2">
-                <label
-                  htmlFor="suite-deck-select"
-                  className="font-mono text-[11px] text-[#CBD5E1]"
+                <motion.button
+                  type="button"
+                  aria-pressed={studyScope === 'STARRED'}
+                  onClick={() => {
+                    sfx.click();
+                    setStudyScope('STARRED');
+                  }}
+                  whileTap={prefersReduced ? undefined : TAP_SCALE}
+                  transition={prefersReduced ? { duration: 0 } : SPRING_UI}
+                  className={`touch-manipulation min-h-[44px] cursor-pointer rounded-xl px-3.5 font-mono text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF] ${
+                    studyScope === 'STARRED'
+                      ? 'border border-[#FCEE09]/65 bg-[#FCEE09]/15 text-[#FCEE09]'
+                      : 'spatial-subcard text-[#CBD5E1] hover:text-white'
+                  }`}
                 >
-                  DECK:
-                </label>
-                <select
-                  id="suite-deck-select"
-                  aria-label="Select deck tier"
-                  value={selectedTier}
-                  onChange={(e) => setSelectedTier(e.target.value as DeckFilterTier)}
-                  className={SELECT_CLASS}
-                >
-                  {DECKS.map((d) => (
-                    <option key={d.id} value={d.id} className="bg-[#0A0C16] text-[#F8FAFC]">
-                      {d.id} ({tierCounts[d.id]})
-                    </option>
-                  ))}
-                </select>
+                  ★ STARRED ONLY ({starredCountInSelected})
+                </motion.button>
               </div>
 
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-[11px] text-[#CBD5E1]">SCOPE:</span>
-                {(['ALL', 'DUE'] as const).map((sc) => {
-                  const active = deckScope === sc;
-                  return (
-                    <motion.button
-                      key={sc}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => {
-                        sfx.click();
-                        setDeckScope(sc);
-                      }}
-                      whileTap={prefersReduced ? undefined : TAP_SCALE}
-                      transition={prefersReduced ? { duration: 0 } : SPRING_UI}
-                      className={`touch-manipulation min-h-[44px] cursor-pointer rounded-xl px-3 font-mono text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF] ${
-                        active
-                          ? 'border border-[#FCEE09]/65 bg-[#FCEE09]/15 text-[#FCEE09]'
-                          : 'spatial-subcard text-[#CBD5E1] hover:text-white'
-                      }`}
-                    >
-                      {sc === 'ALL' ? 'ALL' : 'DUE'}
-                    </motion.button>
-                  );
-                })}
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-[11px] text-[#CBD5E1]">SIZE:</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono text-[11px] text-[#CBD5E1]">SESSION SIZE:</span>
                 {SESSION_SIZES.map((sz) => {
                   const active = sessionSize === sz.id;
                   return (
@@ -972,260 +1274,684 @@ export function MemoryShards() {
               </div>
             </div>
 
+            {/* 4 Large Quizlet Mode Launcher Cards */}
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {STUDY_MODE_CARDS.map((mode) => {
+                const Icon = mode.icon;
+                const matchNeedsMore = mode.id === 'MATCH' && scopedPool.length < 2;
+                const noTermsInScope = scopedPool.length === 0;
+                return (
+                  <motion.button
+                    key={mode.id}
+                    type="button"
+                    onClick={() => {
+                      sfx.click();
+                      setActiveMode(mode.id);
+                    }}
+                    whileTap={prefersReduced ? undefined : TAP_SCALE}
+                    transition={prefersReduced ? { duration: 0 } : SPRING_UI}
+                    className="spatial-subcard touch-manipulation group flex min-h-[116px] cursor-pointer flex-col items-start justify-between gap-2.5 rounded-xl p-3.5 text-left transition-colors hover:border-[#00F0FF]/60 hover:bg-white/[0.08] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF] sm:p-4"
+                  >
+                    <div className="flex w-full flex-wrap items-center justify-between gap-2">
+                      <Icon className={`h-6 w-6 shrink-0 ${mode.accentClass}`} aria-hidden="true" />
+                      {noTermsInScope ? (
+                        <span className="shrink-0 whitespace-nowrap rounded-md border border-white/15 bg-white/[0.06] px-2 py-0.5 font-mono text-[10px] text-[#CBD5E1]">
+                          0 terms
+                        </span>
+                      ) : matchNeedsMore ? (
+                        <span className="shrink-0 whitespace-nowrap rounded-md border border-[#FCEE09]/45 bg-[#FCEE09]/12 px-2 py-0.5 font-mono text-[10px] text-[#FCEE09]">
+                          Requires 2+ terms
+                        </span>
+                      ) : (
+                        <span className="shrink-0 whitespace-nowrap rounded-md border border-[#00FF9F]/40 bg-[#00FF9F]/10 px-2 py-0.5 font-mono text-[10px] text-[#00FF9F]">
+                          Ready
+                        </span>
+                      )}
+                    </div>
+                    <div className="min-w-0 w-full">
+                      <div className="hud-display text-lg font-extrabold text-white group-hover:text-[#FCEE09]">
+                        {mode.label}
+                      </div>
+                      <p className="mt-0.5 text-xs leading-relaxed text-[#CBD5E1]">
+                        {mode.description}
+                      </p>
+                    </div>
+                  </motion.button>
+                );
+              })}
+            </div>
+          </div>
+        </CyberPanel>
+
+        {/* Terms in this set List */}
+        <CyberPanel
+          accent="cyan"
+          label={`TERMS IN THIS SET (${filteredTerms.length})`}
+        >
+          <div className="space-y-4 p-4">
+            <div className="relative">
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#CBD5E1]" />
+              <input
+                type="search"
+                aria-label="Search terms in this set"
+                value={termSearch}
+                onChange={(e) => setTermSearch(e.target.value)}
+                placeholder="Search term, definition, plain English, or synonym..."
+                className={`min-h-[44px] w-full rounded-xl border border-white/15 bg-white/[0.06] py-2 pl-9 font-mono text-base text-[#F8FAFC] placeholder-[#94A3B8] focus:border-[#00F0FF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF] sm:text-xs [&::-webkit-search-cancel-button]:appearance-none ${
+                  termSearch.length > 0 ? 'pr-12' : 'pr-3.5'
+                }`}
+              />
+              {termSearch.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setTermSearch('')}
+                  aria-label="Clear term search"
+                  title="Clear search"
+                  className="touch-manipulation absolute top-1/2 right-1 inline-flex min-h-[44px] min-w-[44px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-[#CBD5E1] transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+
+            {selectedSet.terms.length === 0 ? (
+              <div className="spatial-subcard space-y-3 rounded-xl p-6 text-center">
+                <BookOpen className="mx-auto h-8 w-8 text-[#00F0FF]" />
+                <h3 className="hud-display text-lg font-bold text-white">
+                  NO TERMS IN THIS SET YET
+                </h3>
+                <p className="mx-auto max-w-md text-xs text-[#CBD5E1]">
+                  Add a single word (leave definition blank to auto-enrich), paste a Quizlet-style
+                  list with Bulk Import, or highlight text during practice using{' '}
+                  <strong className="text-[#00F0FF]">+ SAVE TERM</strong>.
+                </p>
+                <div className="flex flex-wrap justify-center gap-2.5 pt-1">
+                  <CyberButton
+                    variant="primary"
+                    className="min-h-[44px]"
+                    onClick={() => setShowAddTerm(true)}
+                  >
+                    <Plus className="h-4 w-4" /> + ADD TERM
+                  </CyberButton>
+                  <CyberButton
+                    variant="cyan"
+                    className="min-h-[44px]"
+                    onClick={() => setShowBulkImport(true)}
+                  >
+                    <FileUp className="h-4 w-4" /> BULK IMPORT
+                  </CyberButton>
+                </div>
+              </div>
+            ) : filteredTerms.length === 0 ? (
+              <div className="spatial-subcard space-y-3 rounded-xl p-6 text-center">
+                <p className="text-sm text-[#CBD5E1]">
+                  {studyScope === 'STARRED' && starredCountInSelected === 0
+                    ? 'No starred terms in this set yet. Tap ★ on any term to star it.'
+                    : 'No study terms match your current filter.'}
+                </p>
+                <div className="flex flex-wrap justify-center gap-2">
+                  {studyScope === 'STARRED' && (
+                    <CyberButton
+                      variant="cyan"
+                      className="min-h-[44px]"
+                      onClick={() => setStudyScope('ALL')}
+                    >
+                      SHOW ALL TERMS ({selectedSet.terms.length})
+                    </CyberButton>
+                  )}
+                  {termSearch.trim() && (
+                    <CyberButton
+                      variant="ghost"
+                      className="min-h-[44px]"
+                      onClick={() => setTermSearch('')}
+                    >
+                      CLEAR SEARCH
+                    </CyberButton>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {filteredTerms.map((term) => {
+                  const isEditing = editingTermId === term.id;
+                  return (
+                    <div
+                      key={term.id}
+                      className="spatial-subcard min-w-0 overflow-hidden rounded-xl p-4"
+                    >
+                      {isEditing ? (
+                        <form
+                          onSubmit={(e) => handleSaveTermEdit(e, term.id)}
+                          className="space-y-2.5"
+                        >
+                          <div>
+                            <label
+                              htmlFor={`edit-term-word-${term.id}`}
+                              className="mb-1 block font-mono text-[10px] text-[#CBD5E1]"
+                            >
+                              TERM*
+                            </label>
+                            <input
+                              id={`edit-term-word-${term.id}`}
+                              required
+                              aria-label="Edit term"
+                              value={editTermDraft.term}
+                              onChange={(e) =>
+                                setEditTermDraft((d) => ({ ...d, term: e.target.value }))
+                              }
+                              className={INPUT_CLASS}
+                            />
+                          </div>
+                          <div>
+                            <label
+                              htmlFor={`edit-term-definition-${term.id}`}
+                              className="mb-1 block font-mono text-[10px] text-[#CBD5E1]"
+                            >
+                              DEFINITION
+                            </label>
+                            <input
+                              id={`edit-term-definition-${term.id}`}
+                              aria-label="Edit definition"
+                              value={editTermDraft.definition}
+                              onChange={(e) =>
+                                setEditTermDraft((d) => ({ ...d, definition: e.target.value }))
+                              }
+                              className={INPUT_CLASS}
+                            />
+                          </div>
+                          <div>
+                            <label
+                              htmlFor={`edit-term-plain-english-${term.id}`}
+                              className="mb-1 block font-mono text-[10px] text-[#CBD5E1]"
+                            >
+                              PLAIN ENGLISH
+                            </label>
+                            <input
+                              id={`edit-term-plain-english-${term.id}`}
+                              aria-label="Edit plain English"
+                              value={editTermDraft.plainEnglish}
+                              onChange={(e) =>
+                                setEditTermDraft((d) => ({ ...d, plainEnglish: e.target.value }))
+                              }
+                              className={INPUT_CLASS}
+                            />
+                          </div>
+                          <div>
+                            <label
+                              htmlFor={`edit-term-synonyms-${term.id}`}
+                              className="mb-1 block font-mono text-[10px] text-[#CBD5E1]"
+                            >
+                              SYNONYMS
+                            </label>
+                            <input
+                              id={`edit-term-synonyms-${term.id}`}
+                              aria-label="Edit synonyms"
+                              value={editTermDraft.synonyms}
+                              onChange={(e) =>
+                                setEditTermDraft((d) => ({ ...d, synonyms: e.target.value }))
+                              }
+                              className={INPUT_CLASS}
+                            />
+                          </div>
+                          <div>
+                            <label
+                              htmlFor={`edit-term-example-${term.id}`}
+                              className="mb-1 block font-mono text-[10px] text-[#CBD5E1]"
+                            >
+                              EXAMPLE / $LATEX$
+                            </label>
+                            <input
+                              id={`edit-term-example-${term.id}`}
+                              aria-label="Edit example"
+                              value={editTermDraft.example}
+                              onChange={(e) =>
+                                setEditTermDraft((d) => ({ ...d, example: e.target.value }))
+                              }
+                              className={INPUT_CLASS}
+                            />
+                          </div>
+                          <div className="flex flex-wrap gap-2 pt-1">
+                            <CyberButton type="submit" size="sm" variant="primary">
+                              SAVE
+                            </CyberButton>
+                            <CyberButton
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => setEditingTermId(null)}
+                            >
+                              CANCEL
+                            </CyberButton>
+                          </div>
+                        </form>
+                      ) : (
+                        <>
+                          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between">
+                            <div className="flex min-w-0 flex-wrap items-center gap-2">
+                              <span className="min-w-0 break-words [overflow-wrap:anywhere] font-mono text-base font-bold text-[#FCEE09]">
+                                {term.term}
+                              </span>
+                              {term.aiGenerated && (
+                                <span className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-md border border-[#FF2A85]/45 bg-[#FF2A85]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#FF5FA3]">
+                                  <Sparkles className="h-2.5 w-2.5" /> AI
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="flex shrink-0 flex-wrap items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => handleSpeakTerm(term.term)}
+                                aria-label={`Pronounce ${term.term}`}
+                                title="Pronounce English term"
+                                className="touch-manipulation inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-lg border border-white/15 bg-white/[0.05] text-[#00F0FF] transition-colors hover:border-[#00F0FF]/60 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]"
+                              >
+                                <Volume2 className="h-4 w-4" />
+                              </button>
+                              <button
+                                type="button"
+                                aria-pressed={Boolean(term.starred)}
+                                onClick={() => toggleTermStar(selectedSet.id, term.id)}
+                                aria-label={
+                                  term.starred ? `Unstar ${term.term}` : `Star ${term.term}`
+                                }
+                                title={term.starred ? 'Remove star' : 'Star term'}
+                                className={`touch-manipulation inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-lg border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF] ${
+                                  term.starred
+                                    ? 'border-[#FCEE09]/65 bg-[#FCEE09]/18 text-[#FCEE09]'
+                                    : 'border-white/15 bg-white/[0.05] text-[#CBD5E1] hover:border-[#FCEE09]/45 hover:text-[#FCEE09]'
+                                }`}
+                              >
+                                <Star
+                                  className={`h-4 w-4 ${term.starred ? 'fill-current' : ''}`}
+                                />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => startEditingTerm(term)}
+                                aria-label={`Edit ${term.term}`}
+                                title="Edit term"
+                                className="touch-manipulation inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-lg border border-white/15 bg-white/[0.05] text-[#CBD5E1] transition-colors hover:border-[#00F0FF]/55 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]"
+                              >
+                                <Pencil className="h-4 w-4" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => deleteTermFromSet(selectedSet.id, term.id)}
+                                aria-label={`Delete ${term.term}`}
+                                title="Delete term"
+                                className="touch-manipulation inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-lg border border-[#FF003C]/35 bg-[#FF003C]/10 text-[#FF6B8B] transition-colors hover:border-[#FF003C]/70 hover:bg-[#FF003C]/20 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="mt-2.5 flex items-start gap-3">
+                            <div className="min-w-0 flex-1 space-y-1.5">
+                              <div className={`text-sm font-medium text-white ${KATEX_SAFE_WRAPPER}`}>
+                                <MathText text={term.definition} />
+                              </div>
+
+                              {term.plainEnglish &&
+                                term.plainEnglish.trim().length > 0 &&
+                                normalizeCompare(term.plainEnglish) !==
+                                  normalizeCompare(term.definition) && (
+                                  <p className="break-words [overflow-wrap:anywhere] text-xs text-[#E2E8F0]">
+                                    <span className="font-mono text-[11px] font-semibold text-[#00F0FF]">
+                                      Plain English:{' '}
+                                    </span>
+                                    {term.plainEnglish}
+                                  </p>
+                                )}
+
+                              {term.synonyms && term.synonyms.trim().length > 0 && (
+                                <p className="break-words [overflow-wrap:anywhere] font-mono text-xs text-[#CBD5E1]">
+                                  <span className="text-[#00FF9F]">Synonyms: </span>
+                                  {term.synonyms}
+                                </p>
+                              )}
+
+                              {term.example && term.example.trim().length > 0 && (
+                                <div className={`text-xs text-[#CBD5E1] ${KATEX_SAFE_WRAPPER}`}>
+                                  <MathText text={term.example} />
+                                </div>
+                              )}
+
+                              {term.sourceContext && term.sourceContext.trim().length > 0 && (
+                                <p className="line-clamp-2 break-words [overflow-wrap:anywhere] text-[11px] italic text-[#CBD5E1]/85">
+                                  Context: &ldquo;{term.sourceContext}&rdquo;
+                                </p>
+                              )}
+                            </div>
+
+                            {(term.imageId || term.imageUrl) && (
+                              <ShardImage
+                                imageId={term.imageId}
+                                imageUrl={term.imageUrl}
+                                alt={term.term}
+                                variant="thumb"
+                              />
+                            )}
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </CyberPanel>
+      </div>
+    );
+  }
+
+  // ============================================================================
+  // STUDY SETS LIBRARY VIEW
+  // ============================================================================
+  return (
+    <div className="space-y-6">
+      <BillboardHeader
+        kicker="// QUIZLET STUDY SETS & ACTIVE RECALL"
+        title={`STUDY SETS (${studySets.length})`}
+        subtitle={`${totalTermsCount} ${totalTermsCount === 1 ? 'term' : 'terms'} across ${studySets.length} ${studySets.length === 1 ? 'set' : 'sets'} • Learn, Match, Write & Test`}
+        sticker="SETS"
+        rightSlot={
+          <div className="flex flex-wrap items-center gap-2.5">
             <CyberButton
               variant="primary"
               className="min-h-[44px]"
-              onClick={() => launchMode(selectedTier, activeMode)}
+              onClick={() => setShowCreateSet((s) => !s)}
             >
-              <Sparkles className="h-4 w-4" /> LAUNCH {activeMode}
+              <Plus className="h-4 w-4" /> + CREATE SET
             </CyberButton>
+            {activeTargetSet && (
+              <span className="font-mono text-xs text-[#00FF9F]">
+                TARGET: <strong className="text-white">{activeTargetSet.title}</strong>
+              </span>
+            )}
+          </div>
+        }
+      />
+
+      {/* Create Study Set Panel */}
+      <AnimatePresence>
+        {showCreateSet && (
+          <motion.div
+            initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={prefersReduced ? { duration: 0.1 } : SPRING_GENTLE}
+          >
+            <CyberPanel accent="yellow" label="CREATE NEW STUDY SET">
+              <form
+                onSubmit={handleCreateSet}
+                className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2"
+              >
+                <div>
+                  <label
+                    htmlFor="new-study-set-title"
+                    className="mb-1 block font-mono text-[11px] text-[#CBD5E1]"
+                  >
+                    SET TITLE*
+                  </label>
+                  <input
+                    id="new-study-set-title"
+                    required
+                    value={newSetTitle}
+                    onChange={(e) => setNewSetTitle(e.target.value)}
+                    placeholder="e.g. Digital SAT High-Yield Verbs"
+                    className={INPUT_CLASS}
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="new-study-set-desc"
+                    className="mb-1 block font-mono text-[11px] text-[#CBD5E1]"
+                  >
+                    DESCRIPTION (OPTIONAL)
+                  </label>
+                  <input
+                    id="new-study-set-desc"
+                    value={newSetDescription}
+                    onChange={(e) => setNewSetDescription(e.target.value)}
+                    placeholder="Optional study focus or unit notes"
+                    className={INPUT_CLASS}
+                  />
+                </div>
+                <div className="flex flex-wrap gap-2.5 pt-1 sm:col-span-2">
+                  <CyberButton type="submit" variant="primary" className="min-h-[44px]">
+                    CREATE SET
+                  </CyberButton>
+                  <CyberButton
+                    type="button"
+                    variant="ghost"
+                    className="min-h-[44px]"
+                    onClick={() => setShowCreateSet(false)}
+                  >
+                    CANCEL
+                  </CyberButton>
+                </div>
+              </form>
+            </CyberPanel>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Study Sets Telemetry Strip */}
+      <CyberPanel accent="cyan" label="STUDY TELEMETRY">
+        <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-4">
+          <div className="spatial-subcard rounded-xl p-3.5 font-mono">
+            <div className="text-[10px] tracking-wide text-[#CBD5E1]">STUDY SETS</div>
+            <div className="mt-1 text-xl font-extrabold tabular-nums text-[#FCEE09]">
+              {studySets.length}
+            </div>
+          </div>
+          <div className="spatial-subcard rounded-xl p-3.5 font-mono">
+            <div className="text-[10px] tracking-wide text-[#CBD5E1]">TOTAL TERMS</div>
+            <div className="mt-1 text-xl font-extrabold tabular-nums text-[#00F0FF]">
+              {totalTermsCount}
+            </div>
+          </div>
+          <div className="spatial-subcard rounded-xl p-3.5 font-mono">
+            <div className="text-[10px] tracking-wide text-[#CBD5E1]">RECALL SESSIONS</div>
+            <div className="mt-1 text-xl font-extrabold tabular-nums text-white">
+              {totalSessions}
+            </div>
+          </div>
+          <div className="spatial-subcard rounded-xl p-3.5 font-mono">
+            <div className="text-[10px] tracking-wide text-[#CBD5E1]">ACCURACY / BEST MATCH</div>
+            <div className="mt-1 flex flex-wrap items-baseline justify-between gap-1.5">
+              <span className="text-xl font-extrabold tabular-nums text-[#00FF9F]">
+                {recallAccuracy}
+              </span>
+              {fastestOverallMs !== null && (
+                <span className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded border border-[#FCEE09]/35 bg-[#FCEE09]/10 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-[#FCEE09]">
+                  <Trophy className="h-3 w-3" /> {formatMatchMs(fastestOverallMs)}
+                </span>
+              )}
+            </div>
           </div>
         </div>
       </CyberPanel>
 
-      {/* Deck Overview Grid */}
+      {/* Study Sets Library Grid */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {DECKS.map((t) => {
-          const tierCards =
-            t.id === 'ALL' ? shards : shards.filter((s) => s.tier === t.id);
-          const now = Date.now();
-          const due = tierCards.filter((s) => isShardDue(state.srsMap[s.id], now)).length;
-          const mastered = tierCards.filter(
-            (s) => (state.srsMap[s.id]?.intervalDays ?? 0) >= 6
-          ).length;
-          const tierBestMs = recallStats?.bestMatchMsByTier?.[t.id];
+        {studySets.map((set) => {
+          const isDefault = Boolean(set.isDefault) || set.id === DEFAULT_STUDY_SET_ID;
+          const isTarget = set.id === activeStudySetId;
+          const starredCount = set.terms.filter((t) => Boolean(t.starred)).length;
+          const bestMs = recallStats?.bestMatchMsByTier?.[set.id];
+          const isEditingThis = editingSetId === set.id;
 
           return (
             <CyberPanel
-              key={t.id}
-              accent={t.accent}
-              label={t.title}
+              key={set.id}
+              accent={isDefault ? 'yellow' : isTarget ? 'green' : 'cyan'}
+              label={isDefault ? 'DEFAULT STUDY SET' : 'CUSTOM STUDY SET'}
               rightSlot={
-                tierBestMs !== undefined ? (
-                  <span className="inline-flex items-center gap-1 rounded-md border border-[#FCEE09]/35 bg-[#FCEE09]/10 px-2 py-0.5 font-mono text-[10px] tabular-nums text-[#FCEE09]">
-                    <Trophy className="h-3 w-3" /> {formatMatchMs(tierBestMs)}
-                  </span>
-                ) : undefined
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {isDefault && (
+                    <span className="shrink-0 whitespace-nowrap rounded-md border border-[#FCEE09]/55 bg-[#FCEE09]/15 px-2 py-0.5 font-mono text-[10px] font-bold text-[#FCEE09]">
+                      DEFAULT
+                    </span>
+                  )}
+                  {isTarget && (
+                    <span className="shrink-0 whitespace-nowrap rounded-md border border-[#00FF9F]/55 bg-[#00FF9F]/15 px-2 py-0.5 font-mono text-[10px] font-bold text-[#00FF9F]">
+                      PRACTICE TARGET
+                    </span>
+                  )}
+                  {bestMs !== undefined && (
+                    <span className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-md border border-[#00F0FF]/40 bg-[#00F0FF]/12 px-2 py-0.5 font-mono text-[10px] tabular-nums text-[#00F0FF]">
+                      <Trophy className="h-3 w-3" /> {formatMatchMs(bestMs)}
+                    </span>
+                  )}
+                </div>
               }
             >
               <div className="flex flex-1 flex-col justify-between gap-4 p-4">
-                <div>
-                  <p className="text-xs text-[#CBD5E1]">{t.subtitle}</p>
-                  <div className="spatial-subcard mt-3 grid grid-cols-3 gap-2 rounded-xl px-3 py-2.5 font-mono text-xs">
+                {isEditingThis ? (
+                  <form onSubmit={handleSaveSetEdit} className="space-y-2.5">
                     <div>
-                      <div className="text-[10px] text-[#CBD5E1]">TOTAL</div>
-                      <div className="font-bold tabular-nums text-white">{tierCards.length}</div>
+                      <label
+                        htmlFor={`library-edit-set-title-${set.id}`}
+                        className="mb-1 block font-mono text-[10px] text-[#CBD5E1]"
+                      >
+                        SET TITLE*
+                      </label>
+                      <input
+                        id={`library-edit-set-title-${set.id}`}
+                        required
+                        aria-label="Edit study set title"
+                        value={editSetTitle}
+                        onChange={(e) => setEditSetTitle(e.target.value)}
+                        className={INPUT_CLASS}
+                      />
                     </div>
                     <div>
-                      <div className="text-[10px] text-[#CBD5E1]">DUE</div>
-                      <div className="font-bold tabular-nums text-[#FCEE09]">{due}</div>
+                      <label
+                        htmlFor={`library-edit-set-desc-${set.id}`}
+                        className="mb-1 block font-mono text-[10px] text-[#CBD5E1]"
+                      >
+                        DESCRIPTION
+                      </label>
+                      <input
+                        id={`library-edit-set-desc-${set.id}`}
+                        aria-label="Edit study set description"
+                        value={editSetDescription}
+                        onChange={(e) => setEditSetDescription(e.target.value)}
+                        className={INPUT_CLASS}
+                      />
                     </div>
+                    <div className="flex flex-wrap gap-2">
+                      <CyberButton type="submit" size="sm" variant="primary">
+                        SAVE
+                      </CyberButton>
+                      <CyberButton
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setEditingSetId(null)}
+                      >
+                        CANCEL
+                      </CyberButton>
+                    </div>
+                  </form>
+                ) : (
+                  <div className="space-y-3">
                     <div>
-                      <div className="text-[10px] text-[#CBD5E1]">MASTERED</div>
-                      <div className="font-bold tabular-nums text-[#00FF9F]">{mastered}</div>
+                      <button
+                        type="button"
+                        onClick={() => openStudySet(set.id)}
+                        className="cyber-chromatic touch-manipulation min-h-[44px] w-full cursor-pointer rounded-lg text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]"
+                      >
+                        <h2 className="hud-display break-words text-xl font-extrabold text-white hover:text-[#FCEE09]">
+                          {set.title}
+                        </h2>
+                      </button>
+                      {set.description && (
+                        <p className="mt-1 line-clamp-2 text-xs text-[#CBD5E1]">
+                          {set.description}
+                        </p>
+                      )}
                     </div>
-                  </div>
-                </div>
 
-                <div className="space-y-2.5">
+                    <div className="spatial-subcard grid grid-cols-2 gap-2 rounded-xl px-3 py-2.5 font-mono text-xs">
+                      <div>
+                        <div className="text-[10px] text-[#CBD5E1]">TERMS</div>
+                        <div className="font-bold tabular-nums text-white">
+                          {set.terms.length} {set.terms.length === 1 ? 'term' : 'terms'}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] text-[#CBD5E1]">STARRED</div>
+                        <div className="font-bold tabular-nums text-[#FCEE09]">
+                          {starredCount} ★ starred
+                        </div>
+                      </div>
+                    </div>
+
+                    {set.terms.length === 0 && (
+                      <p className="rounded-xl border border-dashed border-white/15 bg-white/[0.02] px-3 py-2 text-xs text-[#CBD5E1]">
+                        Empty set — open to add terms, bulk import, or save from practice.
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center gap-2">
                   <CyberButton
-                    variant={due > 0 ? 'primary' : 'ghost'}
-                    className="min-h-[44px] w-full"
-                    disabled={tierCards.length === 0}
-                    onClick={() => launchMode(t.id, 'FLASHCARDS')}
+                    variant="primary"
+                    className="min-h-[44px] flex-1"
+                    onClick={() => openStudySet(set.id)}
                   >
-                    <Sparkles className="h-4 w-4" />
-                    {due > 0 ? `SM-2 FLIP (${due} DUE)` : 'SM-2 FLIP (ALL CAUGHT UP)'}
+                    <Layers className="h-4 w-4" /> OPEN SET
                   </CyberButton>
 
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                    {(
-                      [
-                        { mode: 'LEARN', label: 'Learn', icon: Brain },
-                        { mode: 'MATCH', label: 'Match', icon: Grid2x2 },
-                        { mode: 'WRITE', label: 'Write', icon: Keyboard },
-                        { mode: 'TEST', label: 'Test', icon: ClipboardCheck },
-                      ] as const
-                    ).map((action) => {
-                      const ActionIcon = action.icon;
-                      return (
-                        <motion.button
-                          key={action.mode}
-                          type="button"
-                          disabled={tierCards.length === 0}
-                          aria-label={`${action.label} ${t.id}`}
-                          onClick={() => launchMode(t.id, action.mode)}
-                          whileTap={
-                            tierCards.length === 0 || prefersReduced ? undefined : TAP_SCALE
-                          }
-                          transition={prefersReduced ? { duration: 0 } : SPRING_UI}
-                          className="spatial-subcard touch-manipulation flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2 py-2 font-mono text-xs font-semibold text-[#F8FAFC] transition-colors hover:border-[#00F0FF]/55 hover:bg-white/[0.09] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF] disabled:pointer-events-none disabled:opacity-40"
-                        >
-                          <ActionIcon className="h-3.5 w-3.5 shrink-0 text-[#00F0FF]" />
-                          <span>{action.label}</span>
-                        </motion.button>
-                      );
-                    })}
-                  </div>
+                  {!isTarget && (
+                    <CyberButton
+                      variant="ghost"
+                      className="min-h-[44px]"
+                      aria-label={`Set ${set.title} as practice target`}
+                      onClick={() => {
+                        sfx.lockIn();
+                        setActiveStudySetId(set.id);
+                        pushToast('PRACTICE TARGET SET', set.title, 'green');
+                      }}
+                    >
+                      <Target className="h-4 w-4 text-[#00FF9F]" /> TARGET
+                    </CyberButton>
+                  )}
+
+                  {!isDefault && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => startEditingSet(set)}
+                        aria-label={`Edit study set ${set.title}`}
+                        title="Rename or edit study set"
+                        className="touch-manipulation inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] text-[#CBD5E1] transition-colors hover:border-[#00F0FF]/55 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deleteStudySet(set.id)}
+                        aria-label={`Delete study set ${set.title}`}
+                        title="Delete study set"
+                        className="touch-manipulation inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl border border-[#FF003C]/35 bg-[#FF003C]/10 text-[#FF6B8B] transition-colors hover:border-[#FF003C]/70 hover:bg-[#FF003C]/20 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
             </CyberPanel>
           );
         })}
       </div>
-
-      {/* Fast Paginated Lexicon Explorer */}
-      <CyberPanel
-        accent="cyan"
-        label={`LEXICON EXPLORER // ${filteredLexicon.length} SHARDS`}
-      >
-        <div className="space-y-4 p-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <select
-              aria-label="Browse tier"
-              value={browseTier}
-              onChange={(e) => {
-                setBrowseTier(e.target.value as 'ALL' | ShardTier);
-                setPage(0);
-              }}
-              className={SELECT_CLASS}
-            >
-              <option value="ALL" className="bg-[#0A0C16] text-[#F8FAFC]">
-                ALL TIERS ({shards.length})
-              </option>
-              <option value="FOUNDATION" className="bg-[#0A0C16] text-[#F8FAFC]">
-                FOUNDATION ({tierCounts.FOUNDATION})
-              </option>
-              <option value="INTERMEDIATE" className="bg-[#0A0C16] text-[#F8FAFC]">
-                INTERMEDIATE ({tierCounts.INTERMEDIATE})
-              </option>
-              <option value="ADVANCED" className="bg-[#0A0C16] text-[#F8FAFC]">
-                ADVANCED ({tierCounts.ADVANCED})
-              </option>
-              <option value="MATH_FORMULA" className="bg-[#0A0C16] text-[#F8FAFC]">
-                MATH FORMULAS ({tierCounts.MATH_FORMULA})
-              </option>
-              <option value="CUSTOM" className="bg-[#0A0C16] text-[#F8FAFC]">
-                CUSTOM ({tierCounts.CUSTOM})
-              </option>
-            </select>
-
-            <div className="relative min-w-[200px] flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#CBD5E1]" />
-              <input
-                type="search"
-                aria-label="Search vocabulary or formulas"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setPage(0);
-                }}
-                placeholder="Search word, Vietnamese meaning, or synonym..."
-                className="min-h-[44px] w-full rounded-xl border border-white/15 bg-white/[0.06] py-2 pr-3.5 pl-9 font-mono text-base text-[#F8FAFC] placeholder-[#CBD5E1]/55 focus:border-[#00F0FF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF] sm:text-xs"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
-            {visibleLexicon.map((card) => (
-              <div
-                key={card.id}
-                className="spatial-subcard min-w-0 overflow-hidden rounded-xl p-3.5"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="min-w-0 break-words font-mono text-sm font-bold text-[#FCEE09]">
-                    {card.index ? `${String(card.index).padStart(3, '0')}. ` : ''}
-                    {card.front}
-                  </span>
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    {card.aiGenerated && (
-                      <span className="inline-flex items-center gap-1 rounded-md border border-[#FF2A85]/45 bg-[#FF2A85]/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#FF5FA3]">
-                        <Sparkles className="h-2.5 w-2.5" /> AI
-                      </span>
-                    )}
-                    <span className="shrink-0 rounded-md border border-[#00F0FF]/35 bg-[#00F0FF]/10 px-2 py-0.5 font-mono text-[10px] text-[#00F0FF]">
-                      {card.tier}
-                    </span>
-                    {card.tier === 'CUSTOM' && (
-                      <button
-                        type="button"
-                        onClick={() => deleteCustomShard(card.id)}
-                        aria-label={`Delete custom shard ${card.front}`}
-                        title="Delete custom shard"
-                        className="touch-manipulation inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-lg border border-[#FF003C]/35 bg-[#FF003C]/10 text-[#FF6B8B] transition-colors hover:border-[#FF003C]/70 hover:bg-[#FF003C]/20 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-                <div className="mt-1.5 flex items-start gap-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-medium text-white">{card.backMeaning}</p>
-                    {card.example && (
-                      <div className={`mt-1.5 text-xs text-[#CBD5E1] ${KATEX_SAFE_WRAPPER}`}>
-                        <MathText text={card.example} />
-                      </div>
-                    )}
-                    {card.sourceContext && card.sourceContext.trim().length > 0 && (
-                      <p className="mt-1.5 line-clamp-2 text-[11px] italic text-[#CBD5E1]/85">
-                        Context: &ldquo;{card.sourceContext}&rdquo;
-                      </p>
-                    )}
-                    {card.synonyms && card.synonyms.trim().length > 0 && (
-                      <p className="mt-1 font-mono text-[11px] text-[#94A3B8]">
-                        Syn: {card.synonyms}
-                      </p>
-                    )}
-                  </div>
-                  {(card.imageId || card.imageUrl) && (
-                    <ShardImage
-                      imageId={card.imageId}
-                      imageUrl={card.imageUrl}
-                      alt={card.front}
-                      variant="thumb"
-                    />
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {visibleLexicon.length === 0 && (
-            <div className="spatial-subcard rounded-xl p-6 text-center text-sm text-[#CBD5E1]">
-              No memory shards match your current filter.
-            </div>
-          )}
-
-          {/* Pagination */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3 font-mono text-xs">
-            <span className="tabular-nums text-[#CBD5E1]">
-              <Layers className="mr-1.5 inline h-3.5 w-3.5 text-[#00F0FF]" />
-              PAGE {safePage + 1} / {totalPages}
-            </span>
-            <div className="flex gap-2.5">
-              <CyberButton
-                size="sm"
-                variant="ghost"
-                className="min-h-[44px]"
-                disabled={safePage === 0}
-                onClick={() => setPage((p) => Math.max(0, p - 1))}
-              >
-                PREV
-              </CyberButton>
-              <CyberButton
-                size="sm"
-                variant="cyan"
-                className="min-h-[44px]"
-                disabled={safePage >= totalPages - 1}
-                onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-              >
-                NEXT
-              </CyberButton>
-            </div>
-          </div>
-        </div>
-      </CyberPanel>
     </div>
   );
 }

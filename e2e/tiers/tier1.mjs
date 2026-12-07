@@ -1,17 +1,18 @@
 import {
   assert,
+  assertNoStaleStudyWording,
   diffCanvasFrames,
   getFxState,
   getIdbWallpaperRecord,
   getLocalStorageState,
   getNavGeometry,
   launchActiveRecallMode,
-  loadFixtures,
   measureBillboardSurfaces,
   measureFocusMode,
   measureKatexContrast,
   measureSpatialGlassPanels,
   navigateRoute,
+  openStudySetDetail,
   openVaultBackdropSettings,
   probeCanvas,
   probeCustomWallpaperImg,
@@ -20,9 +21,13 @@ import {
   sleep,
 } from '../lib/probes.mjs';
 import {
+  addTermViaUi,
   answerCurrentDrillQuestion,
   applyCustomUrlWallpaper,
-  buildShardLookup,
+  buildTermLookup,
+  bulkImportTermsViaUi,
+  createStudySetViaUi,
+  getStudySetTermsFromStorage,
   playLearnSession,
   playMatchSession,
   resetBackdropToProcedural,
@@ -651,33 +656,50 @@ export function getTier1Tests() {
       },
     },
 
-    // ================= F7: Quizlet-Style Active Recall (6) =================
+    // ================= F7: Quizlet-Style Study Sets & Active Recall (6) =================
     {
       id: 'T1-F7-01',
       feature: 'F7',
-      title: 'Memory Shards exposes both SM-2 flip cards and Active Recall modes (Learn/Match/Write/Test)',
+      title: 'Clean start has 0 built-in terms, Saved From Practice set, zero Flashcard/Shard/SM-2 wording, and 4 Quizlet modes',
       async run({ page, appUrl }) {
         await page.setViewport(1440, 900, false);
         await page.resetState(appUrl);
+        await assertNoStaleStudyWording(page, 'Command Deck');
+
+        const ls = await getLocalStorageState(page);
+        assert(Array.isArray(ls?.studySets) && ls.studySets.length === 1, 'Expected single default Study Set on clean start');
+        assert(ls.studySets[0].title === 'Saved From Practice', `Unexpected default set title: ${ls.studySets[0].title}`);
+        assert((ls.studySets[0].terms || []).length === 0, 'Expected 0 built-in terms on clean start');
+
         await navigateRoute(page, 'MEMORY_SHARDS');
+        await assertNoStaleStudyWording(page, 'Study Sets Library');
 
-        // Verify SM-2 flip still works
-        await page.clickByText(/SM-2 FLIP|STUDY DUE/i, { containerSelector: 'main', timeoutMs: 2000 });
-        await page.clickByText(/REVEAL MEMORY SHARD/i, { containerSelector: 'main', timeoutMs: 2000 });
-        await page.clickByText(/3:\s*GOOD/i, { containerSelector: 'main', timeoutMs: 2000 });
-        await page.clickByText(/DECKS/i, { containerSelector: 'main', timeoutMs: 2000 });
+        // Seed 4 terms via Quizlet-style Bulk Import into Saved From Practice
+        await bulkImportTermsViaUi(
+          page,
+          'Saved From Practice',
+          [
+            'ephemeral - short-lived and passing quickly',
+            'mitigate - make less severe or painful',
+            'lucid - clear and easy to understand',
+            'bolster - strengthen or support a claim',
+          ].join('\n'),
+          { format: 'AUTO', includeImages: false }
+        );
 
-        // Verify Active Recall 4 modes are present
+        await assertNoStaleStudyWording(page, 'Study Set Detail');
         const modes = await page.evalJs(`(() => {
           const txt = document.querySelector('main')?.innerText || '';
           return {
-            learn: /\\bLEARN\\b/i.test(txt),
-            match: /\\bMATCH\\b/i.test(txt),
-            write: /\\bWRITE\\b/i.test(txt),
-            test: /\\bTEST\\b/i.test(txt),
+            learn: /\\bLearn\\b/i.test(txt),
+            match: /\\bMatch\\b/i.test(txt),
+            write: /\\bWrite\\b/i.test(txt),
+            test: /\\bTest\\b/i.test(txt),
+            hasFlashcard: /flashcard|sm-2/i.test(txt),
           };
         })()`);
-        assert(modes.learn && modes.match && modes.write && modes.test, `Missing Active Recall mode(s): ${JSON.stringify(modes)}`);
+        assert(modes.learn && modes.match && modes.write && modes.test, `Missing Study Mode(s): ${JSON.stringify(modes)}`);
+        assert(!modes.hasFlashcard, 'Flashcards / SM-2 mode must be completely removed');
         page.assertNoRuntimeErrors('T1-F7-01');
       },
     },
@@ -687,7 +709,7 @@ export function getTier1Tests() {
       title: 'Learn Mode runs multi-question round with immediate feedback & summary',
       async run({ page }) {
         await page.setViewport(1440, 900, false);
-        const res = await playLearnSession(page, { tier: 'FOUNDATION', missFirst: true });
+        const res = await playLearnSession(page, { setTitle: 'Saved From Practice', missFirst: true });
         assert(res.sawFeedback, 'Learn Mode did not display immediate right/wrong feedback');
         assert(res.sawSummary, 'Learn Mode did not display round summary/score');
         page.assertNoRuntimeErrors('T1-F7-02');
@@ -699,9 +721,9 @@ export function getTier1Tests() {
       title: 'Match Mode runs live timer, pairs tiles, and displays completion summary',
       async run({ page }) {
         await page.setViewport(1440, 900, false);
-        const res = await playMatchSession(page, { tier: 'FOUNDATION' });
+        const res = await playMatchSession(page, { setTitle: 'Saved From Practice' });
         assert(res.pairsMatched >= 2, `Match Mode matched too few pairs (${res.pairsMatched})`);
-        assert(/COMPLETE|TIME|BEST|MATCHED|XP/i.test(res.endText), 'Match Mode missing completion summary');
+        assert(/GRID CLEARED|CLEAR TIME|XP GAINED/i.test(res.endText), 'Match Mode missing completion summary');
         page.assertNoRuntimeErrors('T1-F7-03');
       },
     },
@@ -711,18 +733,18 @@ export function getTier1Tests() {
       title: 'Write Mode grades exact expected typed term as correct',
       async run({ page }) {
         await page.setViewport(1440, 900, false);
-        await launchActiveRecallMode(page, 'WRITE', 'FOUNDATION');
-        const { all } = buildShardLookup();
+        await launchActiveRecallMode(page, 'WRITE', 'Saved From Practice');
+        const terms = await getStudySetTermsFromStorage(page, 'Saved From Practice');
+        const { all } = buildTermLookup(terms);
         const promptTxt = await page.evalJs(`document.querySelector('main')?.innerText || ''`);
-        const shard = all.find((s) => promptTxt.includes(s.backMeaning) || promptTxt.includes(s.front));
-        assert(shard, 'Could not match Write Mode prompt to fixture shard');
-        const answer = promptTxt.includes(shard.backMeaning) ? shard.front : shard.backMeaning;
+        const matched = all.find((t) => promptTxt.includes(t.definition) || promptTxt.includes(t.term));
+        assert(matched, 'Could not match Write Mode prompt to StudyTerm');
 
-        await page.fillSelector('main input[type="text"], main input:not([type]), main textarea', answer, { timeoutMs: 1800 });
-        await page.clickByText(/CHECK|SUBMIT|VERIFY/i, { containerSelector: 'main', timeoutMs: 1800 });
+        await page.fillSelector('#write-recall-input', matched.term, { timeoutMs: 1800 });
+        await page.clickByText(/CHECK ANSWER/i, { containerSelector: 'main', timeoutMs: 1800 });
         await sleep(150);
         const fb = await page.evalJs(`document.querySelector('main')?.innerText || ''`);
-        assert(/CORRECT|EXACT|NICE|XP/i.test(fb), `Expected positive feedback for "${answer}", got: ${fb.slice(0, 200)}`);
+        assert(/EXACT MATCH|ACCEPTED|CORRECT/i.test(fb), `Expected positive feedback for "${matched.term}", got: ${fb.slice(0, 200)}`);
         page.assertNoRuntimeErrors('T1-F7-04');
       },
     },
@@ -732,48 +754,45 @@ export function getTier1Tests() {
       title: 'Test Mode grades full test, renders score + review, and persists recallStats',
       async run({ page }) {
         await page.setViewport(1440, 900, false);
-        await launchActiveRecallMode(page, 'TEST', 'FOUNDATION');
-        const { all } = buildShardLookup();
+        await launchActiveRecallMode(page, 'TEST', 'Saved From Practice');
+        const terms = await getStudySetTermsFromStorage(page, 'Saved From Practice');
+        const { all } = buildTermLookup(terms);
 
-        // Support either paginated or single-page test layout
-        for (let step = 0; step < 20; step++) {
-          const done = await page.evalJs(`/TEST COMPLETE|SCORE|PERCENT|REVIEW|RETRY MISSED/i.test(document.querySelector('main')?.innerText || '') && Boolean(document.querySelector('main')?.innerText.match(/\\d+%/))`);
+        for (let step = 0; step < 12; step++) {
+          const done = await page.evalJs(`/TEST SCORE|DIAGNOSTIC REPORT|RETRY MISSED/i.test(document.querySelector('main')?.innerText || '') && Boolean(document.querySelector('main')?.innerText.match(/\\d+%/))`);
           if (done) break;
 
-          // Fill any text inputs on page
-          await page.evalFn((shards) => {
-            const inputs = [...document.querySelectorAll('main input[type="text"], main input:not([type])')];
+          await page.evalFn((items) => {
+            const inputs = [...document.querySelectorAll('main input[type="text"]')];
             for (const inp of inputs) {
               if (inp.value) continue;
-              const containerTxt = inp.closest('div')?.parentElement?.innerText || document.querySelector('main')?.innerText || '';
-              const match = shards.find((s) => containerTxt.includes(s.backMeaning));
+              const panel = inp.closest('section, div[class*="rounded"]') || document.querySelector('main');
+              const txt = panel?.innerText || '';
+              const hit = items.find((t) => t.definition && txt.includes(t.definition));
               const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
-              setter?.call(inp, match ? match.front : 'species');
+              setter?.call(inp, hit ? hit.term : items[0]?.term || 'ephemeral');
               inp.dispatchEvent(new Event('input', { bubbles: true }));
             }
-          }, all.slice(0, 450));
+            const choiceGroups = new Map();
+            for (const btn of document.querySelectorAll('main button[data-test-choice]')) {
+              const card = btn.closest('div.space-y-3') || btn.parentElement;
+              if (!choiceGroups.has(card)) choiceGroups.set(card, btn);
+            }
+            for (const firstBtn of choiceGroups.values()) {
+              const anyPressed = [...(firstBtn.parentElement?.querySelectorAll('button[data-test-choice]') || [])].some(
+                (b) => b.getAttribute('aria-pressed') === 'true'
+              );
+              if (!anyPressed) firstBtn.click();
+            }
+          }, all);
 
-          // Click option buttons if present
           await page.evalJs(`(() => {
             const submit = [...document.querySelectorAll('main button')].find((b) =>
-              /^(SUBMIT TEST|SUBMIT|FINISH|GRADE)\\b/i.test((b.innerText || '').trim()) && !b.disabled
+              /^SUBMIT TEST/i.test((b.innerText || '').trim()) && !b.disabled
             );
-            const next = [...document.querySelectorAll('main button')].find((b) =>
-              /^(NEXT|CONTINUE)\\b/i.test((b.innerText || '').trim()) && !b.disabled
-            );
-            const testChoices = [...document.querySelectorAll('main button[data-test-choice]')];
-            const choicePool = testChoices.length ? testChoices : [...document.querySelectorAll('main button')];
-            const choice = choicePool.find((b) => {
-              const t = (b.innerText || '').trim();
-              const r = b.getBoundingClientRect();
-              return r.width > 60 && r.height > 20 && !b.disabled &&
-                !/^(BACK|EXIT|DECKS|FLASHCARDS|LEARN|MATCH|WRITE|TEST|ALL|DUE|DUE ONLY|DUE FIRST|10|20|TRUE.FALSE|MCQ|SUBMIT|FINISH|GRADE|NEXT|CONTINUE)/i.test(t);
-            });
-            if (choice) choice.click();
-            if (next) next.click();
-            else if (submit) submit.click();
+            if (submit) submit.click();
           })()`);
-          await sleep(120);
+          await sleep(160);
         }
 
         const out = await page.evalJs(`document.querySelector('main')?.innerText || ''`);
@@ -786,14 +805,26 @@ export function getTier1Tests() {
     {
       id: 'T1-F7-06',
       feature: 'F7',
-      title: 'MATH_FORMULA deck renders KaTeX cleanly in Active Recall',
+      title: 'KaTeX formula term in custom Study Set renders cleanly in Detail view & Write Mode',
       async run({ page }) {
         await page.setViewport(1440, 900, false);
-        await launchActiveRecallMode(page, 'LEARN', 'MATH_FORMULA');
+        await createStudySetViaUi(page, 'SAT Math Formulas', 'Core algebra and geometry formulas');
+        await addTermViaUi(page, 'SAT Math Formulas', {
+          term: 'Quadratic Formula',
+          definition: 'Solves $ax^2 + bx + c = 0$',
+          example: '$x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}$',
+          includeImage: false,
+        });
+        await openStudySetDetail(page, 'SAT Math Formulas');
+        await sleep(140);
+        const detailKatex = await page.evalJs(`document.querySelectorAll('main .katex').length`);
+        assert(detailKatex > 0, 'Expected .katex rendered in Study Set Detail view');
+
+        await launchActiveRecallMode(page, 'WRITE', 'SAT Math Formulas');
         await sleep(180);
         const katexCount = await page.evalJs(`document.querySelectorAll('main .katex').length`);
-        const rawDollarArtifacts = await page.evalJs(`/\$\$[^$]+\$\$/.test(document.querySelector('main')?.innerText || '')`);
-        assert(katexCount > 0, 'Expected .katex formulas rendered for MATH_FORMULA Active Recall');
+        const rawDollarArtifacts = await page.evalJs(`/\\$\\$[^$]+\\$\\$/.test(document.querySelector('main')?.innerText || '')`);
+        assert(katexCount > 0, 'Expected .katex formulas rendered for KaTeX term in Write Mode');
         assert(!rawDollarArtifacts, 'Raw unparsed $$ LaTeX delimiter leaked into rendered text');
         page.assertNoRuntimeErrors('T1-F7-06');
       },

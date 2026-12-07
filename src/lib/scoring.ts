@@ -216,8 +216,8 @@ export function createDailyContracts(): DailyContract[] {
     },
     {
       id: 'contract-shards',
-      title: 'SHARD SYNC // 15 RECALLS',
-      description: 'Review 15 Memory Shards using SRS recall',
+      title: 'STUDY SET SYNC // 15 RECALLS',
+      description: 'Practice 15 Study Set terms in Learn, Match, Write, or Test',
       target: 15,
       progress: 0,
       xpReward: 100,
@@ -260,7 +260,7 @@ export const CYBERWARE_CATALOG: Omit<CyberwareBadge, 'unlocked' | 'unlockedAt'>[
     id: 'kerenzikov',
     name: 'KERENZIKOV REFLEX',
     slot: 'NERVOUS',
-    description: 'Review 25+ Memory Shards in Spaced Repetition',
+    description: 'Practice 25+ Study Set terms across Learn, Match, Write, or Test',
   },
   {
     id: 'zero-glitch',
