@@ -112,16 +112,26 @@ describe('recallUtils.ts -> StudyTerm active recall & small-set adaptation', asy
     assert.ok(distinctOrders.size >= 3);
   });
 
-  it('buildLearnPrompt adapts 1-term and duplicate-definition sets to WRITE without external fallback pool', () => {
+  it('buildLearnPrompt adapts 1-term and duplicate-definition sets to strict WRITE without pre-answer text spoilers', () => {
     const single = makeTerm('t1', 'ephemeral', '(adj.) ngắn ngủi', {
       plainEnglish: 'Lasting for a very short time.',
       example: 'Trends on social media are often ephemeral.',
+      sourceContext: 'These ephemeral effects vanish rapidly.',
     });
     const prompt1 = buildLearnPrompt(single, [single], false);
     assert.equal(prompt1.kind, 'WRITE');
     assert.equal(prompt1.options.length, 0);
     assert.equal(prompt1.correctOptionId, 't1');
-    assert.ok(prompt1.maskedExample?.includes('_____'));
+    assert.equal(prompt1.promptSubtitle, undefined);
+    assert.equal(prompt1.maskedExample, undefined);
+
+    // Fallback cloze still appears ONLY when a word has no definition text at all
+    const noDef = makeTerm('t-nodef', 'ephemeral', '', {
+      example: 'Trends on social media are often ephemeral.',
+    });
+    const promptNoDef = buildLearnPrompt(noDef, [noDef], false);
+    assert.equal(promptNoDef.kind, 'WRITE');
+    assert.ok(promptNoDef.maskedExample?.includes('_____'));
 
     // Duplicate definitions across 2 terms yield 0 distinct distractors -> falls back to WRITE
     const dupA = makeTerm('t-a', 'transient', 'ngắn ngủi');
@@ -131,23 +141,33 @@ describe('recallUtils.ts -> StudyTerm active recall & small-set adaptation', asy
     assert.equal(promptDup.options.length, 0);
   });
 
-  it('buildLearnPrompt scales MCQ options to 2-3 choices for 2-3 term sets (never pulling outside set)', () => {
-    const t1 = makeTerm('t1', 'ephemeral', 'short-lived');
+  it('buildLearnPrompt scales MCQ options cleanly and strips plainEnglish / Meaning clue spoilers', () => {
+    const t1 = makeTerm('t1', 'ephemeral', 'short-lived', {
+      plainEnglish: 'Lasting for a very short time.',
+      example: 'Spring trends are ephemeral.',
+      sourceContext: 'The ephemeral fashion faded.',
+    });
     const t2 = makeTerm('t2', 'mitigate', 'make less severe');
     const t3 = makeTerm('t3', 'lucid', 'clear and easy to understand');
 
     const prompt2 = buildLearnPrompt(t1, [t1, t2], false);
     assert.equal(prompt2.kind, 'DEFINITION_MCQ');
+    assert.equal(prompt2.promptSubtitle, undefined);
     assert.equal(prompt2.options.length, 2);
     assert.deepEqual(prompt2.options.map((o) => o.id).sort(), ['t1', 't2']);
 
+    const promptCloze = buildLearnPrompt(t1, [t1, t2], true);
+    assert.equal(promptCloze.kind, 'CLOZE_MCQ');
+    assert.equal(promptCloze.promptSubtitle, undefined);
+
     const prompt3 = buildLearnPrompt(t1, [t1, t2, t3], false);
     assert.equal(prompt3.kind, 'DEFINITION_MCQ');
+    assert.equal(prompt3.promptSubtitle, undefined);
     assert.equal(prompt3.options.length, 3);
     assert.deepEqual(prompt3.options.map((o) => o.id).sort(), ['t1', 't2', 't3']);
   });
 
-  it('buildTestQuestions adapts 1-term & duplicate-definition MCQ to WRITE/TRUE_FALSE and 2-3 terms to 2-3 MCQ choices', () => {
+  it('buildTestQuestions adapts 1-term & duplicate-definition MCQ without pre-answer subtext spoilers', () => {
     const singleVocab = makeTerm('t1', 'ephemeral', 'short-lived', {
       plainEnglish: 'Lasting briefly',
       example: 'Fame is ephemeral.',
@@ -156,6 +176,7 @@ describe('recallUtils.ts -> StudyTerm active recall & small-set adaptation', asy
     assert.equal(q1.length, 1);
     assert.equal(q1[0].type, 'WRITE');
     assert.equal(q1[0].correctValue, 'ephemeral');
+    assert.equal(q1[0].promptSubtext, undefined);
 
     const singleMath = makeTerm('m1', 'Pythagorean Theorem', 'Right triangle leg relation', {
       isMathFormula: true,
@@ -165,6 +186,7 @@ describe('recallUtils.ts -> StudyTerm active recall & small-set adaptation', asy
     assert.equal(qMath.length, 1);
     assert.equal(qMath[0].type, 'TRUE_FALSE');
     assert.equal(qMath[0].correctValue, 'TRUE');
+    assert.equal(qMath[0].promptSubtext, undefined);
 
     const dupA = makeTerm('d1', 'alpha', 'same meaning');
     const dupB = makeTerm('d2', 'beta', 'same meaning');
@@ -768,6 +790,8 @@ describe('src/lib/keylessFlashcard.ts & src/lib/gemini.ts (live TS module contra
 
     const okRes = await gemini.testGeminiConnection('AIzaTestHeaderKey');
     assert.equal(okRes.ok, true);
+    assert.equal(okRes.textModel, 'gemini-3.5-flash-lite');
+    assert.equal(okRes.imageModel, 'gemini-3.1-flash-image');
     assert.ok(calls.length >= 1);
     assert.equal(calls[0].headers['x-goog-api-key'], 'AIzaTestHeaderKey');
     assert.equal(calls[0].url.includes('AIzaTestHeaderKey'), false);
@@ -959,5 +983,171 @@ describe('src/lib/keylessFlashcard.ts & src/lib/gemini.ts (live TS module contra
       () => gemini.generateStrangeWordFlashcard('mitigate', 'context'),
       /401|unauth|key/i
     );
+  });
+
+  it('getGeminiImageMode / setGeminiImageMode defaults to KEYLESS and persists GEMINI isolated from sat_2077_state_v1', () => {
+    globalThis.localStorage.clear();
+    assert.equal(gemini.getGeminiImageMode(), 'KEYLESS');
+
+    gemini.setGeminiImageMode('GEMINI');
+    assert.equal(gemini.getGeminiImageMode(), 'GEMINI');
+    assert.equal(globalThis.localStorage.getItem('sat_2077_gemini_image_mode'), 'GEMINI');
+    assert.equal(globalThis.localStorage.getItem('sat_2077_state_v1'), null);
+
+    gemini.setGeminiImageMode('KEYLESS');
+    assert.equal(gemini.getGeminiImageMode(), 'KEYLESS');
+    assert.equal(globalThis.localStorage.getItem('sat_2077_gemini_image_mode'), 'KEYLESS');
+  });
+
+  it('generateStrangeWordFlashcard under GEMINI imageMode calls Gemini IMAGE modality and compresses inlineData Blob', async () => {
+    globalThis.localStorage.clear();
+    gemini.setStoredGeminiKey('AIzaMockKey_Img');
+    gemini.setGeminiImageMode('GEMINI');
+
+    // Minimal valid 1x1 transparent PNG in base64
+    const tinyPngBase64 =
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+    const seen = [];
+
+    globalThis.fetch = async (url, init = {}) => {
+      const u = String(url);
+      const method = (init.method || 'GET').toUpperCase();
+      if (u.includes('generativelanguage.googleapis.com') && method === 'GET' && u.includes('/models')) {
+        return new Response(
+          JSON.stringify({
+            models: [
+              { name: 'models/gemini-3.5-flash-lite', supportedGenerationMethods: ['generateContent'] },
+              { name: 'models/gemini-3.1-flash-image', supportedGenerationMethods: ['generateContent'] },
+            ],
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } }
+        );
+      }
+
+      const body = JSON.parse(init.body || '{}');
+      const modalities = body?.generationConfig?.responseModalities || [];
+      const isImg = modalities.includes('IMAGE');
+      seen.push({ url: u, isImg, headers: init.headers, body });
+
+      if (!isImg) {
+        return new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                content: {
+                  parts: [
+                    {
+                      text: '{"backMeaning":"(adj.) ngắn ngủi","plainEnglish":"Lasting briefly.","synonyms":"brief, temporary","example":"Ephemeral trends fade."}',
+                    },
+                  ],
+                },
+              },
+            ],
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } }
+        );
+      }
+
+      return new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    inlineData: {
+                      mimeType: 'image/png',
+                      data: tinyPngBase64,
+                    },
+                  },
+                ],
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } }
+      );
+    };
+
+    const result = await gemini.generateStrangeWordFlashcard(
+      'ephemeral',
+      'Trends fade quickly.',
+      undefined,
+      { imageMode: 'GEMINI' }
+    );
+
+    assert.equal(result.usedGemini, true);
+    assert.equal(result.imageSource, 'gemini');
+    assert.ok(result.imageBlob && result.imageBlob.size > 0);
+
+    const imgReq = seen.find((s) => s.isImg);
+    assert.ok(imgReq, 'Expected Gemini image generateContent call');
+    assert.match(imgReq.url, /models\/gemini-3\.1-flash-image:generateContent/);
+    assert.equal(imgReq.headers['x-goog-api-key'], 'AIzaMockKey_Img');
+    assert.deepEqual(imgReq.body?.generationConfig?.responseModalities, ['TEXT', 'IMAGE']);
+    assert.equal(imgReq.body?.generationConfig?.imageConfig?.aspectRatio, '4:3');
+  });
+
+  it('generateStrangeWordFlashcard under GEMINI imageMode falls back to keyless illustration on 429', async () => {
+    globalThis.localStorage.clear();
+    gemini.setStoredGeminiKey('AIzaMockKey_429Img');
+    gemini.setGeminiImageMode('GEMINI');
+
+    globalThis.fetch = async (url, init = {}) => {
+      const u = String(url);
+      const method = (init.method || 'GET').toUpperCase();
+      if (u.includes('generativelanguage.googleapis.com') && method === 'GET' && u.includes('/models')) {
+        return new Response(
+          JSON.stringify({
+            models: [
+              { name: 'models/gemini-3.5-flash-lite', supportedGenerationMethods: ['generateContent'] },
+              { name: 'models/gemini-3.1-flash-image', supportedGenerationMethods: ['generateContent'] },
+            ],
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } }
+        );
+      }
+
+      if (u.includes('generativelanguage.googleapis.com')) {
+        const body = JSON.parse(init.body || '{}');
+        const isImg = (body?.generationConfig?.responseModalities || []).includes('IMAGE');
+        if (!isImg) {
+          return new Response(
+            JSON.stringify({
+              candidates: [
+                {
+                  content: {
+                    parts: [
+                      {
+                        text: '{"backMeaning":"(v.) làm dịu","plainEnglish":"Make less severe.","synonyms":"ease, reduce","example":"Policies mitigate risk."}',
+                      },
+                    ],
+                  },
+                },
+              ],
+            }),
+            { status: 200, headers: { 'content-type': 'application/json' } }
+          );
+        }
+        return new Response(JSON.stringify({ error: { code: 429, message: 'Quota exceeded' } }), {
+          status: 429,
+          headers: { 'content-type': 'application/json' },
+        });
+      }
+
+      return new Response('unavailable', { status: 404 });
+    };
+
+    const result = await gemini.generateStrangeWordFlashcard(
+      'mitigate',
+      'Policies mitigate risk.',
+      undefined,
+      { imageMode: 'GEMINI' }
+    );
+
+    assert.equal(result.usedGemini, true);
+    assert.equal(result.imageSource, 'procedural');
+    assert.ok(result.imageBlob && result.imageBlob.size > 0);
+    assert.match(result.imageError || '', /429/);
   });
 });

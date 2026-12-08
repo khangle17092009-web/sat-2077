@@ -1463,7 +1463,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         sfx.lockIn();
         const savedTitle = generated.usedGemini
           ? imageId
-            ? 'Saved AI Term + illustration to Study Set'
+            ? generated.imageSource === 'gemini'
+              ? 'Saved AI Term + Gemini AI illustration to Study Set'
+              : 'Saved AI Term + illustration to Study Set'
             : 'Saved AI Term to Study Set'
           : imageId
           ? 'Saved Term + illustration to Study Set'
@@ -1472,6 +1474,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           savedTitle,
           !imageId && imageErr
             ? `${cleanWord} → ${resolvedSetTitle} (image unavailable: ${imageErr})`
+            : imageId && imageErr
+            ? `${cleanWord} → ${resolvedSetTitle} (keyless fallback)`
             : `${cleanWord} → ${resolvedSetTitle}`,
           'green'
         );

@@ -35,6 +35,11 @@ import { CyberButton } from '../../components/ui/CyberButton';
 import { BillboardHeader } from '../../components/ui/BillboardHeader';
 import { MathText } from '../../components/ui/MathText';
 import { ShardImage } from './ShardImage';
+import {
+  createEmptyDraftRows,
+  QuizletCardEditor,
+  type TermDraftRow,
+} from './QuizletCardEditor';
 import { LearnMode } from './activeRecall/LearnMode';
 import { MatchMode } from './activeRecall/MatchMode';
 import { WriteMode } from './activeRecall/WriteMode';
@@ -169,24 +174,31 @@ export function MemoryShards() {
   const [showCreateSet, setShowCreateSet] = useState(false);
   const [newSetTitle, setNewSetTitle] = useState('');
   const [newSetDescription, setNewSetDescription] = useState('');
+  const [createSetRows, setCreateSetRows] = useState<TermDraftRow[]>(() =>
+    createEmptyDraftRows(3)
+  );
+  const [createIncludeImages, setCreateIncludeImages] = useState(true);
+  const [isCreatingSet, setIsCreatingSet] = useState(false);
+  const [createSetProgress, setCreateSetProgress] = useState<{
+    done: number;
+    total: number;
+  } | null>(null);
   const [editingSetId, setEditingSetId] = useState<string | null>(null);
   const [editSetTitle, setEditSetTitle] = useState('');
   const [editSetDescription, setEditSetDescription] = useState('');
 
-  // Detail View: Search, Add Term, Bulk Import, Inline Term Edit
+  // Detail View: Search, Add Terms (Multi-Row Quizlet Editor), Bulk Import, Inline Term Edit
   const [termSearch, setTermSearch] = useState('');
   const deferredSearch = useDeferredValue(termSearch);
 
   const [showAddTerm, setShowAddTerm] = useState(false);
-  const [newTerm, setNewTerm] = useState('');
-  const [newDefinition, setNewDefinition] = useState('');
-  const [newPlainEnglish, setNewPlainEnglish] = useState('');
-  const [newSynonyms, setNewSynonyms] = useState('');
-  const [newExample, setNewExample] = useState('');
+  const [addRows, setAddRows] = useState<TermDraftRow[]>(() => createEmptyDraftRows(3));
   const [newIncludeImage, setNewIncludeImage] = useState(true);
-  const [enrichedImageId, setEnrichedImageId] = useState<string | undefined>(undefined);
-  const [enrichedAiGenerated, setEnrichedAiGenerated] = useState(false);
   const [isEnrichingTerm, setIsEnrichingTerm] = useState(false);
+  const [addTermProgress, setAddTermProgress] = useState<{
+    done: number;
+    total: number;
+  } | null>(null);
   const [addTermError, setAddTermError] = useState<string | null>(null);
 
   const [showBulkImport, setShowBulkImport] = useState(false);
@@ -218,22 +230,25 @@ export function MemoryShards() {
     }
   }, [selectedSetId, selectedSet]);
 
-  // Dismiss Add Term / Bulk Import panels on Escape when not actively enriching/importing
+  // Dismiss Add Terms / Bulk Import / Create Set panels on Escape when not actively async
   useEffect(() => {
-    if (!showAddTerm && !showBulkImport) return;
+    if (!showAddTerm && !showBulkImport && !showCreateSet) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      if (isEnrichingTerm || bulkImporting) return;
+      if (isEnrichingTerm || bulkImporting || isCreatingSet) return;
       if (showAddTerm) {
         setShowAddTerm(false);
       }
       if (showBulkImport) {
         setShowBulkImport(false);
       }
+      if (showCreateSet) {
+        setShowCreateSet(false);
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showAddTerm, showBulkImport, isEnrichingTerm, bulkImporting]);
+  }, [showAddTerm, showBulkImport, showCreateSet, isEnrichingTerm, bulkImporting, isCreatingSet]);
 
   const activeTargetSet = useMemo(
     () =>
@@ -313,24 +328,153 @@ export function MemoryShards() {
   };
 
   const resetAddTermForm = () => {
-    setNewTerm('');
-    setNewDefinition('');
-    setNewPlainEnglish('');
-    setNewSynonyms('');
-    setNewExample('');
-    setEnrichedImageId(undefined);
-    setEnrichedAiGenerated(false);
+    setAddRows(createEmptyDraftRows(3));
+    setAddTermProgress(null);
     setAddTermError(null);
   };
 
-  const handleCreateSet = (e: React.FormEvent) => {
-    e.preventDefault();
-    const title = newSetTitle.trim();
-    if (!title) return;
-    createStudySet(title, newSetDescription.trim() || undefined);
+  const resetCreateSetForm = () => {
     setNewSetTitle('');
     setNewSetDescription('');
-    setShowCreateSet(false);
+    setCreateSetRows(createEmptyDraftRows(3));
+    setCreateSetProgress(null);
+  };
+
+  const enrichDraftRow = async (
+    target: 'add' | 'create',
+    rowKey: string
+  ) => {
+    const rows = target === 'add' ? addRows : createSetRows;
+    const setRows = target === 'add' ? setAddRows : setCreateSetRows;
+    const includeImages = target === 'add' ? newIncludeImage : createIncludeImages;
+    const targetRow = rows.find((r) => r.key === rowKey);
+    const clean = targetRow?.term.trim() ?? '';
+    if (!clean || targetRow?.enriching) return;
+
+    if (target === 'add') setAddTermError(null);
+    setRows((prev) =>
+      prev.map((r) => (r.key === rowKey ? { ...r, enriching: true } : r))
+    );
+
+    try {
+      const draft = await enrichTermInput(clean, undefined, includeImages);
+      setRows((prev) =>
+        prev.map((r) =>
+          r.key === rowKey
+            ? {
+                ...r,
+                definition: r.definition.trim() || draft.definition,
+                plainEnglish: r.plainEnglish.trim() || draft.plainEnglish || '',
+                synonyms: r.synonyms.trim() || draft.synonyms || '',
+                example: r.example.trim() || draft.example || '',
+                imageId: draft.imageId ?? r.imageId,
+                aiGenerated: draft.aiGenerated,
+                enriching: false,
+              }
+            : r
+        )
+      );
+      sfx.correct();
+    } catch (err) {
+      sfx.error();
+      setRows((prev) =>
+        prev.map((r) => (r.key === rowKey ? { ...r, enriching: false } : r))
+      );
+      if (target === 'add') {
+        setAddTermError(
+          err instanceof Error ? err.message : 'Unable to auto-enrich this term right now.'
+        );
+      } else {
+        pushToast(
+          'AUTO-ENRICH ERROR',
+          err instanceof Error ? err.message : 'Unable to auto-enrich this term.',
+          'crimson'
+        );
+      }
+    }
+  };
+
+  const prepareDraftRowsForSave = async (
+    filledRows: TermDraftRow[],
+    includeImages: boolean,
+    setProgress: (p: { done: number; total: number } | null) => void
+  ): Promise<Array<Omit<StudyTerm, 'id' | 'createdAt'>>> => {
+    const needEnrich = filledRows.filter((r) => !r.definition.trim());
+    let doneCount = 0;
+    setProgress(needEnrich.length > 0 ? { done: 0, total: needEnrich.length } : null);
+
+    return runWithConcurrency(filledRows, 3, async (row) => {
+      const cleanTerm = row.term.trim();
+      const manualDef = row.definition.trim();
+
+      if (manualDef) {
+        return {
+          term: cleanTerm,
+          definition: manualDef,
+          plainEnglish: row.plainEnglish.trim() || undefined,
+          synonyms: row.synonyms.trim() || undefined,
+          example: row.example.trim() || undefined,
+          imageId: includeImages ? row.imageId : undefined,
+          aiGenerated: row.aiGenerated,
+        };
+      }
+
+      try {
+        const draft = await enrichTermInput(cleanTerm, undefined, includeImages);
+        doneCount += 1;
+        setProgress({ done: doneCount, total: needEnrich.length });
+        return {
+          term: cleanTerm,
+          definition: draft.definition,
+          plainEnglish: row.plainEnglish.trim() || draft.plainEnglish,
+          synonyms: row.synonyms.trim() || draft.synonyms,
+          example: row.example.trim() || draft.example,
+          imageId: includeImages ? row.imageId ?? draft.imageId : undefined,
+          aiGenerated: draft.aiGenerated,
+        };
+      } catch {
+        doneCount += 1;
+        setProgress({ done: doneCount, total: needEnrich.length });
+        return {
+          term: cleanTerm,
+          definition: row.plainEnglish.trim() || 'Vocabulary term saved for active study.',
+          plainEnglish: row.plainEnglish.trim() || 'Vocabulary term saved for active study.',
+          synonyms: row.synonyms.trim() || undefined,
+          example: row.example.trim() || undefined,
+        };
+      }
+    });
+  };
+
+  const handleCreateSet = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const title = newSetTitle.trim();
+    if (!title || isCreatingSet) return;
+
+    const filledRows = createSetRows.filter((r) => r.term.trim().length > 0);
+    const created = createStudySet(title, newSetDescription.trim() || undefined);
+
+    if (filledRows.length === 0) {
+      resetCreateSetForm();
+      setShowCreateSet(false);
+      return;
+    }
+
+    setIsCreatingSet(true);
+    try {
+      const preparedTerms = await prepareDraftRowsForSave(
+        filledRows,
+        createIncludeImages,
+        setCreateSetProgress
+      );
+      importTermsToSet(created.id, preparedTerms);
+      resetCreateSetForm();
+      setShowCreateSet(false);
+      openStudySet(created.id);
+    } finally {
+      setIsCreatingSet(false);
+      setCreateSetProgress(null);
+    }
   };
 
   const startEditingSet = (set: StudySet) => {
@@ -351,74 +495,48 @@ export function MemoryShards() {
     setEditingSetId(null);
   };
 
-  const handleAutoEnrichAddForm = async () => {
-    const clean = newTerm.trim();
-    if (!clean || isEnrichingTerm) return;
-    setAddTermError(null);
-    setIsEnrichingTerm(true);
-    try {
-      const draft = await enrichTermInput(clean, undefined, newIncludeImage);
-      setNewDefinition((prev) => prev.trim() || draft.definition);
-      setNewPlainEnglish((prev) => prev.trim() || draft.plainEnglish || '');
-      setNewSynonyms((prev) => prev.trim() || draft.synonyms || '');
-      setNewExample((prev) => prev.trim() || draft.example || '');
-      if (draft.imageId) setEnrichedImageId(draft.imageId);
-      setEnrichedAiGenerated(draft.aiGenerated);
-      sfx.correct();
-    } catch (err) {
-      sfx.error();
-      setAddTermError(
-        err instanceof Error ? err.message : 'Unable to auto-enrich this term right now.'
-      );
-    } finally {
-      setIsEnrichingTerm(false);
-    }
-  };
-
   const handleSubmitAddTerm = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedSet || !newTerm.trim() || isEnrichingTerm) return;
+    if (!selectedSet || isEnrichingTerm) return;
 
-    const cleanTerm = newTerm.trim();
-    setAddTermError(null);
-
-    if (!newDefinition.trim()) {
-      setIsEnrichingTerm(true);
-      try {
-        const draft = await enrichTermInput(cleanTerm, undefined, newIncludeImage);
-        addTermToSet(selectedSet.id, {
-          term: cleanTerm,
-          definition: draft.definition,
-          plainEnglish: newPlainEnglish.trim() || draft.plainEnglish,
-          synonyms: newSynonyms.trim() || draft.synonyms,
-          example: newExample.trim() || draft.example,
-          imageId: newIncludeImage ? enrichedImageId ?? draft.imageId : undefined,
-          aiGenerated: draft.aiGenerated,
-        });
-        resetAddTermForm();
-        setShowAddTerm(false);
-      } catch (err) {
-        sfx.error();
-        setAddTermError(
-          err instanceof Error ? err.message : 'Auto-enrichment failed; please enter a definition.'
-        );
-      } finally {
-        setIsEnrichingTerm(false);
-      }
+    const filledRows = addRows.filter((r) => r.term.trim().length > 0);
+    if (filledRows.length === 0) {
+      sfx.error();
+      setAddTermError('Enter at least one term before saving.');
       return;
     }
 
-    addTermToSet(selectedSet.id, {
-      term: cleanTerm,
-      definition: newDefinition.trim(),
-      plainEnglish: newPlainEnglish.trim() || undefined,
-      synonyms: newSynonyms.trim() || undefined,
-      example: newExample.trim() || undefined,
-      imageId: newIncludeImage ? enrichedImageId : undefined,
-      aiGenerated: enrichedAiGenerated,
-    });
-    resetAddTermForm();
-    setShowAddTerm(false);
+    setAddTermError(null);
+    const needsAsync = filledRows.some((r) => !r.definition.trim());
+
+    if (needsAsync) {
+      setIsEnrichingTerm(true);
+    }
+
+    try {
+      const preparedTerms = await prepareDraftRowsForSave(
+        filledRows,
+        newIncludeImage,
+        setAddTermProgress
+      );
+
+      if (preparedTerms.length === 1) {
+        addTermToSet(selectedSet.id, preparedTerms[0]);
+      } else {
+        importTermsToSet(selectedSet.id, preparedTerms);
+      }
+
+      resetAddTermForm();
+      setShowAddTerm(false);
+    } catch (err) {
+      sfx.error();
+      setAddTermError(
+        err instanceof Error ? err.message : 'Unable to save terms right now.'
+      );
+    } finally {
+      setIsEnrichingTerm(false);
+      setAddTermProgress(null);
+    }
   };
 
   const handleBulkImportSubmit = async () => {
@@ -777,7 +895,7 @@ export function MemoryShards() {
                     setShowAddTerm((v) => !v);
                   }}
                 >
-                  <Plus className="h-4 w-4" /> + ADD TERM
+                  <Plus className="h-4 w-4" /> + ADD TERMS
                 </CyberButton>
                 <CyberButton
                   variant="cyan"
@@ -884,7 +1002,7 @@ export function MemoryShards() {
           </div>
         </CyberPanel>
 
-        {/* Add Term Modal/Panel */}
+        {/* Multi-Row Quizlet Add Terms Panel */}
         <AnimatePresence>
           {showAddTerm && (
             <motion.div
@@ -895,13 +1013,14 @@ export function MemoryShards() {
             >
               <CyberPanel
                 accent="yellow"
-                label={`ADD TERM TO // ${selectedSet.title.toUpperCase()}`}
+                label={`ADD TERMS TO // ${selectedSet.title.toUpperCase()}`}
                 rightSlot={
                   <button
                     type="button"
                     aria-label="Close add term panel"
+                    disabled={isEnrichingTerm}
                     onClick={() => setShowAddTerm(false)}
-                    className="touch-manipulation inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] text-[#CBD5E1] transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]"
+                    className="touch-manipulation inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] text-[#CBD5E1] transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF] disabled:opacity-40"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -909,146 +1028,70 @@ export function MemoryShards() {
               >
                 <form
                   onSubmit={(e) => void handleSubmitAddTerm(e)}
-                  className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2"
+                  className="space-y-4 p-4"
                 >
-                  <div className="sm:col-span-2">
-                    <label
-                      htmlFor="add-term-word"
-                      className="mb-1 block font-mono text-[11px] text-[#CBD5E1]"
+                  <QuizletCardEditor
+                    idPrefix="add-term"
+                    rows={addRows}
+                    onChangeRows={setAddRows}
+                    includeImages={newIncludeImage}
+                    onChangeIncludeImages={setNewIncludeImage}
+                    onEnrichRow={(key) => enrichDraftRow('add', key)}
+                    busy={isEnrichingTerm}
+                  />
+
+                  {addTermProgress && (
+                    <div
+                      role="status"
+                      aria-live="polite"
+                      className="font-mono text-xs text-[#00FF9F]"
                     >
-                      TERM* (ENGLISH WORD, PHRASE, OR FORMULA NAME)
-                    </label>
-                    <div className="flex flex-col gap-2 sm:flex-row">
-                      <input
-                        id="add-term-word"
-                        required
-                        value={newTerm}
-                        onChange={(e) => {
-                          setNewTerm(e.target.value);
-                          setEnrichedImageId(undefined);
-                        }}
-                        placeholder="e.g. ephemeral"
-                        className={`${INPUT_CLASS} flex-1`}
-                      />
-                      <CyberButton
-                        type="button"
-                        variant="cyan"
-                        disabled={!newTerm.trim() || isEnrichingTerm}
-                        onClick={() => void handleAutoEnrichAddForm()}
-                        className="min-h-[44px] shrink-0"
-                      >
-                        <Sparkles className="h-4 w-4" />
-                        {isEnrichingTerm ? 'ENRICHING...' : 'AUTO-ENRICH'}
-                      </CyberButton>
+                      Enriching {addTermProgress.done} / {addTermProgress.total}...
                     </div>
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label
-                      htmlFor="add-term-definition"
-                      className="mb-1 block font-mono text-[11px] text-[#CBD5E1]"
-                    >
-                      DEFINITION (OPTIONAL — LEAVE BLANK TO AUTO-ENRICH)
-                    </label>
-                    <input
-                      id="add-term-definition"
-                      value={newDefinition}
-                      onChange={(e) => setNewDefinition(e.target.value)}
-                      placeholder="Leave blank to auto-populate Vietnamese meaning, plain English & synonyms"
-                      className={INPUT_CLASS}
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="add-term-plain-english"
-                      className="mb-1 block font-mono text-[11px] text-[#CBD5E1]"
-                    >
-                      PLAIN ENGLISH (OPTIONAL)
-                    </label>
-                    <input
-                      id="add-term-plain-english"
-                      value={newPlainEnglish}
-                      onChange={(e) => setNewPlainEnglish(e.target.value)}
-                      placeholder="Simple everyday explanation..."
-                      className={INPUT_CLASS}
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="add-term-synonyms"
-                      className="mb-1 block font-mono text-[11px] text-[#CBD5E1]"
-                    >
-                      SYNONYMS (OPTIONAL)
-                    </label>
-                    <input
-                      id="add-term-synonyms"
-                      value={newSynonyms}
-                      onChange={(e) => setNewSynonyms(e.target.value)}
-                      placeholder="e.g. brief, short-lived, temporary"
-                      className={INPUT_CLASS}
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label
-                      htmlFor="add-term-example"
-                      className="mb-1 block font-mono text-[11px] text-[#CBD5E1]"
-                    >
-                      EXAMPLE SENTENCE OR $LATEX$ FORMULA (OPTIONAL)
-                    </label>
-                    <input
-                      id="add-term-example"
-                      value={newExample}
-                      onChange={(e) => setNewExample(e.target.value)}
-                      placeholder="Optional usage sentence or $x = \frac{-b \pm \sqrt{b^2-4ac}}{2a}$"
-                      className={INPUT_CLASS}
-                    />
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 font-mono text-xs text-[#CBD5E1]">
-                      <input
-                        type="checkbox"
-                        checked={newIncludeImage}
-                        onChange={(e) => setNewIncludeImage(e.target.checked)}
-                        className="h-4 w-4 rounded border-white/25 bg-[#05060C] text-[#00F0FF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]"
-                      />
-                      <span>Generate illustration (keyless Wikimedia / procedural artwork)</span>
-                    </label>
-                  </div>
+                  )}
 
                   {addTermError && (
                     <div
                       role="alert"
-                      className="rounded-xl border border-[#FF003C]/50 bg-[#FF003C]/12 px-3 py-2 text-xs text-[#FFE4EC] sm:col-span-2"
+                      className="rounded-xl border border-[#FF003C]/50 bg-[#FF003C]/12 px-3 py-2 text-xs text-[#FFE4EC]"
                     >
                       {addTermError}
                     </div>
                   )}
 
-                  <div className="flex flex-wrap gap-2.5 pt-1 sm:col-span-2">
-                    <CyberButton
-                      type="submit"
-                      variant="primary"
-                      disabled={!newTerm.trim() || isEnrichingTerm}
-                      className="min-h-[44px]"
-                    >
-                      {isEnrichingTerm ? 'ENRICHING & SAVING...' : 'SAVE TERM'}
-                    </CyberButton>
-                    <CyberButton
-                      type="button"
-                      variant="ghost"
-                      className="min-h-[44px]"
-                      onClick={() => {
-                        resetAddTermForm();
-                        setShowAddTerm(false);
-                      }}
-                    >
-                      CANCEL
-                    </CyberButton>
-                  </div>
+                  {(() => {
+                    const readyCount = addRows.filter((r) => r.term.trim().length > 0).length;
+                    return (
+                      <div className="flex flex-wrap gap-2.5 border-t border-white/10 pt-3">
+                        <CyberButton
+                          type="submit"
+                          variant="primary"
+                          disabled={readyCount === 0 || isEnrichingTerm}
+                          className="min-h-[44px]"
+                        >
+                          {isEnrichingTerm
+                            ? addTermProgress
+                              ? `ENRICHING ${addTermProgress.done}/${addTermProgress.total}...`
+                              : 'ENRICHING & SAVING...'
+                            : readyCount <= 1
+                            ? 'SAVE TERM'
+                            : `SAVE ${readyCount} TERMS`}
+                        </CyberButton>
+                        <CyberButton
+                          type="button"
+                          variant="ghost"
+                          disabled={isEnrichingTerm}
+                          className="min-h-[44px]"
+                          onClick={() => {
+                            resetAddTermForm();
+                            setShowAddTerm(false);
+                          }}
+                        >
+                          CANCEL
+                        </CyberButton>
+                      </div>
+                    );
+                  })()}
                 </form>
               </CyberPanel>
             </motion.div>
@@ -1686,53 +1729,100 @@ export function MemoryShards() {
           >
             <CyberPanel accent="yellow" label="CREATE NEW STUDY SET">
               <form
-                onSubmit={handleCreateSet}
-                className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2"
+                onSubmit={(e) => void handleCreateSet(e)}
+                className="space-y-4 p-4"
               >
-                <div>
-                  <label
-                    htmlFor="new-study-set-title"
-                    className="mb-1 block font-mono text-[11px] text-[#CBD5E1]"
-                  >
-                    SET TITLE*
-                  </label>
-                  <input
-                    id="new-study-set-title"
-                    required
-                    value={newSetTitle}
-                    onChange={(e) => setNewSetTitle(e.target.value)}
-                    placeholder="e.g. Digital SAT High-Yield Verbs"
-                    className={INPUT_CLASS}
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="new-study-set-title"
+                      className="mb-1 block font-mono text-[11px] text-[#CBD5E1]"
+                    >
+                      SET TITLE*
+                    </label>
+                    <input
+                      id="new-study-set-title"
+                      required
+                      disabled={isCreatingSet}
+                      value={newSetTitle}
+                      onChange={(e) => setNewSetTitle(e.target.value)}
+                      placeholder="e.g. Digital SAT High-Yield Verbs"
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="new-study-set-desc"
+                      className="mb-1 block font-mono text-[11px] text-[#CBD5E1]"
+                    >
+                      DESCRIPTION (OPTIONAL)
+                    </label>
+                    <input
+                      id="new-study-set-desc"
+                      disabled={isCreatingSet}
+                      value={newSetDescription}
+                      onChange={(e) => setNewSetDescription(e.target.value)}
+                      placeholder="Optional study focus or unit notes"
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                </div>
+
+                <div className="border-t border-white/10 pt-3">
+                  <QuizletCardEditor
+                    idPrefix="create-set"
+                    rows={createSetRows}
+                    onChangeRows={setCreateSetRows}
+                    includeImages={createIncludeImages}
+                    onChangeIncludeImages={setCreateIncludeImages}
+                    onEnrichRow={(key) => enrichDraftRow('create', key)}
+                    busy={isCreatingSet}
                   />
                 </div>
-                <div>
-                  <label
-                    htmlFor="new-study-set-desc"
-                    className="mb-1 block font-mono text-[11px] text-[#CBD5E1]"
+
+                {createSetProgress && (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="font-mono text-xs text-[#00FF9F]"
                   >
-                    DESCRIPTION (OPTIONAL)
-                  </label>
-                  <input
-                    id="new-study-set-desc"
-                    value={newSetDescription}
-                    onChange={(e) => setNewSetDescription(e.target.value)}
-                    placeholder="Optional study focus or unit notes"
-                    className={INPUT_CLASS}
-                  />
-                </div>
-                <div className="flex flex-wrap gap-2.5 pt-1 sm:col-span-2">
-                  <CyberButton type="submit" variant="primary" className="min-h-[44px]">
-                    CREATE SET
-                  </CyberButton>
-                  <CyberButton
-                    type="button"
-                    variant="ghost"
-                    className="min-h-[44px]"
-                    onClick={() => setShowCreateSet(false)}
-                  >
-                    CANCEL
-                  </CyberButton>
-                </div>
+                    Enriching {createSetProgress.done} / {createSetProgress.total}...
+                  </div>
+                )}
+
+                {(() => {
+                  const readyCount = createSetRows.filter((r) => r.term.trim().length > 0).length;
+                  return (
+                    <div className="flex flex-wrap gap-2.5 border-t border-white/10 pt-3">
+                      <CyberButton
+                        type="submit"
+                        variant="primary"
+                        disabled={!newSetTitle.trim() || isCreatingSet}
+                        className="min-h-[44px]"
+                      >
+                        {isCreatingSet
+                          ? createSetProgress
+                            ? `CREATING & ENRICHING ${createSetProgress.done}/${createSetProgress.total}...`
+                            : 'CREATING SET...'
+                          : readyCount > 0
+                          ? `CREATE SET + ${readyCount} ${readyCount === 1 ? 'TERM' : 'TERMS'}`
+                          : 'CREATE SET'}
+                      </CyberButton>
+                      <CyberButton
+                        type="button"
+                        variant="ghost"
+                        disabled={isCreatingSet}
+                        className="min-h-[44px]"
+                        onClick={() => {
+                          resetCreateSetForm();
+                          setShowCreateSet(false);
+                        }}
+                      >
+                        CANCEL
+                      </CyberButton>
+                    </div>
+                  );
+                })()}
               </form>
             </CyberPanel>
           </motion.div>

@@ -289,11 +289,6 @@ export function buildLearnPrompt(
   preferCloze = false
 ): LearnPrompt {
   const definitionText = getTermDefinitionText(target);
-  const distinctPlainEnglish =
-    target.plainEnglish?.trim() &&
-    normalizeCompare(target.plainEnglish) !== normalizeCompare(definitionText)
-      ? target.plainEnglish.trim()
-      : undefined;
 
   const cloze =
     preferCloze && !target.isMathFormula
@@ -311,7 +306,7 @@ export function buildLearnPrompt(
       return {
         kind: 'CLOZE_MCQ',
         promptTitle: 'Complete the context sentence with the matching term',
-        promptSubtitle: definitionText || undefined,
+        promptSubtitle: undefined,
         maskedExample: cloze.masked,
         options,
         correctOptionId: target.id,
@@ -334,9 +329,7 @@ export function buildLearnPrompt(
       return {
         kind: 'DEFINITION_MCQ',
         promptTitle: target.term,
-        promptSubtitle: useFormulaDisplay
-          ? definitionText || undefined
-          : distinctPlainEnglish,
+        promptSubtitle: undefined,
         options,
         correctOptionId: target.id,
       };
@@ -344,16 +337,17 @@ export function buildLearnPrompt(
   }
 
   // Fallback to inline WRITE prompt when pool has < 2 distinct options (1 term or duplicate definitions)
-  const fallbackCloze = !target.isMathFormula
-    ? maskWordInExample(target.term, target.example) ??
-      (target.sourceContext ? maskWordInExample(target.term, target.sourceContext) : null)
-    : null;
+  const fallbackCloze =
+    !definitionText && !target.isMathFormula
+      ? maskWordInExample(target.term, target.example) ??
+        (target.sourceContext ? maskWordInExample(target.term, target.sourceContext) : null)
+      : null;
 
   return {
     kind: 'WRITE',
     promptTitle: definitionText || (fallbackCloze ? 'Complete the context sentence' : target.term),
-    promptSubtitle: distinctPlainEnglish,
-    maskedExample: fallbackCloze?.masked,
+    promptSubtitle: undefined,
+    maskedExample: definitionText ? undefined : fallbackCloze?.masked,
     formulaDisplay: target.isMathFormula ? target.example?.trim() || undefined : undefined,
     options: [],
     correctOptionId: target.id,
@@ -551,7 +545,7 @@ export function buildTestQuestions(
           term,
           type: 'MCQ',
           promptTitle: term.term,
-          promptSubtext: isMath ? definitionText || undefined : undefined,
+          promptSubtext: undefined,
           options,
           correctValue: term.id,
           correctDisplay: targetAnswerDisplay,
@@ -575,7 +569,7 @@ export function buildTestQuestions(
         term,
         type: 'TRUE_FALSE',
         promptTitle: term.term,
-        promptSubtext: isMath && actuallyTrue ? definitionText || undefined : undefined,
+        promptSubtext: undefined,
         tfStatement: statement,
         options: [
           { id: 'TRUE', label: 'TRUE — Matches term' },
@@ -587,21 +581,12 @@ export function buildTestQuestions(
     }
 
     // WRITE
-    const cloze = !term.isMathFormula ? maskWordInExample(term.term, term.example) : null;
-    const distinctPlain =
-      term.plainEnglish?.trim() &&
-      normalizeCompare(term.plainEnglish) !== normalizeCompare(definitionText)
-        ? term.plainEnglish.trim()
-        : undefined;
-
     return {
       id: `test-${idx}-${term.id}`,
       term,
       type: 'WRITE',
       promptTitle: definitionText || term.term,
-      promptSubtext: isMath
-        ? term.example?.trim()
-        : cloze?.masked ?? distinctPlain,
+      promptSubtext: isMath ? term.example?.trim() || undefined : undefined,
       correctValue: term.term,
       correctDisplay: term.term,
     };

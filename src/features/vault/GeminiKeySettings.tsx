@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
+  Image as ImageIcon,
   KeyRound,
   Save,
   Sparkles,
@@ -17,11 +18,14 @@ import { sfx } from '../../lib/sfx';
 import {
   clearStoredGeminiKey,
   getEffectiveGeminiKey,
+  getGeminiImageMode,
   getStoredGeminiKey,
   isUsingEnvGeminiKey,
+  setGeminiImageMode,
   setStoredGeminiKey,
   testGeminiConnection,
   type GeminiConnectionResult,
+  type GeminiImageMode,
 } from '../../lib/gemini';
 
 export function GeminiKeySettings() {
@@ -37,10 +41,32 @@ export function GeminiKeySettings() {
   const [isTesting, setIsTesting] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [testResult, setTestResult] = useState<GeminiConnectionResult | null>(null);
+  const [imageMode, setImageMode] = useState<GeminiImageMode>(() => getGeminiImageMode());
 
   const refreshStatusFlags = () => {
     setStoredKeyPresent(Boolean(getStoredGeminiKey()));
     setEnvFallbackActive(isUsingEnvGeminiKey());
+  };
+
+  const handleSelectImageMode = (nextMode: GeminiImageMode) => {
+    setGeminiImageMode(nextMode);
+    setImageMode(nextMode);
+    sfx.click();
+    if (nextMode === 'GEMINI') {
+      pushToast(
+        'AI IMAGE ENGINE SELECTED',
+        storedKeyPresent || envFallbackActive
+          ? 'Study terms will generate custom Gemini AI illustrations (with keyless fallback).'
+          : 'Save a Gemini API key above to generate AI illustrations (auto-falls back to keyless until saved).',
+        'cyan'
+      );
+    } else {
+      pushToast(
+        'KEYLESS IMAGE ENGINE SELECTED',
+        'Illustrations use free Wikimedia & procedural artwork (zero Gemini image quota).',
+        'cyan'
+      );
+    }
   };
 
   const handleSaveKey = (e: React.FormEvent) => {
@@ -121,18 +147,18 @@ export function GeminiKeySettings() {
     <CyberPanel
       accent="yellow"
       title="GEMINI AI // NEURAL KEY"
-      subtitle="Optional Gemini Key for Context-Aware Text • Illustrations Are 100% Keyless"
+      subtitle="Optional Gemini Key for Context-Aware Text & AI Illustrations (Keyless Default)"
       rightSlot={statusBadge}
     >
       <form onSubmit={handleSaveKey} className="space-y-4 p-4 sm:p-5">
         <div className="spatial-subcard rounded-xl p-3.5 text-xs leading-relaxed text-[#CBD5E1]">
           Study term auto-enrichment (plain English explanations, simpler English synonyms, and
           Vietnamese meanings) and visual illustrations work out-of-the-box with{' '}
-          <strong className="text-[#00F0FF]">zero API key</strong> (using free dictionary, synonym,
-          and translation lookup plus keyless Wikimedia/procedural illustrations stored in
-          IndexedDB). Adding a Gemini key in{' '}
-          <code className="font-mono text-[#00F0FF]">localStorage</code> is optional for deeper
-          passage-context definitions (text only; Gemini image models are never called).
+          <strong className="text-[#00F0FF]">zero API key</strong> (keyless dictionary lookup +
+          Wikimedia/procedural artwork stored in IndexedDB). Adding a Gemini key in{' '}
+          <code className="font-mono text-[#00F0FF]">localStorage</code> unlocks context-aware AI
+          text definitions and optional <strong className="text-[#FCEE09]">Gemini AI Image</strong>{' '}
+          generation (with automatic keyless fallback on rate limit or error).
         </div>
 
         <div className="space-y-2">
@@ -213,6 +239,66 @@ export function GeminiKeySettings() {
           </div>
         </div>
 
+        {/* Illustration Engine Selector */}
+        <div className="space-y-2 border-t border-white/10 pt-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5 font-mono text-xs font-semibold text-[#E2E8F0]">
+              <ImageIcon className="h-3.5 w-3.5 text-[#00F0FF]" />
+              ILLUSTRATION ENGINE
+            </span>
+            <span className="font-mono text-[11px] text-[#94A3B8]">
+              {imageMode === 'GEMINI'
+                ? 'Active: Gemini AI Image (auto-keyless fallback)'
+                : 'Active: Keyless Wikimedia / Procedural'}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <button
+              type="button"
+              data-testid="image-mode-keyless"
+              aria-pressed={imageMode === 'KEYLESS'}
+              onClick={() => handleSelectImageMode('KEYLESS')}
+              className={`touch-manipulation flex min-h-[44px] cursor-pointer flex-col items-start justify-center rounded-xl border px-3.5 py-2 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF] ${
+                imageMode === 'KEYLESS'
+                  ? 'border-[#00F0FF]/70 bg-[#00F0FF]/14 text-[#F8FAFC]'
+                  : 'border-white/12 bg-white/[0.04] text-[#CBD5E1] hover:border-white/30'
+              }`}
+            >
+              <span className="font-mono text-xs font-bold text-[#00F0FF]">KEYLESS (FREE)</span>
+              <span className="text-[11px] text-[#CBD5E1]">
+                Wikimedia + procedural artwork • 0 API quota
+              </span>
+            </button>
+
+            <button
+              type="button"
+              data-testid="image-mode-gemini"
+              aria-pressed={imageMode === 'GEMINI'}
+              onClick={() => handleSelectImageMode('GEMINI')}
+              className={`touch-manipulation flex min-h-[44px] cursor-pointer flex-col items-start justify-center rounded-xl border px-3.5 py-2 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FCEE09] ${
+                imageMode === 'GEMINI'
+                  ? 'border-[#FCEE09]/75 bg-[#FCEE09]/14 text-[#F8FAFC]'
+                  : 'border-white/12 bg-white/[0.04] text-[#CBD5E1] hover:border-white/30'
+              }`}
+            >
+              <span className="font-mono text-xs font-bold text-[#FCEE09]">
+                GEMINI AI IMAGE (API KEY)
+              </span>
+              <span className="text-[11px] text-[#CBD5E1]">
+                AI illustrations via Gemini key • Auto-keyless fallback
+              </span>
+            </button>
+          </div>
+
+          {imageMode === 'GEMINI' && !storedKeyPresent && !envFallbackActive && (
+            <div className="rounded-xl border border-[#FCEE09]/40 bg-[#FCEE09]/10 px-3 py-2 text-[11px] text-[#FEF08A]">
+              No Gemini key saved yet — paste and click <strong>SAVE KEY</strong> above to enable AI
+              image generation (keyless fallback runs automatically until a key is saved).
+            </div>
+          )}
+        </div>
+
         {validationError && (
           <div
             role="alert"
@@ -240,11 +326,18 @@ export function GeminiKeySettings() {
             )}
             <div className="min-w-0 flex-1 space-y-1">
               <div className="font-semibold">{testResult.message}</div>
-              {testResult.ok && testResult.textModel && (
+              {testResult.ok && (testResult.textModel || testResult.imageModel) && (
                 <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-[#CBD5E1]">
-                  <span>
-                    Text model: <strong className="text-[#00F0FF]">{testResult.textModel}</strong>
-                  </span>
+                  {testResult.textModel && (
+                    <span>
+                      Text model: <strong className="text-[#00F0FF]">{testResult.textModel}</strong>
+                    </span>
+                  )}
+                  {testResult.imageModel && (
+                    <span>
+                      Image model: <strong className="text-[#FCEE09]">{testResult.imageModel}</strong>
+                    </span>
+                  )}
                 </div>
               )}
             </div>

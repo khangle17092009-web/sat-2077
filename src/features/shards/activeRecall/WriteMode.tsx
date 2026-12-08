@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
-  Eye,
   HelpCircle,
   Keyboard,
   Plus,
@@ -24,12 +23,10 @@ import { MathText } from '../../../components/ui/MathText';
 import type { StudyTerm } from '../../../types/sat';
 import { ShardImage } from '../ShardImage';
 import {
-  buildWriteHint,
   deduplicateRecallResults,
   getTermDefinitionText,
   gradeWrittenAnswer,
   KATEX_SAFE_WRAPPER,
-  maskWordInExample,
   normalizeCompare,
   selectSessionTerms,
   type StudyModeCommonProps,
@@ -61,7 +58,6 @@ export function WriteMode({
   const [roundTerms, setRoundTerms] = useState<StudyTerm[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [inputValue, setInputValue] = useState('');
-  const [showHint, setShowHint] = useState(false);
   const [outcomes, setOutcomes] = useState<Record<string, WriteOutcome>>({});
   const [completed, setCompleted] = useState(false);
   const [xpEarned, setXpEarned] = useState(0);
@@ -94,7 +90,6 @@ export function WriteMode({
       setRoundTerms(chosen);
       setCurrentIndex(0);
       setInputValue('');
-      setShowHint(false);
       setOutcomes({});
       setCompleted(false);
       setXpEarned(0);
@@ -217,7 +212,6 @@ export function WriteMode({
     }
     setCurrentIndex((i) => i + 1);
     setInputValue('');
-    setShowHint(false);
   }, [currentOutcome, currentIndex, roundTerms.length, finishRound, outcomes]);
 
   useEffect(() => {
@@ -417,12 +411,6 @@ export function WriteMode({
     normalizeCompare(currentTerm.plainEnglish) !== normalizeCompare(definitionText)
       ? currentTerm.plainEnglish.trim()
       : undefined;
-  const cloze = !isMath ? maskWordInExample(currentTerm.term, currentTerm.example) : null;
-  const maskedSourceContext =
-    !isMath && !cloze && currentTerm.sourceContext
-      ? maskWordInExample(currentTerm.term, currentTerm.sourceContext)
-      : null;
-  const hintData = buildWriteHint(currentTerm);
   const progressPct =
     roundTerms.length > 0
       ? Math.round(((currentIndex + (currentOutcome ? 1 : 0)) / roundTerms.length) * 100)
@@ -479,18 +467,16 @@ export function WriteMode({
                     {isMath ? 'TYPE FORMULA CONCEPT TITLE' : 'TYPE MATCHING TERM'}
                   </span>
                   <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => speakTerm(currentTerm.term)}
-                      aria-label={
-                        currentOutcome
-                          ? `Pronounce ${currentTerm.term}`
-                          : 'Pronounce target term'
-                      }
-                      className="touch-manipulation inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl border border-white/15 bg-white/[0.05] text-[#00F0FF] transition-colors hover:border-[#00F0FF]/60 hover:bg-[#00F0FF]/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]"
-                    >
-                      <Volume2 className="h-4 w-4" />
-                    </button>
+                    {currentOutcome && (
+                      <button
+                        type="button"
+                        onClick={() => speakTerm(currentTerm.term)}
+                        aria-label={`Pronounce ${currentTerm.term}`}
+                        className="touch-manipulation inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl border border-white/15 bg-white/[0.05] text-[#00F0FF] transition-colors hover:border-[#00F0FF]/60 hover:bg-[#00F0FF]/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]"
+                      >
+                        <Volume2 className="h-4 w-4" />
+                      </button>
+                    )}
                     {onToggleStar && (
                       <button
                         type="button"
@@ -514,20 +500,24 @@ export function WriteMode({
                 </div>
 
                 {isMath && currentTerm.example ? (
-                  <div className="space-y-2">
-                    <div
-                      className={`rounded-xl border border-white/10 bg-black/30 px-4 py-3 ${KATEX_SAFE_WRAPPER}`}
-                    >
-                      <MathText text={currentTerm.example} />
-                    </div>
-                    <p className="break-words [overflow-wrap:anywhere] text-sm font-medium text-[#F8FAFC]">
-                      {definitionText}
-                    </p>
-                    {distinctPlainEnglish && (
-                      <p className="break-words [overflow-wrap:anywhere] text-xs text-[#CBD5E1]">
-                        <span className="font-mono text-[#00F0FF]">Plain English: </span>
-                        {distinctPlainEnglish}
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <div
+                        className={`rounded-xl border border-white/10 bg-black/30 px-4 py-3 ${KATEX_SAFE_WRAPPER}`}
+                      >
+                        <MathText text={currentTerm.example} />
+                      </div>
+                      <p className="break-words [overflow-wrap:anywhere] text-sm font-medium text-[#F8FAFC]">
+                        {definitionText}
                       </p>
+                    </div>
+                    {(currentTerm.imageId || currentTerm.imageUrl) && (
+                      <ShardImage
+                        imageId={currentTerm.imageId}
+                        imageUrl={currentTerm.imageUrl}
+                        alt="Visual recall cue"
+                        variant="inline"
+                      />
                     )}
                   </div>
                 ) : (
@@ -539,30 +529,6 @@ export function WriteMode({
                           className={`${KATEX_SAFE_WRAPPER} break-words [overflow-wrap:anywhere]`}
                         />
                       </div>
-                      {distinctPlainEnglish && (
-                        <div className="break-words [overflow-wrap:anywhere] text-sm text-[#CBD5E1]">
-                          <span className="font-mono text-[11px] uppercase text-[#00F0FF]">
-                            Plain English:{' '}
-                          </span>
-                          <MathText
-                            text={distinctPlainEnglish}
-                            className={`${KATEX_SAFE_WRAPPER} break-words [overflow-wrap:anywhere]`}
-                          />
-                        </div>
-                      )}
-                      {cloze && (
-                        <div className="rounded-lg border-l-2 border-[#00F0FF]/60 bg-white/[0.04] px-3 py-2 text-sm text-[#CBD5E1]">
-                          <MathText text={cloze.masked} className={KATEX_SAFE_WRAPPER} />
-                        </div>
-                      )}
-                      {maskedSourceContext && (
-                        <div className="rounded-lg border-l-2 border-[#FF2A85]/60 bg-white/[0.04] px-3 py-2 text-xs italic text-[#CBD5E1]">
-                          <MathText
-                            text={maskedSourceContext.masked}
-                            className={KATEX_SAFE_WRAPPER}
-                          />
-                        </div>
-                      )}
                     </div>
                     {(currentTerm.imageId || currentTerm.imageUrl) && (
                       <ShardImage
@@ -571,29 +537,6 @@ export function WriteMode({
                         alt="Visual recall cue"
                         variant="inline"
                       />
-                    )}
-                  </div>
-                )}
-
-                {showHint && (
-                  <div className="space-y-1.5 rounded-xl border border-[#00F0FF]/35 bg-[#00F0FF]/[0.08] p-3 text-xs">
-                    <div className="font-mono text-[#00F0FF]">
-                      LETTER MASK:{' '}
-                      <span className="font-bold text-white">{hintData.letterMask}</span>
-                    </div>
-                    {hintData.synonyms && (
-                      <div className="break-words [overflow-wrap:anywhere] font-mono text-[#CBD5E1]">
-                        <span className="text-[#FCEE09]">SYNONYMS: </span>
-                        {hintData.synonyms}
-                      </div>
-                    )}
-                    {!cloze && hintData.maskedExample && (
-                      <div className="text-[#CBD5E1]">
-                        <MathText
-                          text={hintData.maskedExample}
-                          className={KATEX_SAFE_WRAPPER}
-                        />
-                      </div>
                     )}
                   </div>
                 )}
@@ -635,14 +578,6 @@ export function WriteMode({
                       className="min-h-[44px]"
                     >
                       CHECK ANSWER
-                    </CyberButton>
-                    <CyberButton
-                      type="button"
-                      variant="cyan"
-                      className="min-h-[44px]"
-                      onClick={() => setShowHint((h) => !h)}
-                    >
-                      <Eye className="h-4 w-4" /> {showHint ? 'HIDE HINT' : 'SHOW HINT'}
                     </CyberButton>
                     <CyberButton
                       type="button"
@@ -701,9 +636,23 @@ export function WriteMode({
                       </div>
                     </div>
 
+                    {distinctPlainEnglish && (
+                      <div className="mt-3 break-words [overflow-wrap:anywhere] text-xs text-[#CBD5E1]">
+                        <span className="font-mono text-[#00F0FF]">Plain English: </span>
+                        {distinctPlainEnglish}
+                      </div>
+                    )}
+
+                    {currentTerm.synonyms && currentTerm.synonyms.trim().length > 0 && (
+                      <div className="mt-1.5 break-words [overflow-wrap:anywhere] font-mono text-xs text-[#CBD5E1]">
+                        <span className="text-[#00F0FF]">Synonyms: </span>
+                        {currentTerm.synonyms}
+                      </div>
+                    )}
+
                     {currentTerm.example && !isMath && (
                       <div
-                        className={`mt-3 rounded-lg bg-black/25 px-3 py-2 text-xs text-[#CBD5E1] ${KATEX_SAFE_WRAPPER} break-words [overflow-wrap:anywhere]`}
+                        className={`mt-2.5 rounded-lg bg-black/25 px-3 py-2 text-xs text-[#CBD5E1] ${KATEX_SAFE_WRAPPER} break-words [overflow-wrap:anywhere]`}
                       >
                         <MathText text={currentTerm.example} />
                       </div>

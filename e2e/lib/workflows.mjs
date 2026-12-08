@@ -181,6 +181,20 @@ export async function addTermViaUi(
   );
   await page.fillSelector('#add-term-word', term, { timeoutMs: 2000 });
   if (definition) await page.fillSelector('#add-term-definition', definition, { timeoutMs: 1800 });
+  if (plainEnglish || synonyms || example) {
+    const hasDetailsOpen = await page.evalJs(`Boolean(document.querySelector('#add-term-plain-english'))`);
+    if (!hasDetailsOpen) {
+      await page.clickByText(/DETAILS/i, {
+        containerSelector: 'main [data-quizlet-card-row="0"]',
+        tag: 'button',
+        timeoutMs: 1800,
+      });
+      await page.waitFor(
+        () => page.evalJs(`Boolean(document.querySelector('#add-term-plain-english'))`),
+        { timeoutMs: 1800, label: 'Add Term details expanded' }
+      );
+    }
+  }
   if (plainEnglish) await page.fillSelector('#add-term-plain-english', plainEnglish, { timeoutMs: 1800 });
   if (synonyms) await page.fillSelector('#add-term-synonyms', synonyms, { timeoutMs: 1800 });
   if (example) await page.fillSelector('#add-term-example', example, { timeoutMs: 1800 });

@@ -23,9 +23,10 @@ import { ShardImage } from '../ShardImage';
 import {
   buildTestQuestions,
   deduplicateRecallResults,
+  getTermDefinitionText,
   gradeWrittenAnswer,
   KATEX_SAFE_WRAPPER,
-  maskWordInExample,
+  normalizeCompare,
   type StudyModeCommonProps,
   type TestQuestionItem,
   type TestQuestionType,
@@ -457,16 +458,44 @@ export function TestMode({
 
                   {(liveTerm.imageId ||
                     liveTerm.imageUrl ||
+                    (liveTerm.plainEnglish &&
+                      normalizeCompare(liveTerm.plainEnglish) !==
+                        normalizeCompare(getTermDefinitionText(liveTerm))) ||
+                    (liveTerm.synonyms && liveTerm.synonyms.trim().length > 0) ||
+                    (liveTerm.example && liveTerm.example.trim().length > 0) ||
                     (liveTerm.sourceContext && liveTerm.sourceContext.trim().length > 0)) && (
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-                      {liveTerm.sourceContext && liveTerm.sourceContext.trim().length > 0 && (
-                        <div className="min-w-0 flex-1 break-words rounded-lg border-l-2 border-l-[#FF2A85] bg-black/20 px-3 py-2 text-xs text-[#CBD5E1] [overflow-wrap:anywhere]">
-                          <span className="mr-1.5 font-mono text-[10px] uppercase text-[#FF5FA3]">
-                            STUDY CONTEXT:
-                          </span>
-                          <span className="italic">&ldquo;{liveTerm.sourceContext}&rdquo;</span>
-                        </div>
-                      )}
+                      <div className="min-w-0 flex-1 space-y-2">
+                        {liveTerm.plainEnglish &&
+                          normalizeCompare(liveTerm.plainEnglish) !==
+                            normalizeCompare(getTermDefinitionText(liveTerm)) && (
+                            <div className="break-words [overflow-wrap:anywhere] text-xs text-[#CBD5E1]">
+                              <span className="font-mono text-[#00F0FF]">Plain English: </span>
+                              {liveTerm.plainEnglish}
+                            </div>
+                          )}
+                        {liveTerm.synonyms && liveTerm.synonyms.trim().length > 0 && (
+                          <div className="break-words [overflow-wrap:anywhere] font-mono text-xs text-[#CBD5E1]">
+                            <span className="text-[#00F0FF]">Synonyms: </span>
+                            {liveTerm.synonyms}
+                          </div>
+                        )}
+                        {liveTerm.example && liveTerm.example.trim().length > 0 && !liveTerm.isMathFormula && (
+                          <div
+                            className={`rounded-lg bg-black/25 px-3 py-2 text-xs text-[#CBD5E1] ${KATEX_SAFE_WRAPPER} break-words [overflow-wrap:anywhere]`}
+                          >
+                            <MathText text={liveTerm.example} />
+                          </div>
+                        )}
+                        {liveTerm.sourceContext && liveTerm.sourceContext.trim().length > 0 && (
+                          <div className="min-w-0 break-words rounded-lg border-l-2 border-l-[#FF2A85] bg-black/20 px-3 py-2 text-xs text-[#CBD5E1] [overflow-wrap:anywhere]">
+                            <span className="mr-1.5 font-mono text-[10px] uppercase text-[#FF5FA3]">
+                              STUDY CONTEXT:
+                            </span>
+                            <span className="italic">&ldquo;{liveTerm.sourceContext}&rdquo;</span>
+                          </div>
+                        )}
+                      </div>
                       {(liveTerm.imageId || liveTerm.imageUrl) && (
                         <ShardImage
                           imageId={liveTerm.imageId}
@@ -577,18 +606,16 @@ export function TestMode({
               title={`Q${String(idx + 1).padStart(2, '0')} // ${formatTestQuestionType(q.type)}`}
               rightSlot={
                 <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => speakTerm(liveTerm.term)}
-                    aria-label={
-                      q.type === 'WRITE'
-                        ? 'Pronounce target term'
-                        : `Pronounce ${liveTerm.term}`
-                    }
-                    className="touch-manipulation inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl border border-white/15 bg-white/[0.05] text-[#00F0FF] transition-colors hover:border-[#00F0FF]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]"
-                  >
-                    <Volume2 className="h-4 w-4" />
-                  </button>
+                  {q.type !== 'WRITE' && (
+                    <button
+                      type="button"
+                      onClick={() => speakTerm(liveTerm.term)}
+                      aria-label={`Pronounce ${liveTerm.term}`}
+                      className="touch-manipulation inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl border border-white/15 bg-white/[0.05] text-[#00F0FF] transition-colors hover:border-[#00F0FF]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]"
+                    >
+                      <Volume2 className="h-4 w-4" />
+                    </button>
+                  )}
                   {onToggleStar && (
                     <button
                       type="button"
@@ -618,33 +645,26 @@ export function TestMode({
               <div className="min-w-0 space-y-3 p-4 sm:p-5">
                 {q.type === 'WRITE' ? (
                   <div className="min-w-0 space-y-3">
-                    <div className="min-w-0 break-words text-base font-bold text-white [overflow-wrap:anywhere] sm:text-lg">
-                      <MathText text={q.promptTitle} className={KATEX_SAFE_WRAPPER} />
-                    </div>
-                    {q.promptSubtext && (
-                      <div className="min-w-0 break-words rounded-lg border-l-2 border-[#00F0FF]/60 bg-white/[0.04] px-3 py-2 text-sm text-[#CBD5E1] [overflow-wrap:anywhere]">
-                        <MathText text={q.promptSubtext} className={KATEX_SAFE_WRAPPER} />
-                      </div>
-                    )}
-                    {!q.promptSubtext &&
-                      q.term.sourceContext &&
-                      (() => {
-                        const maskedCtx = maskWordInExample(q.term.term, q.term.sourceContext);
-                        if (!maskedCtx) return null;
-                        return (
-                          <div className="min-w-0 break-words rounded-lg border-l-2 border-[#FF2A85]/60 bg-white/[0.04] px-3 py-2 text-xs italic text-[#CBD5E1] [overflow-wrap:anywhere]">
-                            <MathText text={maskedCtx.masked} className={KATEX_SAFE_WRAPPER} />
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                      <div className="min-w-0 flex-1 space-y-2">
+                        <div className="min-w-0 break-words text-base font-bold text-white [overflow-wrap:anywhere] sm:text-lg">
+                          <MathText text={q.promptTitle} className={KATEX_SAFE_WRAPPER} />
+                        </div>
+                        {q.term.isMathFormula && q.promptSubtext && (
+                          <div className="min-w-0 break-words rounded-lg border-l-2 border-[#00F0FF]/60 bg-white/[0.04] px-3 py-2 text-sm text-[#CBD5E1] [overflow-wrap:anywhere]">
+                            <MathText text={q.promptSubtext} className={KATEX_SAFE_WRAPPER} />
                           </div>
-                        );
-                      })()}
-                    {(q.term.imageId || q.term.imageUrl) && (
-                      <ShardImage
-                        imageId={q.term.imageId}
-                        imageUrl={q.term.imageUrl}
-                        alt="Visual recall cue"
-                        variant="inline"
-                      />
-                    )}
+                        )}
+                      </div>
+                      {(q.term.imageId || q.term.imageUrl) && (
+                        <ShardImage
+                          imageId={q.term.imageId}
+                          imageUrl={q.term.imageUrl}
+                          alt="Visual recall cue"
+                          variant="inline"
+                        />
+                      )}
+                    </div>
                     <div>
                       <label
                         htmlFor={`test-write-${q.id}`}
@@ -669,22 +689,20 @@ export function TestMode({
                   </div>
                 ) : (
                   <div className="min-w-0 space-y-3">
-                    <div className="min-w-0">
-                      <div className="hud-display min-w-0 break-words text-lg font-extrabold text-[#FCEE09] [overflow-wrap:anywhere] sm:text-xl">
-                        <MathText text={q.promptTitle} className={KATEX_SAFE_WRAPPER} />
-                      </div>
-                      {q.promptSubtext && (
-                        <div className="mt-1 min-w-0 break-words text-xs text-[#CBD5E1] [overflow-wrap:anywhere]">
-                          <MathText text={q.promptSubtext} className={KATEX_SAFE_WRAPPER} />
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                      <div className="min-w-0 flex-1">
+                        <div className="hud-display min-w-0 break-words text-lg font-extrabold text-[#FCEE09] [overflow-wrap:anywhere] sm:text-xl">
+                          <MathText text={q.promptTitle} className={KATEX_SAFE_WRAPPER} />
                         </div>
+                      </div>
+                      {(q.term.imageId || q.term.imageUrl) && (
+                        <ShardImage
+                          imageId={q.term.imageId}
+                          imageUrl={q.term.imageUrl}
+                          alt="Visual recall cue"
+                          variant="inline"
+                        />
                       )}
-                      {q.type === 'MCQ' &&
-                        q.term.sourceContext &&
-                        q.term.sourceContext.trim().length > 0 && (
-                          <p className="mt-2 line-clamp-2 min-w-0 break-words rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs italic text-[#CBD5E1]/90 [overflow-wrap:anywhere]">
-                            &ldquo;{q.term.sourceContext}&rdquo;
-                          </p>
-                        )}
                     </div>
 
                     {q.type === 'TRUE_FALSE' && q.tfStatement && (
