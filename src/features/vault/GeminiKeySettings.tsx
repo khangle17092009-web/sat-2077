@@ -56,14 +56,14 @@ export function GeminiKeySettings() {
       pushToast(
         'AI IMAGE ENGINE SELECTED',
         storedKeyPresent || envFallbackActive
-          ? 'Study terms will generate custom Gemini AI illustrations (with keyless fallback).'
-          : 'Save a Gemini API key above to generate AI illustrations (auto-falls back to keyless until saved).',
+          ? 'Study terms will generate custom Gemini AI illustrations (reporting any API errors clearly).'
+          : 'Save a Gemini API key above to generate AI illustrations.',
         'cyan'
       );
     } else {
       pushToast(
         'KEYLESS IMAGE ENGINE SELECTED',
-        'Illustrations use free Wikimedia & procedural artwork (zero Gemini image quota).',
+        'Illustrations use real Wikimedia photos when matched, or stay blank (zero Gemini image quota).',
         'cyan'
       );
     }
@@ -153,12 +153,12 @@ export function GeminiKeySettings() {
       <form onSubmit={handleSaveKey} className="space-y-4 p-4 sm:p-5">
         <div className="spatial-subcard rounded-xl p-3.5 text-xs leading-relaxed text-[#CBD5E1]">
           Study term auto-enrichment (plain English explanations, simpler English synonyms, and
-          Vietnamese meanings) and visual illustrations work out-of-the-box with{' '}
-          <strong className="text-[#00F0FF]">zero API key</strong> (keyless dictionary lookup +
-          Wikimedia/procedural artwork stored in IndexedDB). Adding a Gemini key in{' '}
-          <code className="font-mono text-[#00F0FF]">localStorage</code> unlocks context-aware AI
+          Vietnamese meanings) works out-of-the-box with{' '}
+          <strong className="text-[#00F0FF]">zero API key</strong>, and Keyless image mode attaches
+          real Wikimedia photos (leaving terms blank if no real photo matches). Adding a Gemini key
+          in <code className="font-mono text-[#00F0FF]">localStorage</code> unlocks context-aware AI
           text definitions and optional <strong className="text-[#FCEE09]">Gemini AI Image</strong>{' '}
-          generation (with automatic keyless fallback on rate limit or error).
+          generation (reporting API errors clearly instead of drawing placeholder shapes).
         </div>
 
         <div className="space-y-2">
@@ -248,8 +248,8 @@ export function GeminiKeySettings() {
             </span>
             <span className="font-mono text-[11px] text-[#94A3B8]">
               {imageMode === 'GEMINI'
-                ? 'Active: Gemini AI Image (auto-keyless fallback)'
-                : 'Active: Keyless Wikimedia / Procedural'}
+                ? 'Active: Gemini AI Image (reports API errors clearly)'
+                : 'Active: Real Wikimedia Photos (blank if no match)'}
             </span>
           </div>
 
@@ -267,7 +267,7 @@ export function GeminiKeySettings() {
             >
               <span className="font-mono text-xs font-bold text-[#00F0FF]">KEYLESS (FREE)</span>
               <span className="text-[11px] text-[#CBD5E1]">
-                Wikimedia + procedural artwork • 0 API quota
+                Real Wikimedia photos • Blank if no match (0 API quota)
               </span>
             </button>
 
@@ -286,7 +286,7 @@ export function GeminiKeySettings() {
                 GEMINI AI IMAGE (API KEY)
               </span>
               <span className="text-[11px] text-[#CBD5E1]">
-                AI illustrations via Gemini key • Auto-keyless fallback
+                Bespoke AI illustrations via Gemini key • Reports API errors clearly
               </span>
             </button>
           </div>
@@ -294,7 +294,7 @@ export function GeminiKeySettings() {
           {imageMode === 'GEMINI' && !storedKeyPresent && !envFallbackActive && (
             <div className="rounded-xl border border-[#FCEE09]/40 bg-[#FCEE09]/10 px-3 py-2 text-[11px] text-[#FEF08A]">
               No Gemini key saved yet — paste and click <strong>SAVE KEY</strong> above to enable AI
-              image generation (keyless fallback runs automatically until a key is saved).
+              image generation.
             </div>
           )}
         </div>

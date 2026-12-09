@@ -1833,7 +1833,7 @@ function getTier2Tests(mock) {
     {
       id: 'F3-T2-02',
       feature: 'R3',
-      title: 'External 429 on Wikimedia illustration falls back to procedural IDB illustration automatically',
+      title: 'External 429 on Wikimedia illustration saves term cleanly with no fake procedural placeholder',
       async run({ page }) {
         await page.setViewport(1440, 900, false);
         mock.clearRequests();
@@ -1845,12 +1845,12 @@ function getTier2Tests(mock) {
             async () => {
               const terms = await getSavedTermsFromLs(page, 'Saved From Practice');
               const hit = terms.find((t) => t.term === 'tenacious');
-              return hit && hit.definition.length > 0 && hit.imageId ? hit : null;
+              return hit && hit.definition.length > 0 ? hit : null;
             },
-            { timeoutMs: 6000, intervalMs: 80, label: 'procedural fallback tenacious term persisted' }
+            { timeoutMs: 6000, intervalMs: 80, label: 'tenacious term persisted without procedural fallback' }
           );
         });
-        assert(saved && saved.imageId, 'Procedural fallback illustration was not saved cleanly');
+        assert(saved && !saved.imageId, 'Term should have no fake procedural imageId when Wikimedia fails');
         assert(!mock.getRequests().some((r) => r.isImageRequest), 'Unexpected Gemini image call');
         mock.setMode({ imageStatus: 200 });
         page.assertNoRuntimeErrors('F3-T2-02');

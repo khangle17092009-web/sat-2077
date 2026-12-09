@@ -16,9 +16,10 @@ export interface KeylessTextResult {
 }
 
 export interface KeylessImageResult {
-  imageBlob: Blob;
-  imageMimeType: string;
-  imageSource: 'wikimedia' | 'procedural';
+  imageBlob?: Blob;
+  imageMimeType?: string;
+  imageSource?: 'wikimedia';
+  imageError?: string;
 }
 
 interface AcademicHelperEntry {
@@ -320,16 +321,12 @@ const POS_TO_ABBR: Record<string, string> = {
   interjection: 'interj.',
 };
 
-const BAD_WIKI_IMAGE_RE =
-  /disambig|wiki|flag_of|symbol|question_book|commons-logo|edit-clear|padlock|ambox|oojs|loudspeaker|\.svg(\?|$)/i;
-
-function hashString(input: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < input.length; i += 1) {
-    h ^= input.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
+function isBadWikiImageUrl(url: string): boolean {
+  if (/\.svg(\?|$)/i.test(url)) return true;
+  const filename = url.split('?')[0]?.split('/').pop() ?? url;
+  return /disambig|wiki[-_]?logo|wiktionary|flag_of|symbol|question_book|commons-logo|edit-clear|padlock|ambox|oojs|loudspeaker/i.test(
+    filename
+  );
 }
 
 async function fetchWithTimeout(
@@ -707,7 +704,13 @@ export async function generateKeylessFlashcardText(
       ? mergedSynonyms.join(', ')
       : helper?.synonyms ?? '';
 
-  const example = trimmedContext || dict?.example || helper?.example || '';
+  const hasSentenceContext =
+    trimmedContext &&
+    trimmedContext.toLowerCase() !== cleanWord.toLowerCase() &&
+    trimmedContext.split(/\s+/).length >= 4
+      ? trimmedContext
+      : '';
+  const example = hasSentenceContext || dict?.example || helper?.example || '';
 
   const hasLiveData = Boolean(dict || viOnline || mlDef || relSyns.length > 0);
   return {
@@ -829,7 +832,7 @@ async function fetchWikimediaThumbnail(query: string): Promise<{ blob: Blob; mim
 
     for (const page of pages) {
       const thumbUrl = page.thumbnail?.source;
-      if (!thumbUrl || BAD_WIKI_IMAGE_RE.test(thumbUrl)) continue;
+      if (!thumbUrl || isBadWikiImageUrl(thumbUrl)) continue;
 
       try {
         const imgRes = await fetchWithTimeout(
@@ -857,280 +860,145 @@ async function fetchWikimediaThumbnail(query: string): Promise<{ blob: Blob; mim
   return null;
 }
 
-const PROCEDURAL_PALETTES = [
-  { primary: '#00F0FF', secondary: '#FF2A85', accent: '#FCEE09' },
-  { primary: '#FCEE09', secondary: '#00F0FF', accent: '#00FF9F' },
-  { primary: '#00FF9F', secondary: '#00F0FF', accent: '#FF2A85' },
-  { primary: '#FF2A85', secondary: '#FCEE09', accent: '#00F0FF' },
-];
+async function fetchWikimediaCommonsImage(
+  query: string
+): Promise<{ blob: Blob; mimeType: string } | null> {
+  const cleanQuery = query.trim();
+  if (!cleanQuery) return null;
 
-function createProceduralSvgFallback(word: string): { blob: Blob; mimeType: string } {
-  const seed = hashString(word.toLowerCase());
-  const palette = PROCEDURAL_PALETTES[seed % PROCEDURAL_PALETTES.length];
-  const r1 = 42 + (seed % 34);
-  const r2 = 84 + ((seed >> 4) % 38);
-  const svg = [
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 384" width="512" height="384">',
-    '<defs><radialGradient id="g" cx="50%" cy="50%" r="60%">',
-    `<stop offset="0%" stop-color="${palette.primary}" stop-opacity="0.32"/>`,
-    `<stop offset="55%" stop-color="${palette.secondary}" stop-opacity="0.14"/>`,
-    '<stop offset="100%" stop-color="#070A12" stop-opacity="1"/>',
-    '</radialGradient></defs>',
-    '<rect width="512" height="384" fill="#070A12"/>',
-    '<rect width="512" height="384" fill="url(#g)"/>',
-    `<circle cx="256" cy="192" r="${r2}" fill="none" stroke="${palette.primary}" stroke-width="2" stroke-opacity="0.55" stroke-dasharray="10 6"/>`,
-    `<circle cx="256" cy="192" r="${r1}" fill="none" stroke="${palette.secondary}" stroke-width="2.5" stroke-opacity="0.8"/>`,
-    `<polygon points="256,88 344,248 168,248" fill="none" stroke="${palette.accent}" stroke-width="2.5" stroke-opacity="0.9"/>`,
-    `<circle cx="256" cy="192" r="8" fill="${palette.accent}"/>`,
-    '</svg>',
-  ].join('');
-  return {
-    blob: new Blob([svg], { type: 'image/svg+xml' }),
-    mimeType: 'image/svg+xml',
-  };
+  try {
+    const apiUrl =
+      'https://commons.wikimedia.org/w/api.php' +
+      `?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(
+        `${cleanQuery} filetype:bitmap`
+      )}` +
+      '&gsrlimit=5&prop=imageinfo&iiprop=url|mime&iiurlwidth=512&format=json&origin=*';
+
+    const searchRes = await fetchWithTimeout(apiUrl, { method: 'GET' }, WIKI_SEARCH_TIMEOUT_MS);
+    if (!searchRes.ok) return null;
+
+    const json = (await searchRes.json()) as {
+      query?: {
+        pages?: Record<
+          string,
+          {
+            index?: number;
+            imageinfo?: Array<{ thumburl?: string; url?: string; mime?: string }>;
+          }
+        >;
+      };
+    };
+
+    const pages = Object.values(json?.query?.pages ?? {}).sort(
+      (a, b) => (a.index ?? 99) - (b.index ?? 99)
+    );
+
+    for (const page of pages) {
+      const info = page.imageinfo?.[0];
+      const imgUrl = info?.thumburl || info?.url;
+      if (!imgUrl || isBadWikiImageUrl(imgUrl)) continue;
+      if (info?.mime && !info.mime.toLowerCase().startsWith('image/')) continue;
+
+      try {
+        const imgRes = await fetchWithTimeout(
+          imgUrl,
+          { method: 'GET', mode: 'cors' },
+          WIKI_IMAGE_TIMEOUT_MS
+        );
+        if (!imgRes.ok) continue;
+        const ct = imgRes.headers.get('content-type') ?? '';
+        if (ct && !ct.toLowerCase().startsWith('image/')) continue;
+        const rawBlob = await imgRes.blob();
+        if (!rawBlob || rawBlob.size === 0) continue;
+        return await compressImageBlob(rawBlob);
+      } catch {
+        // Try next Commons image candidate
+      }
+    }
+  } catch {
+    // No Commons match
+  }
+
+  return null;
 }
 
-async function renderProceduralIllustration(word: string): Promise<{ blob: Blob; mimeType: string }> {
-  if (typeof document === 'undefined') {
-    return createProceduralSvgFallback(word);
-  }
+const VISUAL_STOPWORDS = new Set([
+  'a',
+  'an',
+  'the',
+  'to',
+  'of',
+  'in',
+  'on',
+  'at',
+  'for',
+  'with',
+  'by',
+  'from',
+  'as',
+  'or',
+  'and',
+  'but',
+  'is',
+  'are',
+  'was',
+  'were',
+  'be',
+  'been',
+  'being',
+  'something',
+  'someone',
+  'very',
+  'much',
+  'many',
+  'more',
+  'most',
+  'only',
+  'often',
+  'usually',
+  'relating',
+  'having',
+  'making',
+  'state',
+  'act',
+  'process',
+  'quality',
+  'condition',
+  'manner',
+  'way',
+]);
 
-  const canvas = document.createElement('canvas');
-  canvas.width = MAX_IMAGE_WIDTH;
-  canvas.height = MAX_IMAGE_HEIGHT;
-  const ctx = canvas.getContext('2d');
-  if (!ctx || typeof ctx.createRadialGradient !== 'function') {
-    return createProceduralSvgFallback(word);
-  }
-
-  const seed = hashString(word.toLowerCase());
-  const palette = PROCEDURAL_PALETTES[seed % PROCEDURAL_PALETTES.length];
-  const motif = (seed >> 3) % 5;
-  const cx = MAX_IMAGE_WIDTH / 2;
-  const cy = MAX_IMAGE_HEIGHT / 2;
-
-  // Base deep midnight canvas
-  ctx.fillStyle = '#070A12';
-  ctx.fillRect(0, 0, MAX_IMAGE_WIDTH, MAX_IMAGE_HEIGHT);
-
-  // Atmospheric radial glows
-  const grad1 = ctx.createRadialGradient(cx - 48, cy - 28, 12, cx - 48, cy - 28, 260);
-  grad1.addColorStop(0, `${palette.primary}44`);
-  grad1.addColorStop(1, '#070A1200');
-  ctx.fillStyle = grad1;
-  ctx.fillRect(0, 0, MAX_IMAGE_WIDTH, MAX_IMAGE_HEIGHT);
-
-  const grad2 = ctx.createRadialGradient(cx + 80, cy + 44, 10, cx + 80, cy + 44, 220);
-  grad2.addColorStop(0, `${palette.secondary}38`);
-  grad2.addColorStop(1, '#070A1200');
-  ctx.fillStyle = grad2;
-  ctx.fillRect(0, 0, MAX_IMAGE_WIDTH, MAX_IMAGE_HEIGHT);
-
-  // Subtle spatial grid lines
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
-  ctx.lineWidth = 1;
-  for (let x = 32; x < MAX_IMAGE_WIDTH; x += 32) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, MAX_IMAGE_HEIGHT);
-    ctx.stroke();
-  }
-  for (let y = 32; y < MAX_IMAGE_HEIGHT; y += 32) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(MAX_IMAGE_WIDTH, y);
-    ctx.stroke();
-  }
-
-  // Deterministic geometric metaphor motif
-  ctx.save();
-  ctx.translate(cx, cy);
-
-  if (motif === 0) {
-    // Prism & refracted rays
-    ctx.strokeStyle = palette.primary;
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(-180, -24);
-    ctx.lineTo(-20, -24);
-    ctx.stroke();
-
-    const beamColors = [palette.primary, palette.accent, palette.secondary];
-    beamColors.forEach((col, i) => {
-      ctx.strokeStyle = col;
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(22, -8 + i * 10);
-      ctx.lineTo(190, -52 + i * 52);
-      ctx.stroke();
-    });
-
-    ctx.strokeStyle = '#F8FAFC';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(0, -86);
-    ctx.lineTo(82, 74);
-    ctx.lineTo(-82, 74);
-    ctx.closePath();
-    ctx.fillStyle = `${palette.primary}1F`;
-    ctx.fill();
-    ctx.stroke();
-  } else if (motif === 1) {
-    // Orbital signal rings & satellite nodes
-    [52, 92, 134].forEach((r, idx) => {
-      ctx.strokeStyle = idx === 1 ? palette.secondary : palette.primary;
-      ctx.lineWidth = idx === 0 ? 2.5 : 1.5;
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.stroke();
-    });
-    for (let i = 0; i < 6; i += 1) {
-      const ang = ((seed % 360) * Math.PI) / 180 + i * (Math.PI / 3);
-      const r = i % 2 === 0 ? 92 : 134;
-      const nx = Math.cos(ang) * r;
-      const ny = Math.sin(ang) * r;
-      ctx.fillStyle = i % 2 === 0 ? palette.accent : palette.secondary;
-      ctx.beginPath();
-      ctx.arc(nx, ny, 6, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.fillStyle = palette.primary;
-    ctx.beginPath();
-    ctx.arc(0, 0, 14, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (motif === 2) {
-    // Night City skyline & glowing horizon
-    const heights = [68, 128, 94, 162, 110, 146, 82, 118];
-    const barW = 36;
-    const startX = -((heights.length * (barW + 8)) / 2);
-    heights.forEach((h, idx) => {
-      const bx = startX + idx * (barW + 8);
-      ctx.fillStyle = idx % 2 === 0 ? 'rgba(0, 240, 255, 0.14)' : 'rgba(255, 42, 133, 0.14)';
-      ctx.strokeStyle = idx % 2 === 0 ? palette.primary : palette.secondary;
-      ctx.lineWidth = 1.5;
-      ctx.fillRect(bx, 108 - h, barW, h);
-      ctx.strokeRect(bx, 108 - h, barW, h);
-
-      ctx.fillStyle = palette.accent;
-      for (let wy = 108 - h + 12; wy < 96; wy += 16) {
-        if ((seed + idx + wy) % 3 !== 0) {
-          ctx.fillRect(bx + 8, wy, 6, 6);
-          ctx.fillRect(bx + 20, wy, 6, 6);
-        }
-      }
-    });
-    ctx.strokeStyle = palette.accent;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-200, 108);
-    ctx.lineTo(200, 108);
-    ctx.stroke();
-  } else if (motif === 3) {
-    // Hourglass / symmetry equilibrium
-    ctx.strokeStyle = palette.primary;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(-76, -98);
-    ctx.lineTo(76, -98);
-    ctx.lineTo(-76, 98);
-    ctx.lineTo(76, 98);
-    ctx.closePath();
-    ctx.fillStyle = `${palette.primary}1A`;
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = palette.accent;
-    ctx.beginPath();
-    ctx.moveTo(-48, 90);
-    ctx.lineTo(48, 90);
-    ctx.lineTo(0, 32);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.strokeStyle = palette.secondary;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(0, 0, 118, -0.4, Math.PI + 0.4);
-    ctx.stroke();
-  } else {
-    // Constellation network graph
-    const pts = [
-      [-120, -40],
-      [-40, -90],
-      [48, -68],
-      [128, -12],
-      [70, 74],
-      [-55, 80],
-      [0, 0],
-    ];
-    ctx.strokeStyle = `${palette.primary}88`;
-    ctx.lineWidth = 1.8;
-    for (let i = 0; i < pts.length - 1; i += 1) {
-      const [x1, y1] = pts[i];
-      const [x2, y2] = pts[(i + 1) % (pts.length - 1)];
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(0, 0);
-      ctx.stroke();
-    }
-    pts.forEach(([px, py], i) => {
-      ctx.fillStyle = i === pts.length - 1 ? palette.accent : i % 2 === 0 ? palette.primary : palette.secondary;
-      ctx.beginPath();
-      ctx.arc(px, py, i === pts.length - 1 ? 10 : 7, 0, Math.PI * 2);
-      ctx.fill();
-    });
-  }
-
-  ctx.restore();
-
-  // Subtle corner frame reticles (no text)
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
-  ctx.lineWidth = 2;
-  const pad = 16;
-  const arm = 18;
-  const corners: Array<[number, number, number, number]> = [
-    [pad, pad, 1, 1],
-    [MAX_IMAGE_WIDTH - pad, pad, -1, 1],
-    [pad, MAX_IMAGE_HEIGHT - pad, 1, -1],
-    [MAX_IMAGE_WIDTH - pad, MAX_IMAGE_HEIGHT - pad, -1, -1],
-  ];
-  corners.forEach(([x, y, dx, dy]) => {
-    ctx.beginPath();
-    ctx.moveTo(x + dx * arm, y);
-    ctx.lineTo(x, y);
-    ctx.lineTo(x, y + dy * arm);
-    ctx.stroke();
-  });
-
-  const webpBlob = await canvasToBlob(canvas, 'image/webp', 0.85);
-  if (webpBlob && webpBlob.size > 0 && webpBlob.type === 'image/webp') {
-    return { blob: webpBlob, mimeType: 'image/webp' };
-  }
-
-  const pngBlob = await canvasToBlob(canvas, 'image/png', 0.9);
-  if (pngBlob && pngBlob.size > 0) {
-    return { blob: pngBlob, mimeType: pngBlob.type || 'image/png' };
-  }
-
-  return createProceduralSvgFallback(word);
+function extractConcreteVisualKeywords(plainEnglish?: string): string {
+  if (!plainEnglish) return '';
+  const words = plainEnglish
+    .toLowerCase()
+    .replace(/[^a-z\s-]/g, ' ')
+    .split(/\s+/)
+    .map((w) => w.trim())
+    .filter((w) => w.length >= 3 && !VISUAL_STOPWORDS.has(w));
+  return [...new Set(words)].slice(0, 3).join(' ');
 }
 
 export async function generateKeylessIllustration(
   word: string,
   _backMeaning: string,
-  preferredVisualQuery?: string
+  preferredVisualQuery?: string,
+  plainEnglish?: string
 ): Promise<KeylessImageResult> {
-  const primaryQuery = resolveVisualQuery(word, preferredVisualQuery);
-  const queriesToTry = [primaryQuery];
-  const fallbackRaw = word.trim();
-  if (fallbackRaw && fallbackRaw.toLowerCase() !== primaryQuery.toLowerCase()) {
-    queriesToTry.push(fallbackRaw);
-  }
+  const seen = new Set<string>();
+  const queriesToTry: string[] = [];
+  const pushQuery = (q?: string) => {
+    const clean = q?.trim();
+    if (!clean) return;
+    const key = clean.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    queriesToTry.push(clean);
+  };
+
+  pushQuery(resolveVisualQuery(word, preferredVisualQuery));
+  pushQuery(extractConcreteVisualKeywords(plainEnglish));
+  pushQuery(word);
 
   for (const query of queriesToTry) {
     const hit = await fetchWikimediaThumbnail(query);
@@ -1143,10 +1011,18 @@ export async function generateKeylessIllustration(
     }
   }
 
-  const procedural = await renderProceduralIllustration(word);
+  for (const query of queriesToTry.slice(0, 2)) {
+    const commonsHit = await fetchWikimediaCommonsImage(query);
+    if (commonsHit && commonsHit.blob.size > 0) {
+      return {
+        imageBlob: commonsHit.blob,
+        imageMimeType: commonsHit.mimeType,
+        imageSource: 'wikimedia',
+      };
+    }
+  }
+
   return {
-    imageBlob: procedural.blob,
-    imageMimeType: procedural.mimeType,
-    imageSource: 'procedural',
+    imageError: 'No matching photo found on Wikimedia.',
   };
 }

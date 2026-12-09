@@ -105,7 +105,7 @@ export function LearnMode({
       setStreak(0);
       setCompleted(false);
       setXpEarned(0);
-      setPrompt(chosen[0] ? buildLearnPrompt(chosen[0], pool, false) : null);
+      setPrompt(chosen[0] ? buildLearnPrompt(chosen[0], pool) : null);
     },
     [pool, sessionSize]
   );
@@ -254,7 +254,7 @@ export function LearnMode({
     }
 
     const nextTerm = nextQueue[0];
-    setPrompt(buildLearnPrompt(nextTerm, pool, nextStep % 2 === 1));
+    setPrompt(buildLearnPrompt(nextTerm, pool));
   }, [
     currentTerm,
     prompt,
@@ -467,9 +467,7 @@ export function LearnMode({
               <div className="spatial-subcard rounded-xl p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-mono text-[11px] uppercase tracking-wider text-[#00F0FF]">
-                    {prompt.kind === 'CLOZE_MCQ'
-                      ? 'CONTEXT CLOZE'
-                      : prompt.kind === 'WRITE'
+                    {prompt.kind === 'WRITE'
                       ? currentTerm.isMathFormula
                         ? 'WRITE FORMULA CONCEPT'
                         : 'WRITE TERM'
@@ -510,23 +508,7 @@ export function LearnMode({
                   </div>
                 </div>
 
-                {prompt.kind === 'CLOZE_MCQ' ? (
-                  <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-start">
-                    <div className="min-w-0 flex-1 space-y-2">
-                      <div className="text-base font-medium leading-relaxed text-[#F8FAFC] sm:text-lg">
-                        <MathText text={prompt.maskedExample ?? ''} className={KATEX_SAFE_WRAPPER} />
-                      </div>
-                    </div>
-                    {(currentTerm.imageId || currentTerm.imageUrl) && (
-                      <ShardImage
-                        imageId={currentTerm.imageId}
-                        imageUrl={currentTerm.imageUrl}
-                        alt="Visual recall cue"
-                        variant="inline"
-                      />
-                    )}
-                  </div>
-                ) : prompt.kind === 'WRITE' ? (
+                {prompt.kind === 'WRITE' ? (
                   <div className="mt-3 space-y-3">
                     {prompt.formulaDisplay && (
                       <div

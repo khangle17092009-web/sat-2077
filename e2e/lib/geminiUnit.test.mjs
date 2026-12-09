@@ -156,9 +156,9 @@ describe('recallUtils.ts -> StudyTerm active recall & small-set adaptation', asy
     assert.equal(prompt2.options.length, 2);
     assert.deepEqual(prompt2.options.map((o) => o.id).sort(), ['t1', 't2']);
 
-    const promptCloze = buildLearnPrompt(t1, [t1, t2], true);
-    assert.equal(promptCloze.kind, 'CLOZE_MCQ');
-    assert.equal(promptCloze.promptSubtitle, undefined);
+    const promptClozeSuppressed = buildLearnPrompt(t1, [t1, t2], true);
+    assert.equal(promptClozeSuppressed.kind, 'DEFINITION_MCQ');
+    assert.equal(promptClozeSuppressed.promptSubtitle, undefined);
 
     const prompt3 = buildLearnPrompt(t1, [t1, t2, t3], false);
     assert.equal(prompt3.kind, 'DEFINITION_MCQ');
@@ -224,6 +224,8 @@ describe('recallUtils.ts -> StudyTerm active recall & small-set adaptation', asy
     assert.ok(cloze);
     assert.ok(cloze.masked.includes('_____'));
     assert.ok(cloze.masked.includes('$x^2 + 1$'), 'KaTeX span must never be corrupted by cloze');
+    assert.equal(maskWordInExample('fusion', 'fusion'), null);
+    assert.equal(maskWordInExample('fusion', 'a fusion'), null);
   });
 });
 
@@ -702,6 +704,10 @@ describe('src/lib/keylessFlashcard.ts & src/lib/gemini.ts (live TS module contra
     assert.equal(calledUrls.some((u) => u.includes('rel_syn=')), true);
     assert.equal(calledUrls.some((u) => u.includes('ml=')), false, 'ml= fallback should not fire when rel_syn + dict suffice');
     assert.equal(/Saved from study context/i.test(res.synonyms), false);
+
+    // Passing a bare 1-word sourceContext must NOT overwrite the real dictionary example sentence
+    const bareCtxRes = await keyless.generateKeylessFlashcardText('ephemeral', 'ephemeral');
+    assert.equal(bareCtxRes.example, 'Spring cherry blossoms are ephemeral.');
   });
 
   it('generateKeylessFlashcardText falls back to Datamuse ml= and offline helper/context without "Saved from study context"', async () => {
@@ -941,7 +947,7 @@ describe('src/lib/keylessFlashcard.ts & src/lib/gemini.ts (live TS module contra
         );
       }
 
-      // Simulate Wikipedia unavailable -> verifies offline procedural fallback Blob
+      // Simulate Wikipedia & Wikimedia Commons unavailable -> returns no imageBlob (no fake triangle fallback)
       return new Response('unavailable', { status: 404 });
     };
 
@@ -954,8 +960,9 @@ describe('src/lib/keylessFlashcard.ts & src/lib/gemini.ts (live TS module contra
     assert.equal(result.plainEnglish, 'Lasting only a short time.');
     assert.equal(result.synonyms, 'brief, short-lived');
     assert.equal(result.example, 'Fame is often ephemeral.');
-    assert.equal(result.imageSource, 'procedural');
-    assert.ok(result.imageBlob && result.imageBlob.size > 0, 'Expected procedural illustration Blob');
+    assert.equal(result.imageSource, undefined);
+    assert.equal(result.imageBlob, undefined);
+    assert.match(result.imageError || '', /No matching photo/i);
     assert.ok(textCalls >= 2, 'Expected 404 fallback to second text model');
     const textReq = seen.find((s) => !s.isImg);
     assert.equal(textReq.body?.generationConfig?.responseMimeType, 'application/json');
@@ -1088,7 +1095,7 @@ describe('src/lib/keylessFlashcard.ts & src/lib/gemini.ts (live TS module contra
     assert.equal(imgReq.body?.generationConfig?.imageConfig?.aspectRatio, '4:3');
   });
 
-  it('generateStrangeWordFlashcard under GEMINI imageMode falls back to keyless illustration on 429', async () => {
+  it('generateStrangeWordFlashcard under GEMINI imageMode reports API error clearly on 429 without fake procedural image', async () => {
     globalThis.localStorage.clear();
     gemini.setStoredGeminiKey('AIzaMockKey_429Img');
     gemini.setGeminiImageMode('GEMINI');
@@ -1146,8 +1153,65 @@ describe('src/lib/keylessFlashcard.ts & src/lib/gemini.ts (live TS module contra
     );
 
     assert.equal(result.usedGemini, true);
-    assert.equal(result.imageSource, 'procedural');
-    assert.ok(result.imageBlob && result.imageBlob.size > 0);
-    assert.match(result.imageError || '', /429/);
+    assert.equal(result.imageSource, undefined);
+    assert.equal(result.imageBlob, undefined);
+    assert.match(result.imageError || '', /429.*Quota exceeded/);
+  });
+
+  it('generateIllustrationForTerm under GEMINI retries same model without imageConfig on HTTP 400', async () => {
+    globalThis.localStorage.clear();
+    gemini.setStoredGeminiKey('AIzaMockKey_400Retry');
+    gemini.setGeminiImageMode('GEMINI');
+
+    const tinyPngBase64 =
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+    const imgRequests = [];
+
+    globalThis.fetch = async (url, init = {}) => {
+      const u = String(url);
+      const method = (init.method || 'GET').toUpperCase();
+      if (u.includes('generativelanguage.googleapis.com') && method === 'GET' && u.includes('/models')) {
+        return new Response(
+          JSON.stringify({
+            models: [
+              { name: 'models/gemini-3.5-flash-lite', supportedGenerationMethods: ['generateContent'] },
+              { name: 'models/gemini-2.5-flash-image', supportedGenerationMethods: ['generateContent'] },
+            ],
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } }
+        );
+      }
+
+      const body = JSON.parse(init.body || '{}');
+      imgRequests.push(body?.generationConfig || {});
+      if (imgRequests.length === 1) {
+        return new Response(
+          JSON.stringify({ error: { code: 400, message: 'Unknown name "imageConfig"' } }),
+          { status: 400, headers: { 'content-type': 'application/json' } }
+        );
+      }
+
+      return new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [{ inlineData: { mimeType: 'image/png', data: tinyPngBase64 } }],
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } }
+      );
+    };
+
+    const out = await gemini.generateIllustrationForTerm('probed', '(v.) thăm dò', {
+      imageMode: 'GEMINI',
+    });
+    assert.equal(imgRequests.length, 2);
+    assert.ok(imgRequests[0].imageConfig);
+    assert.equal(imgRequests[1].imageConfig, undefined);
+    assert.equal(out.imageSource, 'gemini');
+    assert.ok(out.imageBlob && out.imageBlob.size > 0);
   });
 });

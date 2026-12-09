@@ -7,27 +7,33 @@ import {
   ClipboardCheck,
   FileUp,
   Grid2x2,
+  Image as ImageIcon,
   Keyboard,
   Layers,
   Pencil,
   Plus,
+  RefreshCw,
   Search,
   Sparkles,
   Star,
   Target,
   Trash2,
   Trophy,
+  Upload,
   Volume2,
   X,
 } from 'lucide-react';
 import { useApp } from '../../store/AppContext';
 import type { StudySet, StudyTerm } from '../../types/sat';
 import {
+  createEntityId,
   DEFAULT_STUDY_SET_ID,
   parseBulkStudyTerms,
   speakEnglishTerm,
   type BulkImportFormat,
 } from '../../lib/studySetUtils';
+import { putShardImage } from '../../lib/idb';
+import { generateIllustrationForTerm } from '../../lib/gemini';
 import { sfx } from '../../lib/sfx';
 import { SPRING_GENTLE, SPRING_UI, TAP_SCALE } from '../../lib/motion';
 import { CyberPanel } from '../../components/ui/CyberPanel';
@@ -209,13 +215,24 @@ export function MemoryShards() {
   const [bulkProgress, setBulkProgress] = useState<{ done: number; total: number } | null>(null);
 
   const [editingTermId, setEditingTermId] = useState<string | null>(null);
-  const [editTermDraft, setEditTermDraft] = useState({
+  const [editTermDraft, setEditTermDraft] = useState<{
+    term: string;
+    definition: string;
+    plainEnglish: string;
+    synonyms: string;
+    example: string;
+    imageId?: string;
+    imageUrl?: string;
+  }>({
     term: '',
     definition: '',
     plainEnglish: '',
     synonyms: '',
     example: '',
+    imageId: undefined,
+    imageUrl: '',
   });
+  const [regeneratingEditImage, setRegeneratingEditImage] = useState(false);
 
   const selectedSet: StudySet | null = useMemo(
     () => (selectedSetId ? studySets.find((s) => s.id === selectedSetId) ?? null : null),
@@ -601,12 +618,15 @@ export function MemoryShards() {
   const startEditingTerm = (term: StudyTerm) => {
     sfx.click();
     setEditingTermId(term.id);
+    setRegeneratingEditImage(false);
     setEditTermDraft({
       term: term.term,
       definition: term.definition,
       plainEnglish: term.plainEnglish ?? '',
       synonyms: term.synonyms ?? '',
       example: term.example ?? '',
+      imageId: term.imageId,
+      imageUrl: term.imageUrl ?? '',
     });
   };
 
@@ -620,9 +640,80 @@ export function MemoryShards() {
       plainEnglish: editTermDraft.plainEnglish.trim(),
       synonyms: editTermDraft.synonyms.trim(),
       example: editTermDraft.example.trim(),
+      imageId: editTermDraft.imageId,
+      imageUrl: editTermDraft.imageUrl?.trim() || undefined,
     });
     setEditingTermId(null);
     pushToast('TERM UPDATED', editTermDraft.term.trim(), 'cyan');
+  };
+
+  const handleRegenerateEditImage = async () => {
+    const cleanWord = editTermDraft.term.trim();
+    if (!cleanWord || regeneratingEditImage) return;
+    setRegeneratingEditImage(true);
+    sfx.click();
+    try {
+      const result = await generateIllustrationForTerm(
+        cleanWord,
+        editTermDraft.definition.trim() || cleanWord,
+        {
+          plainEnglish: editTermDraft.plainEnglish.trim() || undefined,
+        }
+      );
+      if (result.imageBlob && result.imageBlob.size > 0) {
+        const nextId = createEntityId('img');
+        await putShardImage(nextId, result.imageBlob, result.imageMimeType);
+        setEditTermDraft((d) => ({ ...d, imageId: nextId, imageUrl: '' }));
+        sfx.lockIn();
+        pushToast(
+          result.imageSource === 'gemini' ? 'GEMINI AI IMAGE READY' : 'WIKIMEDIA PHOTO READY',
+          cleanWord,
+          'green'
+        );
+      } else {
+        sfx.error();
+        pushToast('NO IMAGE GENERATED', result.imageError || 'No matching photo found.', 'crimson');
+      }
+    } catch (err) {
+      sfx.error();
+      pushToast(
+        'IMAGE GENERATION FAILED',
+        err instanceof Error ? err.message : 'Unable to generate image.',
+        'crimson'
+      );
+    } finally {
+      setRegeneratingEditImage(false);
+    }
+  };
+
+  const handleUploadEditImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      sfx.error();
+      pushToast('INVALID FILE', 'Please select an image file (PNG, JPG, WebP, GIF).', 'crimson');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      sfx.error();
+      pushToast('IMAGE TOO LARGE', 'Please choose an image smaller than 5 MB.', 'crimson');
+      return;
+    }
+    try {
+      const nextId = createEntityId('img');
+      await putShardImage(nextId, file, file.type);
+      setEditTermDraft((d) => ({ ...d, imageId: nextId, imageUrl: '' }));
+      sfx.lockIn();
+      pushToast('IMAGE ATTACHED', file.name, 'green');
+    } catch (err) {
+      sfx.error();
+      pushToast(
+        'UPLOAD FAILED',
+        err instanceof Error ? err.message : 'Could not store uploaded image.',
+        'crimson'
+      );
+    }
   };
 
   // ============================================================================
@@ -1550,6 +1641,86 @@ export function MemoryShards() {
                               onChange={(e) =>
                                 setEditTermDraft((d) => ({ ...d, example: e.target.value }))
                               }
+                              className={INPUT_CLASS}
+                            />
+                          </div>
+                          <div className="space-y-2 rounded-xl border border-white/10 bg-black/25 p-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="flex items-center gap-1.5 font-mono text-[10px] text-[#CBD5E1]">
+                                <ImageIcon className="h-3.5 w-3.5 text-[#00F0FF]" />
+                                ILLUSTRATION
+                              </span>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  disabled={regeneratingEditImage || !editTermDraft.term.trim()}
+                                  onClick={() => void handleRegenerateEditImage()}
+                                  className="touch-manipulation inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-lg border border-[#00F0FF]/45 bg-[#00F0FF]/12 px-2.5 font-mono text-[11px] font-bold text-[#00F0FF] transition-colors hover:border-[#00F0FF] disabled:opacity-50"
+                                >
+                                  <RefreshCw
+                                    className={`h-3 w-3 ${regeneratingEditImage ? 'animate-spin' : ''}`}
+                                  />
+                                  {regeneratingEditImage ? 'GENERATING...' : 'GENERATE IMAGE'}
+                                </button>
+                                <label
+                                  htmlFor={`edit-term-upload-${term.id}`}
+                                  className="touch-manipulation inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-lg border border-white/20 bg-white/[0.06] px-2.5 font-mono text-[11px] font-bold text-[#E2E8F0] transition-colors hover:border-white/40"
+                                >
+                                  <Upload className="h-3 w-3" />
+                                  UPLOAD
+                                  <input
+                                    id={`edit-term-upload-${term.id}`}
+                                    type="file"
+                                    accept="image/*"
+                                    className="sr-only"
+                                    onChange={(ev) => void handleUploadEditImage(ev)}
+                                  />
+                                </label>
+                                {(editTermDraft.imageId || editTermDraft.imageUrl?.trim()) && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setEditTermDraft((d) => ({
+                                        ...d,
+                                        imageId: undefined,
+                                        imageUrl: '',
+                                      }))
+                                    }
+                                    className="touch-manipulation inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-lg border border-[#FF003C]/45 bg-[#FF003C]/12 px-2.5 font-mono text-[11px] font-bold text-[#FF6B8B] transition-colors hover:border-[#FF003C]"
+                                  >
+                                    <Trash2 className="h-3 w-3" />
+                                    REMOVE
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+
+                            {editTermDraft.imageId || editTermDraft.imageUrl?.trim() ? (
+                              <ShardImage
+                                imageId={editTermDraft.imageId}
+                                imageUrl={editTermDraft.imageUrl?.trim() || undefined}
+                                alt={editTermDraft.term || term.term}
+                                variant="inline"
+                              />
+                            ) : (
+                              <div className="font-mono text-[11px] text-[#94A3B8]">
+                                No illustration attached.
+                              </div>
+                            )}
+
+                            <input
+                              id={`edit-term-image-url-${term.id}`}
+                              aria-label="Edit image URL"
+                              value={editTermDraft.imageUrl ?? ''}
+                              onChange={(e) => {
+                                const nextUrl = e.target.value;
+                                setEditTermDraft((d) => ({
+                                  ...d,
+                                  imageUrl: nextUrl,
+                                  imageId: nextUrl.trim() ? undefined : d.imageId,
+                                }));
+                              }}
+                              placeholder="Or paste https://... image URL"
                               className={INPUT_CLASS}
                             />
                           </div>

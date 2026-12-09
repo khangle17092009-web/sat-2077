@@ -48,11 +48,13 @@ function renderInlineFormatting(segment: string, keyPrefix: string): React.React
       return;
     }
 
-    // Handle underlined clauses (__text__) and bold (**text**)
-    const styledParts = part.split(/(__[^_]+__|\*\*[^*]+\*\*)/g);
+    // Handle underlined clauses (__text__) and bold (**text**), ignoring blank underscores (_____)
+    const styledParts = part.split(
+      /((?<!_)__(?!_)[^_\n]+?(?<!_)__(?!_)|\*\*[^*\n]+?\*\*)/g
+    );
     styledParts.forEach((sp, sIdx) => {
       if (!sp) return;
-      if (sp.startsWith('__') && sp.endsWith('__')) {
+      if (sp.startsWith('__') && sp.endsWith('__') && sp.length > 4 && !/^_+$/.test(sp)) {
         nodes.push(
           <span
             key={`${keyPrefix}-u-${idx}-${sIdx}`}
@@ -61,7 +63,7 @@ function renderInlineFormatting(segment: string, keyPrefix: string): React.React
             {sp.slice(2, -2)}
           </span>
         );
-      } else if (sp.startsWith('**') && sp.endsWith('**')) {
+      } else if (sp.startsWith('**') && sp.endsWith('**') && sp.length > 4 && !/^\*+$/.test(sp)) {
         nodes.push(
           <strong key={`${keyPrefix}-b-${idx}-${sIdx}`} className="font-semibold text-white">
             {sp.slice(2, -2)}

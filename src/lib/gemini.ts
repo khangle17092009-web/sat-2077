@@ -55,7 +55,7 @@ export interface GeneratedFlashcardResult {
   imageMimeType?: string;
   imageError?: string;
   usedGemini?: boolean;
-  imageSource?: 'gemini' | 'wikimedia' | 'procedural';
+  imageSource?: 'gemini' | 'wikimedia';
 }
 
 interface DiscoveredModelsCache {
@@ -580,36 +580,60 @@ async function generateGeminiImageSafely(
   const prompt = buildImageTermPrompt(word, backMeaning, sourceContext);
   let lastError = 'Gemini image generation unavailable.';
 
+  const callModel = (model: string, includeImageConfig: boolean) =>
+    fetchWithTimeout(
+      `${GEMINI_API_BASE}/models/${encodeURIComponent(model)}:generateContent`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': key,
+        },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: includeImageConfig
+            ? {
+                responseModalities: ['TEXT', 'IMAGE'],
+                imageConfig: {
+                  aspectRatio: '4:3',
+                },
+              }
+            : {
+                responseModalities: ['TEXT', 'IMAGE'],
+              },
+        }),
+      },
+      IMAGE_TIMEOUT_MS
+    );
+
   for (const model of candidates) {
     try {
-      const res = await fetchWithTimeout(
-        `${GEMINI_API_BASE}/models/${encodeURIComponent(model)}:generateContent`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': key,
-          },
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: {
-              responseModalities: ['TEXT', 'IMAGE'],
-              imageConfig: {
-                aspectRatio: '4:3',
-              },
-            },
-          }),
-        },
-        IMAGE_TIMEOUT_MS
-      );
+      let res = await callModel(model, true);
+      if (res.status === 400) {
+        // Some Gemini image preview/GA endpoints reject imageConfig.aspectRatio
+        res = await callModel(model, false);
+      }
 
       if (!res.ok) {
+        let apiMsg = '';
+        try {
+          const errJson = (await res.json()) as GeminiGenerateContentResponse;
+          apiMsg = errJson.error?.message?.trim() ?? '';
+        } catch {
+          // Ignore JSON parse failure
+        }
         if (res.status === 429) {
-          lastError = `Gemini image rate limit (HTTP 429) on ${model}.`;
+          lastError = apiMsg
+            ? `Gemini image rate limit (HTTP 429) on ${model}: ${apiMsg}`
+            : `Gemini image rate limit (HTTP 429) on ${model}.`;
         } else if (res.status === 401 || res.status === 403) {
-          lastError = `Gemini image unauthorized (HTTP ${res.status}) on ${model}.`;
+          lastError = apiMsg
+            ? `Gemini image unauthorized (HTTP ${res.status}) on ${model}: ${apiMsg}`
+            : `Gemini image unauthorized (HTTP ${res.status}) on ${model}.`;
         } else {
-          lastError = `Gemini image HTTP ${res.status} on ${model}.`;
+          lastError = apiMsg
+            ? `Gemini image HTTP ${res.status} on ${model}: ${apiMsg}`
+            : `Gemini image HTTP ${res.status} on ${model}.`;
         }
         continue;
       }
@@ -644,6 +668,84 @@ async function generateGeminiImageSafely(
   }
 
   return { error: lastError };
+}
+
+export async function generateIllustrationForTerm(
+  word: string,
+  backMeaning: string,
+  options?: {
+    sourceContext?: string;
+    plainEnglish?: string;
+    visualQuery?: string;
+    imageMode?: GeminiImageMode;
+    apiKey?: string;
+    imageModels?: string[];
+  }
+): Promise<{
+  imageBlob?: Blob;
+  imageMimeType?: string;
+  imageSource?: 'gemini' | 'wikimedia';
+  imageError?: string;
+}> {
+  const cleanWord = word.trim();
+  if (!cleanWord) {
+    return { imageError: 'Word cannot be empty.' };
+  }
+
+  const effectiveMode: GeminiImageMode = options?.imageMode ?? getGeminiImageMode();
+  if (effectiveMode === 'GEMINI') {
+    const key = (options?.apiKey ?? getEffectiveGeminiKey()).trim();
+    if (!key) {
+      return {
+        imageError: 'Add a Gemini API key in [06] VAULT to generate AI illustrations.',
+      };
+    }
+
+    let candidates = options?.imageModels;
+    if (!candidates || candidates.length === 0) {
+      try {
+        const resolved = await resolveModelCandidates(key);
+        candidates = resolved.imageModels;
+      } catch (err) {
+        return {
+          imageError:
+            err instanceof Error ? err.message : 'Unable to resolve Gemini image models.',
+        };
+      }
+    }
+
+    const geminiImg = await generateGeminiImageSafely(
+      cleanWord,
+      backMeaning,
+      options?.sourceContext,
+      key,
+      candidates
+    );
+    if (geminiImg.blob && geminiImg.blob.size > 0) {
+      return {
+        imageBlob: geminiImg.blob,
+        imageMimeType: geminiImg.mimeType,
+        imageSource: 'gemini',
+      };
+    }
+
+    return {
+      imageError: geminiImg.error || 'Gemini AI image generation failed.',
+    };
+  }
+
+  const keylessResult = await generateKeylessIllustration(
+    cleanWord,
+    backMeaning,
+    options?.visualQuery,
+    options?.plainEnglish
+  );
+  return {
+    imageBlob: keylessResult.imageBlob,
+    imageMimeType: keylessResult.imageMimeType,
+    imageSource: keylessResult.imageSource,
+    imageError: keylessResult.imageError,
+  };
 }
 
 export async function generateStrangeWordFlashcard(
@@ -684,51 +786,14 @@ export async function generateStrangeWordFlashcard(
     };
   }
 
-  if (key && effectiveImageMode === 'GEMINI') {
-    const geminiImg = await generateGeminiImageSafely(
-      cleanWord,
-      textPayload.backMeaning,
-      sourceContext,
-      key,
-      imageModels
-    );
-    if (geminiImg.blob && geminiImg.blob.size > 0) {
-      return {
-        backMeaning: textPayload.backMeaning,
-        plainEnglish: textPayload.plainEnglish,
-        synonyms: textPayload.synonyms,
-        example: textPayload.example,
-        imageBlob: geminiImg.blob,
-        imageMimeType: geminiImg.mimeType,
-        usedGemini,
-        imageSource: 'gemini',
-      };
-    }
-
-    const fallback = await generateKeylessIllustration(
-      cleanWord,
-      textPayload.backMeaning,
-      textPayload.visualQuery
-    );
-    return {
-      backMeaning: textPayload.backMeaning,
-      plainEnglish: textPayload.plainEnglish,
-      synonyms: textPayload.synonyms,
-      example: textPayload.example,
-      imageBlob: fallback.imageBlob,
-      imageMimeType: fallback.imageMimeType,
-      imageSource: fallback.imageSource,
-      imageError: geminiImg.error,
-      usedGemini,
-    };
-  }
-
-  // Default KEYLESS illustration pipeline (Wikimedia thumbnail -> procedural graphic)
-  const imageResult = await generateKeylessIllustration(
-    cleanWord,
-    textPayload.backMeaning,
-    textPayload.visualQuery
-  );
+  const imageResult = await generateIllustrationForTerm(cleanWord, textPayload.backMeaning, {
+    sourceContext,
+    plainEnglish: textPayload.plainEnglish,
+    visualQuery: textPayload.visualQuery,
+    imageMode: effectiveImageMode,
+    apiKey: key,
+    imageModels,
+  });
 
   return {
     backMeaning: textPayload.backMeaning,
@@ -738,6 +803,7 @@ export async function generateStrangeWordFlashcard(
     imageBlob: imageResult.imageBlob,
     imageMimeType: imageResult.imageMimeType,
     imageSource: imageResult.imageSource,
+    imageError: imageResult.imageError,
     usedGemini,
   };
 }

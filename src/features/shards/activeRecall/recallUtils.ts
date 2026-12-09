@@ -24,7 +24,7 @@ export interface WriteGradeResult {
 }
 
 export interface LearnPrompt {
-  kind: 'CLOZE_MCQ' | 'DEFINITION_MCQ' | 'WRITE';
+  kind: 'DEFINITION_MCQ' | 'WRITE';
   promptTitle: string;
   promptSubtitle?: string;
   maskedExample?: string;
@@ -124,9 +124,15 @@ export function levenshteinDistance(a: string, b: string): number {
   return prev[n];
 }
 
+function hasSufficientClozeContext(masked: string): boolean {
+  const surroundingWords = masked.replace(/_____/g, ' ').match(/[a-zA-Z]{2,}/g) ?? [];
+  return surroundingWords.length >= 3;
+}
+
 /**
  * KaTeX-safe, regex-escaped, stem-aware cloze masker.
- * Skips `$...$` and `$$...$$` math spans so LaTeX is never corrupted.
+ * Skips `$...$` and `$$...$$` math spans so LaTeX is never corrupted,
+ * and rejects bare/degenerate strings without genuine sentence context.
  */
 export function maskWordInExample(termText: string, example?: string): ClozeResult | null {
   const target = termText.trim();
@@ -149,7 +155,8 @@ export function maskWordInExample(termText: string, example?: string): ClozeResu
   });
 
   if (replaced) {
-    return { masked: exactSegments.join(''), matchedText };
+    const masked = exactSegments.join('');
+    return hasSufficientClozeContext(masked) ? { masked, matchedText } : null;
   }
 
   // Stem fallback for inflected single-word vocab (e.g., illustrate -> illustrates, vary -> varied)
@@ -178,7 +185,8 @@ export function maskWordInExample(termText: string, example?: string): ClozeResu
     });
 
     if (replaced) {
-      return { masked: stemSegments.join(''), matchedText };
+      const masked = stemSegments.join('');
+      return hasSufficientClozeContext(masked) ? { masked, matchedText } : null;
     }
   }
 
@@ -286,33 +294,9 @@ export function pickDistractors(
 export function buildLearnPrompt(
   target: StudyTerm,
   pool: StudyTerm[],
-  preferCloze = false
+  _preferCloze = false
 ): LearnPrompt {
   const definitionText = getTermDefinitionText(target);
-
-  const cloze =
-    preferCloze && !target.isMathFormula
-      ? maskWordInExample(target.term, target.example)
-      : null;
-
-  if (cloze) {
-    const distractors = pickDistractors(target, pool, 3, 'term');
-    if (distractors.length >= 1) {
-      const options = shuffleArray([
-        { id: target.id, label: target.term },
-        ...distractors.map((d) => ({ id: d.id, label: d.term })),
-      ]);
-
-      return {
-        kind: 'CLOZE_MCQ',
-        promptTitle: 'Complete the context sentence with the matching term',
-        promptSubtitle: undefined,
-        maskedExample: cloze.masked,
-        options,
-        correctOptionId: target.id,
-      };
-    }
-  }
 
   const useFormulaDisplay = Boolean(target.isMathFormula && target.example?.trim());
   const optionField: 'example' | 'definition' = useFormulaDisplay ? 'example' : 'definition';

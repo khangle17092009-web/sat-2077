@@ -126,6 +126,10 @@ export async function installGeminiFetchMock(page, options = {}) {
         requestStage: 'Request',
       },
       {
+        urlPattern: 'https://commons.wikimedia.org/*',
+        requestStage: 'Request',
+      },
+      {
         urlPattern: 'https://upload.wikimedia.org/*',
         requestStage: 'Request',
       },
@@ -249,6 +253,29 @@ export async function installGeminiFetchMock(page, options = {}) {
                   index: 1,
                   title: 'Concept',
                   thumbnail: { source: 'https://upload.wikimedia.org/mock-sat-thumb.png' },
+                },
+              },
+            },
+          });
+          return;
+        }
+
+        if (url.startsWith('https://commons.wikimedia.org/')) {
+          if (state.imageStatus !== 200) {
+            await fulfillJson(requestId, state.imageStatus, { error: 'mocked commons unavailable' });
+            return;
+          }
+          await fulfillJson(requestId, 200, {
+            query: {
+              pages: {
+                1: {
+                  index: 1,
+                  imageinfo: [
+                    {
+                      thumburl: 'https://upload.wikimedia.org/mock-sat-commons.png',
+                      mime: 'image/png',
+                    },
+                  ],
                 },
               },
             },
@@ -469,6 +496,10 @@ export async function installGeminiFetchMock(page, options = {}) {
           },
           {
             urlPattern: 'https://en.wikipedia.org/*',
+            requestStage: 'Request',
+          },
+          {
+            urlPattern: 'https://commons.wikimedia.org/*',
             requestStage: 'Request',
           },
           {

@@ -1113,6 +1113,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                 patch.synonyms !== undefined ? patch.synonyms.trim() || undefined : t.synonyms,
               example:
                 patch.example !== undefined ? patch.example.trim() || undefined : t.example,
+              imageId: 'imageId' in patch ? patch.imageId : t.imageId,
+              imageUrl:
+                'imageUrl' in patch ? patch.imageUrl?.trim() || undefined : t.imageUrl,
               updatedAt: nowIso,
             };
           });
@@ -1473,9 +1476,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         pushToast(
           savedTitle,
           !imageId && imageErr
-            ? `${cleanWord} → ${resolvedSetTitle} (image unavailable: ${imageErr})`
-            : imageId && imageErr
-            ? `${cleanWord} → ${resolvedSetTitle} (keyless fallback)`
+            ? `${cleanWord} → ${resolvedSetTitle} (${imageErr})`
             : `${cleanWord} → ${resolvedSetTitle}`,
           'green'
         );
